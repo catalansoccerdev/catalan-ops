@@ -219,6 +219,31 @@ foreach ($counts as $k => $n) {
 }
 $sections['DATA CHECK'] = $lines;
 
+/* ---- Camp cash-up (controllers/campcashup.php): the last few days with camp money taken ---- */
+if (function_exists('cashup_health')) {
+    $lines = [];
+    try {
+        for ($i = 4; $i >= 1; $i--) {
+            $d = date('Y-m-d', strtotime("-$i days"));
+            if ($d < '2026-12-22') { // the cash-up screen started on 21 Dec 2026
+                continue;
+            }
+            foreach (cashup_health($d) as $l) {
+                $lines[] = '  ' . $l;
+                if (str_contains($l, 'not signed off') || str_contains($l, 'changed after')) {
+                    $problems[] = lcfirst($l);
+                }
+            }
+        }
+    } catch (Throwable $e) {
+        $lines[] = '  The cash-up check couldn\'t run: ' . $e->getMessage();
+    }
+    if ($lines) {
+        array_unshift($lines, 'https://ops.catalansoccer.com/camps/cashup');
+        $sections['CAMP CASH-UP'] = $lines;
+    }
+}
+
 /* ---- Disk ---- */
 $free = @disk_free_space($H);
 if ($free !== false && $free < 2 * 1024 ** 3) {

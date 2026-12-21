@@ -44,6 +44,7 @@ $hid = fn(array $r) => csrf_field() . '<input type="hidden" name="back" value="'
       <?php if ($day !== date('Y-m-d')): ?><a href="/camps/register?day=<?= e(date('Y-m-d')) ?>">Today</a><?php endif; ?>
     </nav>
     <?php if (function_exists('camp_money_allowed') && camp_money_allowed()): ?><a class="cc-btn" href="/camps/register/money?day=<?= e($day) ?>" title="Money for this day and week: payments, pre-payments, cash, card, vouchers, free days">&pound; Money</a><?php endif; ?>
+    <?php if (function_exists('cashup_allowed') && cashup_allowed()): ?><a class="cc-btn" href="/camps/cashup?day=<?= e($day) ?>" title="End-of-day cash-up: count the tills and the card machine against what Ops took today">Cash-up</a><?php endif; ?>
     <a class="cc-btn" href="/camps/register/export?day=<?= e($day) ?>" title="Download this day's children as a spreadsheet (CSV)">Export CSV</a>
     <?= $camp ? '<a class="cc-btn primary" href="/camps/' . (int) $camp['id'] . '/book">New booking</a>' : '' ?>
   </div>

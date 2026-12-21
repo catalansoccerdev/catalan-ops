@@ -624,3 +624,5 @@ $router->get('/camps/register/export', 'camps_register_export'); // camp day CSV
 $router->post('/families/{id}/camp-ledger/{lid}/method', 'families_camp_method'); // fix a camp payment's type (controllers/campmethod.php)
 
 $router->get('/camps/register/money', 'camps_register_money'); // camp day / week money breakdown (controllers/campmoney.php)
+$router->get('/camps/cashup', 'camps_cashup'); // end-of-day camp cash-up (controllers/campcashup.php)
+$router->post('/camps/cashup', 'camps_cashup_save');
