@@ -565,6 +565,11 @@ $router->get('/player-reports/{id}/child/{cid}/pdf', 'prp_report_pdf');
 
 // Retention grid: classes coloured by next-term health (30 Nov 2026)
 $router->get('/retention', 'retg_page');
+// Renewal chase list (21 Dec 2026, controllers/renewchase.php)
+$router->get('/retention/chase', 'renew_chase_page');
+$router->post('/retention/chase/{id}/text', 'renew_chase_text');
+$router->post('/retention/chase/{id}/email', 'renew_chase_email');
+$router->post('/retention/chase/{id}/result', 'renew_chase_result');
 $router->post('/camps/bookings/{id}/price', 'camps_booking_price_save'); // change a camp day's price with a reason (controllers/campprice.php)
 $router->post('/camps/bookings/{id}/toggle', 'camps_booking_toggle'); // one-tap Early KO / Extra Time / lunch / free day (controllers/campedit.php)
 

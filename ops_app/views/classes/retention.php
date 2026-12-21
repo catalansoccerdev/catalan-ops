@@ -21,6 +21,7 @@ $pct = fn(int $a, int $b) => $b > 0 ? (int) round(100 * $a / $b) : 0;
     <b><?= e($term['label']) ?> &rarr; <?= e($nextTerm['label']) ?></b>
     <a href="<?= e($termLink($nextTermDate)) ?>">Later term &rarr;</a>
   </nav>
+  <?php if ($isCurrent && function_exists('renew_chase_page')): ?><a class="btn small" href="/retention/chase">Renewal chase list</a><?php endif; ?>
 </div>
 <p class="muted small">Every <?= e($term['label']) ?> class, laid out like the staffing grid and coloured by how many children are booked into that class for <?= e($nextTerm['label']) ?>.
 <?php if (!$nextTerm['ready']): ?><strong><?= e($nextTerm['label']) ?> classes aren't set up yet, so the numbers are an estimate: children now minus those not renewing.</strong><?php endif; ?></p>
