@@ -81,7 +81,7 @@ $exportQs = http_build_query($fq);
           <td class="tick"><input type="checkbox" name="ids[]" value="<?= (int) $r['id'] ?>" class="pick-row" aria-label="Tick <?= e($r['name']) ?>"></td>
           <td class="nowrap"><?= $r['legacy_id'] ? (int) $r['legacy_id'] : '<span class="muted">—</span>' ?></td>
           <td class="nowrap muted small"><?= fdate($r['created_at']) ?></td>
-          <td><a href="/families/<?= (int) $r['id'] ?>"><?= e($r['name']) ?></a><?php if (!empty($tags[(int) $r['id']])): ?><div class="tags"><?= tag_chips($tags[(int) $r['id']]) ?></div><?php endif; ?></td>
+          <td><a href="/families/<?= (int) $r['id'] ?>"><?= e($r['name']) ?></a><?php if (!empty($tags[(int) $r['id']])): ?><div class="tags"><?= tag_chips($tags[(int) $r['id']]) ?></div><?php endif; ?><?php if (!empty($refHits[(int) $r['id']])): ?><div class="small muted">Matched <?= e(implode(' · ', $refHits[(int) $r['id']])) ?></div><?php endif; ?></td>
           <td><?= e($r['child_names']) ?></td>
           <td><?= $r['membership_status'] ? status_badge($r['membership_status']) : '' ?><?php if ($r['hot_lead']): ?> <span class="badge hot">Hot lead</span><?php endif; ?></td>
           <td class="nowrap"><?php if ($r['last_call']): [$o, $when] = explode('|', $r['last_call']) + [1 => '']; ?><?= status_badge($o) ?><?= function_exists('call_fail_badge') ? ' ' . call_fail_badge((int) ($failN[(int) $r['id']] ?? 0)) : '' ?> <span class="muted small"><?= fdate($when) ?></span><?php endif; ?></td>

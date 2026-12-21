@@ -210,6 +210,8 @@ $router->get('/reports/failed-dd', 'report_failed_dd');
 $router->get('/reports/lapsed', 'report_lapsed');
 $router->get('/reports/lapses', 'report_lapses');
 $router->get('/reports/class-check', 'report_class_check');
+$router->get('/reports/data-check', 'report_data_check'); // controllers/datacheck.php
+$router->post('/reports/data-check/camp-account', 'report_data_check_camp_account');
 $router->post('/reports/class-check', 'report_class_check_fix');
 $router->get('/reports/sales-closedown', 'report_sales_closedown');
 $router->post('/reports/sales-closedown', 'report_sales_closedown_send');

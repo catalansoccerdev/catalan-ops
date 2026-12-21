@@ -63,10 +63,13 @@ function family_where(array $f): array
         $like = '%' . $f['q'] . '%';
         // A 6B ref number (optionally typed as "CS1234") finds that family directly.
         $refQ = preg_match('/^\s*(?:CS)?\s*#?(\d+)\s*$/i', $f['q'], $rm) ? (int) $rm[1] : -1;
+        // 21 Dec 2026: also DD and other payment references (BCS7320, CAT151-…, RC …) and references on recorded
+        // payments (Smart Debit, Stripe, Breathe): see payref_search_clause() in datacheck.php
+        [$refSql, $refParams] = function_exists('payref_search_clause') ? payref_search_clause($f['q']) : ['', []];
         $where[] = '(f.legacy_id = ? OR f.name LIKE ? OR f.email LIKE ? OR f.phone LIKE ? OR f.postcode LIKE ?
             OR EXISTS (SELECT 1 FROM children c WHERE c.family_id = f.id
-                AND CONCAT(c.first_name, " ", COALESCE(c.last_name, "")) LIKE ?))';
-        array_push($params, $refQ, $like, $like, $like, $like, $like);
+                AND CONCAT(c.first_name, " ", COALESCE(c.last_name, "")) LIKE ?)' . ($refSql !== '' ? ' OR ' . $refSql : '') . ')';
+        array_push($params, $refQ, $like, $like, $like, $like, $like, ...$refParams);
     }
     return [implode(' AND ', $where), $params];
 }
@@ -101,6 +104,7 @@ function families_index(): void
         $params
     );
     $tags = tags_for('family', array_column($rows, 'id'));
+    $refHits = $f['q'] !== '' && function_exists('payref_hits') ? payref_hits(array_column($rows, 'id'), $f['q']) : [];
     $statuses = Db::all("SELECT membership_status AS s, COUNT(*) AS n FROM families
         WHERE membership_status IS NOT NULL AND membership_status <> ''
         GROUP BY membership_status ORDER BY membership_status");
@@ -111,7 +115,7 @@ function families_index(): void
         $audCounts[$k] = (int) Db::value("SELECT COUNT(*) FROM families f WHERE f.kind = 'parent' AND $cond");
     }
     render('families/index', [
-        'rows' => $rows, 'total' => $total, 'per' => $per, 'page' => $page, 'f' => $f, 'tags' => $tags,
+        'rows' => $rows, 'total' => $total, 'per' => $per, 'page' => $page, 'f' => $f, 'tags' => $tags, 'refHits' => $refHits,
         'statuses' => $statuses, 'allTags' => $allTags, 'audiences' => $audiences, 'audCounts' => $audCounts,
         // Kept so older parts of the view keep working
         'q' => $f['q'], 'status' => $f['status'], 'kind' => $f['kind'], 'aud' => $f['aud'], 'sort' => $f['sort'],

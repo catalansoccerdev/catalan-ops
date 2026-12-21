@@ -26,7 +26,8 @@ function camp_money_data(string $from, string $to): array
          WHERE b.day BETWEEN ? AND ? AND b.cancelled = 0 ORDER BY b.day",
         [$from, $to]
     );
-    $methods = ['cash' => 'Cash', 'card' => 'Card', 'ccv' => 'Childcare vouchers'];
+    // 21 Dec 2026: days paid from the camp balance have their own row (they were recorded as cash before; see Reports > Data check)
+    $methods = ['cash' => 'Cash', 'card' => 'Card', 'ccv' => 'Childcare vouchers', 'account' => 'From account balance'];
     $blank = fn () => ['days' => 0, 'value' => 0.0, 'paid' => 0.0, 'owed' => 0.0, 'free' => 0, 'free_value' => 0.0, 'members' => 0,
         'am' => 0, 'pm' => 0, 'by' => array_fill_keys(array_keys($methods), ['prior' => 0.0, 'today' => 0.0, 'days' => 0]), 'unpaid_days' => 0, 'part_days' => 0];
     $tot = $blank();

@@ -5,6 +5,7 @@
   <a href="/reports/attendance" class="<?= $p === '/reports/attendance' ? 'active' : '' ?>">Attendance alerts</a>
   <a href="/reports/lapses" class="<?= $p === '/reports/lapses' ? 'active' : '' ?>">Lapses this term</a>
   <a href="/reports/lapsed" class="<?= $p === '/reports/lapsed' ? 'active' : '' ?>">Lapsed members</a>
+  <a href="/reports/data-check" class="<?= $p === '/reports/data-check' ? 'active' : '' ?>">Data check</a>
   <a href="/reports/class-check" class="<?= $p === '/reports/class-check' ? 'active' : '' ?>">Class check against 6B</a>
   <a href="/reports/sales-closedown" class="<?= $p === '/reports/sales-closedown' ? 'active' : '' ?>">Sales closedown</a>
   <a href="/reports/payment-reminders" class="<?= $p === '/reports/payment-reminders' ? 'active' : '' ?>">Payment reminders</a>

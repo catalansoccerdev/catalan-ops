@@ -418,7 +418,7 @@ function families_camp_pay(int $id): void
     foreach ($rows as $b) {
         if ($b['owed'] > 0) {
             Db::run('UPDATE camp_bookings SET paid = paid + ?, pay_method = ?, paid_when = ?, updated_at = NOW() WHERE id = ?',
-                [$b['owed'], $method === 'account' ? 'cash' : $method, $b['day'] <= date('Y-m-d') ? 'today' : 'prior', $b['id']]);
+                [$b['owed'], $method, $b['day'] <= date('Y-m-d') ? 'today' : 'prior', $b['id']]); // 21 Dec 2026: 'account' stays 'account' (was stored as cash)
         }
     }
     $creditDelta = ($method === 'account' ? -$due : 0) + ($changeToCredit ? $change : 0);

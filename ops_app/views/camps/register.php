@@ -77,7 +77,7 @@ $hid = fn(array $r) => csrf_field() . '<input type="hidden" name="back" value="'
 <?php foreach ($rows as $r): $notes = trim(($r['child_notes'] ?? '') . "\n" . ($r['family_notes'] ?? ''));
   $flags = array_values(array_filter(preg_split('/\R/', $notes), fn($l) => (bool) preg_match('/\[[A-Z]!\]/', $l)));
   $otherNotes = trim(implode("\n", array_diff(preg_split('/\R/', $notes), $flags)));
-  $paidAmt = (float) $r['paid']; $how = ['cash' => 'cash', 'card' => 'card', 'ccv' => 'voucher'][$r['pay_method'] ?? ''] ?? ''; ?>
+  $paidAmt = (float) $r['paid']; $how = ['cash' => 'cash', 'card' => 'card', 'ccv' => 'voucher', 'account' => 'account'][$r['pay_method'] ?? ''] ?? ''; ?>
   <div id="b<?= (int) $r['id'] ?>" class="cc-reg<?= $r['cancelled'] ? ' cancelled' : '' ?><?= $r['arrived_at'] ? ' arrived' : '' ?><?= $r['absent'] ? ' absent' : '' ?>">
     <div class="who">
       <a class="name" href="/children/<?= (int) $r['cid'] ?>"><?= e(trim($r['first_name'] . ' ' . $r['last_name'])) ?: 'Unknown child' ?></a><?= $r['age'] !== null ? '<span class="age"> · ' . (int) $r['age'] . '</span>' : '' ?>
