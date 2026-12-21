@@ -265,6 +265,49 @@ function dep_alert(string $subject, string $body): void
     }
 }
 
+/**
+ * Push the latest status, health check and the end of deploy.log to the GitHub branch deploy-status (its own small
+ * history; no Ops code in it). From a chat: git fetch origin deploy-status && git show FETCH_HEAD:status.json
+ */
+function dep_publish(array $status): bool
+{
+    global $D;
+    $files = [
+        'README.md' => "Written by ops_app/cron/deploy.php on the Ops server after each deploy or health check.\n"
+            . "status.json = the latest run, check.json = the latest health check, deploy-log.txt = the end of storage/deploy.log.\n"
+            . "Not Ops code: never merge this branch.\n",
+        'status.json' => json_encode($status + ['published_at' => date('Y-m-d H:i:s')], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE) . "\n",
+        'deploy-log.txt' => is_file($D['storage'] . '/deploy.log') ? implode('', array_slice((array) file($D['storage'] . '/deploy.log'), -80)) : "(no deploys yet)\n",
+    ];
+    if (is_file($D['storage'] . '/deploy_check.json')) {
+        $files['check.json'] = (string) file_get_contents($D['storage'] . '/deploy_check.json');
+    }
+    $entries = '';
+    foreach ($files as $name => $content) {
+        [$c, $sha] = dep_git(['hash-object', '-w', '--no-filters', '--stdin'], $content);
+        if ($c !== 0) {
+            return false;
+        }
+        $entries .= '100644 blob ' . trim($sha) . "\t" . $name . "\n";
+    }
+    [$c, $tree] = dep_git(['mktree'], $entries);
+    if ($c !== 0) {
+        return false;
+    }
+    $args = ['commit-tree', trim($tree), '-m', 'Deploy status ' . date('j M Y H:i') . ': ' . ($status['result'] ?? '?')];
+    [$c, $parent] = dep_git(['rev-parse', '-q', '--verify', 'refs/heads/deploy-status']);
+    if ($c === 0 && trim($parent) !== '') {
+        array_push($args, '-p', trim($parent));
+    }
+    [$c, $commit] = dep_git($args);
+    if ($c !== 0) {
+        return false;
+    }
+    dep_git(['update-ref', 'refs/heads/deploy-status', trim($commit)]);
+    [$c] = dep_git(['push', '-q', '-f', 'origin', 'refs/heads/deploy-status:refs/heads/deploy-status'], null, 60);
+    return $c === 0;
+}
+
 /** The lock shared with git_autosave.php, so a commit never lands while files are being copied. */
 function dep_lock(bool $wait)
 {
@@ -313,6 +356,14 @@ function dep_main(): int
         $status['last_deploy'] = $state['last_deploy'] ?? null;
         $status['last_failure'] = $state['failed'] ?? null;
         dep_status($status);
+        // Tell GitHub how it went (branch deploy-status), so a chat can see the result without cPanel: whenever the
+        // outcome, the commits or this file's version change (not every quiet minute, not while GitHub can't be reached).
+        $sig = md5(json_encode([$status['result'] ?? '', $status['head'] ?? '', $status['origin'] ?? '', $status['reason'] ?? '', $status['error'] ?? '', (string) @hash_file('sha1', __FILE__)]));
+        if (!in_array($status['result'] ?? '', ['idle', 'fetch_failed'], true) && ($state['published_sig'] ?? '') !== $sig && dep_publish($status)) {
+            $state = dep_state() ?: $state;
+            $state['published_sig'] = $sig;
+            dep_state($state);
+        }
         // A health check can be asked for without a shell: create storage/deploy_check.request (any content).
         if (is_file($D['storage'] . '/deploy_check.request')) {
             @unlink($D['storage'] . '/deploy_check.request');
@@ -321,6 +372,7 @@ function dep_main(): int
             } catch (Throwable $e) {
                 @file_put_contents($D['storage'] . '/deploy_check.json', json_encode(['error' => $e->getMessage()]));
             }
+            dep_publish($status);
         }
         flock($lock, LOCK_UN);
         fclose($lock);

@@ -19,11 +19,14 @@ Push to `main` on GitHub (catalansoccerdev/catalan-ops). Within a minute the ser
 
 ## Working in a chat
 - Fetch `main` before editing: the server's autosave (every 15 minutes) pushes edits made on the server.
-- Commit, push to main, then check ops_app/storage/deploy_status.json (or deploy.log) after a minute or two.
+- Commit, push to main, then after a minute or two read the result from GitHub (no cPanel needed):
+  `git fetch origin deploy-status && git show FETCH_HEAD:status.json` (also `deploy-log.txt`, and `check.json` for the
+  latest health check). The server writes this branch after every deploy; never merge it.
 - If a deploy is refused as a clash, the server's own copy is on the GitHub branch `server`: merge it, then push again.
 - To undo a deploy: `git revert` the commit and push. It deploys like any other change.
 - Database changes still go through numbered migrations and Ops > Admin > Database updates.
-- Health check without a shell: create ops_app/storage/deploy_check.request; the next minute's run writes deploy_check.json.
+- Health check without a shell: create ops_app/storage/deploy_check.request; the next minute's run writes deploy_check.json
+  and publishes it to the deploy-status branch as check.json.
 
 ## Files the deploy will never write
 config.php, storage/, *.key, *.pem, *.bak*, anything with "secret" in its name, and everything in .ops-git/info/exclude.
