@@ -302,6 +302,7 @@ $router->post('/sales/{id}/delete', 'sales_delete');
 
 // Staff dashboards (each person's own home page)
 $router->get('/overview', 'dashboard_overview');
+$router->get('/widget/summary', 'api_widget'); // totals for Matt's iPhone widget, no login (controllers/widgetfeed.php)
 $router->get('/dashboard/customise', 'dashboard_customise');
 $router->post('/dashboard/customise', 'dashboard_customise_save');
 $router->post('/dashboard/hide', 'dashboard_hide_panel');
