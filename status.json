@@ -1,27 +1,7 @@
 {
-    "result": "deployed",
+    "result": "up_to_date",
     "head": "696442b7ea6b42802ca67169970de413c1cd927d",
     "origin": "696442b7ea6b42802ca67169970de413c1cd927d",
-    "files": [
-        "ops_app/controllers/renewchase.php",
-        "ops_app/routes.php",
-        "ops_app/views/classes/renew_chase.php",
-        "ops_app/views/classes/retention.php"
-    ],
-    "pages": {
-        "ops /": "ok",
-        "ops /families": "ok",
-        "ops /families/{id}": "ok",
-        "ops /classes": "ok",
-        "ops /classes/{id}": "ok",
-        "ops /invoices": "ok",
-        "ops /camps": "ok",
-        "account /account": "ok",
-        "cards /cards": "ok",
-        "ops /retention/chase": "ok",
-        "ops /retention": "ok"
-    },
-    "warnings": [],
     "last_deploy": {
         "at": "2026-12-21 14:54:13",
         "origin": "696442b7ea6b42802ca67169970de413c1cd927d",
@@ -35,5 +15,5 @@
         "backup": "20261221-145405-696442b"
     },
     "last_failure": null,
-    "published_at": "2026-12-21 14:54:13"
+    "published_at": "2026-12-21 14:55:06"
 }
