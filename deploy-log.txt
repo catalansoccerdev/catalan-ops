@@ -11,3 +11,4 @@
 2026-12-21 14:49:17 extra health check (asked for in a commit): done
 2026-12-21 14:54:13 deployed 696442b (4 files): ops_app/controllers/renewchase.php, ops_app/routes.php, ops_app/views/classes/renew_chase.php, ops_app/views/classes/retention.php; pages ok: 11/11
 2026-12-21 15:38:15 deployed 8f78056 (7 files): ops_app/controllers/campcashup.php, ops_app/cron/health.php, ops_app/routes.php, ops_app/views/camps/cashup.php, ops_app/views/camps/register.php, public_html/ops/public/assets/camp.css, public_html/ops/public/assets/cashup.js; pages ok: 11/11
+2026-12-21 15:49:26 deployed ce08f70 (6 files): ops_app/controllers/sdrecon.php, ops_app/controllers/smartdebit.php, ops_app/cron/health.php, ops_app/routes.php, ops_app/views/invoices/sd_run.php, ops_app/views/invoices/smartdebit.php; pages ok: 11/11
