@@ -626,3 +626,8 @@ $router->post('/families/{id}/camp-ledger/{lid}/method', 'families_camp_method')
 $router->get('/camps/register/money', 'camps_register_money'); // camp day / week money breakdown (controllers/campmoney.php)
 $router->get('/camps/cashup', 'camps_cashup'); // end-of-day camp cash-up (controllers/campcashup.php)
 $router->post('/camps/cashup', 'camps_cashup_save');
+$router->get('/invoices/smart-debit/run', 'sd_run_latest'); // Smart Debit run review: lines to sort, still owing after the run (controllers/sdrecon.php)
+$router->get('/invoices/smart-debit/run/{id}', 'sd_run_page');
+$router->get('/invoices/smart-debit/run/{id}/owing.csv', 'sd_run_owing_csv');
+$router->post('/invoices/smart-debit/line/{id}/assign', 'sd_line_assign');
+$router->post('/invoices/smart-debit/line/{id}/sorted', 'sd_line_sorted');

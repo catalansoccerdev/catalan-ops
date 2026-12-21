@@ -244,6 +244,31 @@ if (function_exists('cashup_health')) {
     }
 }
 
+/* ---- Smart Debit (controllers/sdrecon.php): collections not on an invoice yet, and who still owes after the latest run ---- */
+if (function_exists('sd_to_sort_count')) {
+    $lines = [];
+    try {
+        $ts = sd_to_sort_count();
+        if ($ts['n']) {
+            $lines[] = '  ' . $ts['n'] . ' collection' . ($ts['n'] === 1 ? '' : 's') . ' (' . money($ts['total']) . ') not on an invoice yet: Invoices > Smart Debit import > Review';
+            $problems[] = $ts['n'] . ' Smart Debit collection' . ($ts['n'] === 1 ? '' : 's') . ' not on an invoice yet';
+        }
+        $last = Db::one("SELECT id FROM payment_batches WHERE rule = 'Smart Debit import' AND created_at >= NOW() - INTERVAL 40 DAY ORDER BY id DESC LIMIT 1");
+        if ($last) {
+            $rd = sd_run_data((int) $last['id']);
+            $ow = sd_owing($rd['due'], (int) $last['id'], $rd['lines']);
+            $lines[] = '  Still owing after the ' . fdate($rd['due'], 'j M') . ' run: ' . count($ow['rows']) . ' famil' . (count($ow['rows']) === 1 ? 'y' : 'ies') . ', ' . money($ow['total'])
+                . ' (' . implode(', ', array_map(fn ($k) => $ow['counts'][$k] . ' ' . lcfirst(SD_OWING_WHY[$k]), array_keys(array_filter($ow['counts'])))) . ')';
+        }
+    } catch (Throwable $e) {
+        $lines[] = '  The Smart Debit check couldn\'t run: ' . $e->getMessage();
+    }
+    if ($lines) {
+        array_unshift($lines, 'https://ops.catalansoccer.com/invoices/smart-debit/run');
+        $sections['SMART DEBIT'] = $lines;
+    }
+}
+
 /* ---- Disk ---- */
 $free = @disk_free_space($H);
 if ($free !== false && $free < 2 * 1024 ** 3) {

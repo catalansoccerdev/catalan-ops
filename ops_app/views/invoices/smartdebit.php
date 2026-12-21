@@ -16,7 +16,7 @@
   <table class="list small">
     <?php foreach ($recent as $b): ?>
       <tr><td><a href="/invoices/batches/<?= (int) $b['id'] ?>"><?= e($b['note'] ?? '') ?></a></td><td><?= e(date('j M Y H:i', strtotime($b['created_at']))) ?> · <?= e($b['user_name'] ?? '') ?></td>
-        <td class="num"><?= money($b['total']) ?> · <?= (int) $b['invoice_count'] ?> invoices</td><td><?= $b['undone_at'] ? '<span class="badge">Undone</span>' : '' ?></td></tr>
+        <td class="num"><?= money($b['total']) ?> · <?= (int) $b['invoice_count'] ?> invoices</td><td><?= $b['undone_at'] && !str_ends_with((string) $b['note'], '(nothing new)') ? '<span class="badge">Undone</span>' : '' ?> <a class="small" href="/invoices/smart-debit/run/<?= (int) $b['id'] ?>">Review: to sort, still owing</a></td></tr>
     <?php endforeach; ?>
   </table>
 </section>

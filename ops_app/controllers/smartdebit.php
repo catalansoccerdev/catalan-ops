@@ -324,6 +324,14 @@ function sd_confirm(): void
             error_log('sd_runs: ' . $ex->getMessage());
         }
     }
+    // 21 Dec 2026: keep every line and what happened to it, for the run review (controllers/sdrecon.php)
+    if (function_exists('sd_lines_save')) {
+        try {
+            sd_lines_save($batchId, $plan, array_map('strval', (array) ($_POST['include'] ?? [])));
+        } catch (Throwable $ex) {
+            error_log('sd_lines: ' . $ex->getMessage());
+        }
+    }
     @unlink(sd_file($token));
     audit('smartdebit_import', 'payment_batch', $batchId, ['payments' => $recorded, 'total' => round($total, 2), 'failed' => $failed, 'due' => $due]);
     if ($recorded === 0) {
@@ -331,6 +339,6 @@ function sd_confirm(): void
     }
     flash(money($total) . " recorded on $recorded invoices from the Smart Debit run of " . fdate($due) . '.'
         . ($failed ? " $failed failed Direct Debits recorded for $familiesFailed families, with chase tasks." : '')
-        . ($plan['unmatched'] ? ' ' . count($plan['unmatched']) . ' lines need matching by hand.' : ''));
-    redirect($recorded ? "/invoices/batches/$batchId" : '/invoices/smart-debit');
+        . ($plan['unmatched'] ? ' ' . count($plan['unmatched']) . ' lines need matching by hand (listed under To sort).' : ''));
+    redirect(function_exists('sd_run_page') ? "/invoices/smart-debit/run/$batchId" : ($recorded ? "/invoices/batches/$batchId" : '/invoices/smart-debit'));
 }
