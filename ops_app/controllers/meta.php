@@ -414,7 +414,7 @@ function admin_meta_save(): void
             foreach (['meta_app_id' => 'app_id', 'meta_page_id' => 'page_id'] as $k => $f) {
                 bk_set($k, preg_replace('/\D+/', '', (string) input($f, '')));
             }
-            foreach (['meta_app_secret' => 'REDACTED', 'meta_user_token' => 'REDACTED'] as $k => $f) {
+            foreach ([['meta_app_secret', 'app_secret'], ['meta_user_token', 'user_token']] as [$k, $f]) {
                 $v = preg_replace('/\s+/', '', (string) input($f, ''));
                 if ($v !== '') {
                     bk_set($k, $v);
