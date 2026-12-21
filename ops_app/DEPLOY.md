@@ -24,6 +24,8 @@ Push to `main` on GitHub (catalansoccerdev/catalan-ops). Within a minute the ser
   latest health check). The server writes this branch after every deploy; never merge it.
 - If a deploy is refused as a clash, the server's own copy is on the GitHub branch `server`: merge it, then push again.
 - To undo a deploy: `git revert` the commit and push. It deploys like any other change.
+- Put `[ops-health]` in a commit message to get an extra nightly check straight after that deploy (no email, the
+  morning's baseline left alone), or `[ops-check]` for the deploy health check. Both land on the deploy-status branch.
 - Database changes still go through numbered migrations and Ops > Admin > Database updates.
 - Health check without a shell: create ops_app/storage/deploy_check.request; the next minute's run writes deploy_check.json
   and publishes it to the deploy-status branch as check.json.
