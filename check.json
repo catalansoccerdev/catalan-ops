@@ -6,43 +6,22 @@
     "php74": "7.4.34 (/opt/cpanel/ea-php74/root/usr/bin/php)",
     "git": "git version 2.56.0",
     "branch": "refs/heads/main",
-    "head": "61fc877ed44f814aea3cf11a6e96dbed33ee84ef",
+    "head": "9d434c11f83de1c04da7acbc7e26b13b429984a0",
     "fetch": "ok",
-    "origin": "61fc877ed44f814aea3cf11a6e96dbed33ee84ef",
+    "origin": "9d434c11f83de1c04da7acbc7e26b13b429984a0",
     "up_to_date": true,
     "filter_on_php": "ops_app/bootstrap.php: filter: redact",
     "storage_writable": true,
     "mail_function": true,
     "index_lock": "none",
-    "tracked_files": 850,
-    "files_the_filter_alters": [
-        "ops_app/playerreports/ai.php"
-    ],
-    "uncommitted_edits": [
-        "ops_app/config.sample.php",
-        "ops_app/controllers/booking.php",
-        "ops_app/controllers/coachpush.php",
-        "ops_app/controllers/meta.php",
-        "ops_app/controllers/sms.php",
-        "ops_app/cron/git_autosave.php",
-        "ops_app/portal/app.php",
-        "ops_app/portal/views/_how.php",
-        "ops_app/portal/views/help.php",
-        "ops_app/portal/views/layout.php",
-        "ops_app/portal/views/tour.php",
-        "public_html/account/assets/portal.css"
-    ],
-    "committed_files_with_marker": [
-        "ops_app/config.sample.php",
-        "ops_app/controllers/coachpush.php",
-        "ops_app/controllers/meta.php",
-        "ops_app/controllers/sms.php",
-        "ops_app/playerreports/ai.php"
-    ],
+    "tracked_files": 864,
+    "files_the_filter_alters": [],
+    "uncommitted_edits": [],
+    "committed_files_with_marker": [],
     "pages": {
-        "ops /": "ok (169755 bytes)",
+        "ops /": "ok (169817 bytes)",
         "account /account": "ok (4124 bytes)",
         "cards /cards": "ok (2009 bytes)"
     },
-    "checked_at": "2026-12-21 13:59:07"
+    "checked_at": "2026-12-21 14:44:18"
 }
