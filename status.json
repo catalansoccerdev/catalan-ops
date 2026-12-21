@@ -1,19 +1,45 @@
 {
-    "result": "up_to_date",
-    "head": "696442b7ea6b42802ca67169970de413c1cd927d",
-    "origin": "696442b7ea6b42802ca67169970de413c1cd927d",
+    "result": "deployed",
+    "head": "8f780563dade2a101d75a481a91a94523e32dc08",
+    "origin": "8f780563dade2a101d75a481a91a94523e32dc08",
+    "files": [
+        "ops_app/controllers/campcashup.php",
+        "ops_app/cron/health.php",
+        "ops_app/routes.php",
+        "ops_app/views/camps/cashup.php",
+        "ops_app/views/camps/register.php",
+        "public_html/ops/public/assets/camp.css",
+        "public_html/ops/public/assets/cashup.js"
+    ],
+    "pages": {
+        "ops /": "ok",
+        "ops /families": "ok",
+        "ops /families/{id}": "ok",
+        "ops /classes": "ok",
+        "ops /classes/{id}": "ok",
+        "ops /invoices": "ok",
+        "ops /camps": "ok",
+        "account /account": "ok",
+        "cards /cards": "ok",
+        "ops /camps/cashup": "ok",
+        "ops /camps/register": "ok"
+    },
+    "warnings": [],
     "last_deploy": {
-        "at": "2026-12-21 14:54:13",
-        "origin": "696442b7ea6b42802ca67169970de413c1cd927d",
-        "head": "696442b7ea6b42802ca67169970de413c1cd927d",
+        "at": "2026-12-21 15:38:15",
+        "origin": "8f780563dade2a101d75a481a91a94523e32dc08",
+        "head": "8f780563dade2a101d75a481a91a94523e32dc08",
         "files": [
-            "ops_app/controllers/renewchase.php",
+            "ops_app/controllers/campcashup.php",
+            "ops_app/cron/health.php",
             "ops_app/routes.php",
-            "ops_app/views/classes/renew_chase.php",
-            "ops_app/views/classes/retention.php"
+            "ops_app/views/camps/cashup.php",
+            "ops_app/views/camps/register.php",
+            "public_html/ops/public/assets/camp.css",
+            "public_html/ops/public/assets/cashup.js"
         ],
-        "backup": "20261221-145405-696442b"
+        "backup": "20261221-153804-8f78056"
     },
     "last_failure": null,
-    "published_at": "2026-12-21 14:55:06"
+    "published_at": "2026-12-21 15:38:15"
 }
