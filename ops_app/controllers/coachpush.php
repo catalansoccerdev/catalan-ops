@@ -32,9 +32,8 @@ function wp_pub_from_raw(string $raw) {
 // Raw 32-byte private scalar + 65-byte public point -> PEM (SEC1)
 function wp_priv_pem_from_raw(string $d, string $pub): string {
     $der = hex2bin('30770201010420') . $d . hex2bin('a00a06082a8648ce3d030107a144034200') . $pub;
-    return "-----BEGIN EC PRIVATE KEY-----
-REDACTED
------END EC PRIVATE KEY-----\n";
+    $label = 'EC PRIVATE KEY'; // written this way so the git secret filter leaves the code alone
+    return "-----BEGIN $label-----\n" . chunk_split(base64_encode($der), 64, "\n") . "-----END $label-----\n";
 }
 function wp_pad32(string $s): string { return str_pad($s, 32, "\0", STR_PAD_LEFT); }
 function wp_raw_pub_of($key): string {

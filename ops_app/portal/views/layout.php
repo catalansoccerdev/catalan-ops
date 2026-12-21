@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title><?= e(isset($title) ? $title : 'Your Catalan Soccer account') ?> · Catalan Soccer</title>
-<link rel="stylesheet" href="/account/assets/portal.css?v=7">
+<link rel="stylesheet" href="/account/assets/portal.css?v=8">
 <link rel="icon" href="/cards/assets/icon-180.png">
 <link rel="apple-touch-icon" href="/cards/assets/icon-180.png">
 <?= '</' . 'head>' ?>
@@ -21,9 +21,13 @@
         'swaps' => ['/account/swaps', pa_icon('swap'), 'Swaps', false],
         'reports' => ['/account/reports', pa_icon('report'), 'Reports', false],
         'cards' => ['/account/cards', pa_icon('cards'), 'Cards', false],
+        'camps' => ['/account/camps', pa_icon('sun'), 'Camps', false],
         'shop' => ['/account/shop', pa_icon('bag'), 'Shop', false],
-    ]; ?>
-<nav class="pa-tabs" aria-label="Your account">
+    ];
+    if (!function_exists('pa_camps_on') || !pa_camps_on()) {
+        unset($tabs['camps']);
+    } ?>
+<nav class="pa-tabs<?= count($tabs) > 5 ? ' pa-tabs-6' : '' ?>" aria-label="Your account">
   <?php foreach ($tabs as $key => $t): ?>
     <a class="pa-tab<?= $key === $tab ? ' is-on' : '' ?>" href="<?= $t[0] ?>"<?= $key === $tab ? ' aria-current="page"' : '' ?>><?= $t[1] ?><span<?= $t[3] ? ' class="pa-vh"' : '' ?>><?= e($t[2]) ?></span></a>
   <?php endforeach; ?>

@@ -751,6 +751,15 @@ function api_stripe(): void
                 $b['stripe_session'] = $s['id'];
             }
             bk_sync_session($b, $s);
+        } elseif (strncmp($ref, 'pcamp-', 6) === 0) {
+            // Camp days booked in the parent account (21 Dec 2026, portal/camps.php). A failure answers 500 so Stripe tries again.
+            try {
+                require_once dirname(__DIR__) . '/portal/camps.php';
+                pcamp_settle_session(Db::pdo(), $s);
+            } catch (Throwable $ex) {
+                error_log('ops parent account camp stripe: ' . $ex->getMessage());
+                api_json(['ok' => false], 500);
+            }
         } elseif (function_exists('mc_stripe_paid')) {
             // Catalan Masterclass payment links (8 Dec 2026, controllers/masterclass.php)
             try {

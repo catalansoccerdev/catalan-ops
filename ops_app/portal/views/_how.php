@@ -21,6 +21,11 @@ $howLines = [
         'Each child’s Dream Team cards. Tap a child to see theirs.',
         'Got a new card at class? Tap <b>Add a card</b>.',
     ],
+    'camps' => [
+        'Tick the camp days for each child, with Early Kick-Off or Extra-Time Club if you need them, then see the price.',
+        'Pay by card now, or on the day (cash is £2.50 a day cheaper). You can also pay by childcare vouchers or Tax-Free Childcare.',
+        'It’s booked straight away, and <b>Your camp days</b> shows what’s booked and anything still to pay.',
+    ],
     'shop' => [
         'Catalan kit and Mega Cards. Pick who it’s for and pay by card.',
         'Orders go straight on your account, and <b>Your orders</b> shows when they’re ready.',

@@ -35,12 +35,21 @@ $sections = [
         'The Cards tab opens each child’s Dream Team cards. You’re already signed in, so there’s no second login.',
         'Got a new card at class? Tap <b>Add a card</b>.',
     ]],
+    'camps' => ['Holiday camps', 'sun', [
+        'Book camp days on the Camps tab: tick the days for each child, add Early Kick-Off (from 9am) or Extra-Time Club (until 5pm) if you need them, and you’ll see the price.',
+        'Pay by card now at the card price, or pay on the day, when cash is £2.50 a day cheaper. If it’s your first camp with us, please pay in advance.',
+        'Paying by childcare vouchers or Tax-Free Childcare? Choose it when you book. Vouchers need sending at least 48 hours before camp, and Tax-Free Childcare at least 3 working days before. These payments can’t be refunded.',
+        'Brothers and sisters get 10% off. Moving a day in the same week is free, and so is cancelling with 5 or more working days’ notice: email inbox@catalansoccer.com.',
+    ]],
     'shop' => ['Shop', 'bag', [
         'Order Catalan kit and Mega Cards from the Shop tab. Choose who it’s for, then pay by card.',
         'Your order goes straight on your account, and <b>Your orders</b> shows when it’s ready.',
         'We hand everything out at your child’s class, so there’s no postage. Mega Cards go to print once you’ve paid.',
     ]],
 ];
+if (!function_exists('pa_camps_on') || !pa_camps_on()) {
+    unset($sections['camps']);
+}
 ?>
 <h1>Help</h1>
 <nav class="pa-help-nav" aria-label="Help topics">

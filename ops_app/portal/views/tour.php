@@ -56,6 +56,14 @@ $slides = [
         'next' => 'Next',
     ],
     [
+        'icon' => pa_icon('sun'),
+        'title' => 'Camps',
+        'body' => '<p>Book holiday camp days for ' . e($all !== '' ? $all : 'your child') . ' and pay by card, or on the day.</p>'
+            . '<p class="pa-muted pa-small">Cash on the day is £2.50 a day cheaper.</p>',
+        'next' => 'Next',
+        'camps' => true,
+    ],
+    [
         'icon' => pa_icon('bag'),
         'title' => 'Shop',
         'body' => '<p>Catalan kit and Mega Cards. Pick who it’s for and pay by card.</p>'
@@ -63,6 +71,9 @@ $slides = [
         'next' => '',
     ],
 ];
+if (!function_exists('pa_camps_on') || !pa_camps_on()) {
+    $slides = array_values(array_filter($slides, function ($s) { return empty($s['camps']); }));
+}
 $count = count($slides);
 ?>
 <h1 class="pa-vh">Welcome tour</h1>

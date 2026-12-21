@@ -42,6 +42,7 @@ define('PA_OPS', dirname(__DIR__));
 require_once PA_APP . '/pills.php';
 require_once PA_APP . '/leave.php';
 require_once PA_APP . '/shop.php';
+require_once PA_APP . '/campsite.php';
 
 ini_set('display_errors', '0');
 ini_set('log_errors', '1');
@@ -552,6 +553,7 @@ function pa_icon(string $name, string $label = ''): string
         'book' => '<path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H11v17H4.5A2.5 2.5 0 0 0 2 22.5z"/><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H13v17h6.5a2.5 2.5 0 0 1 2.5 2.5z"/>',
         'home' => '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
         'bag' => '<path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+        'sun' => '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
         'help' => '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
     ];
     if (!isset($paths[$name])) {
@@ -627,9 +629,9 @@ function pa_mail(string $to, string $subject, string $body, string $replyTo = ''
 
 /** Which parts of the guide this phone has seen, kept in a cookie (nothing is stored in Ops). */
 const PA_SEEN_COOKIE = 'cs_pa_seen';
-const PA_GUIDE_KEYS = ['welcome', 'pay', 'swaps', 'reports', 'cards', 'shop'];
+const PA_GUIDE_KEYS = ['welcome', 'pay', 'swaps', 'reports', 'cards', 'shop', 'camps'];
 /** Tab page view => its "How this works" key */
-const PA_GUIDE_TABS = ['home' => 'pay', 'swaps' => 'swaps', 'reports' => 'reports', 'cards' => 'cards', 'shop' => 'shop'];
+const PA_GUIDE_TABS = ['home' => 'pay', 'swaps' => 'swaps', 'reports' => 'reports', 'cards' => 'cards', 'shop' => 'shop', 'camps' => 'camps'];
 
 function pa_seen(string $key): bool
 {
@@ -1134,6 +1136,18 @@ function pa_run(): void
             pa_page_shop();
         } elseif ($path === '/cards') {
             pa_page_cards();
+        } elseif ($path === '/camps') {
+            pa_page_camps();
+        } elseif (preg_match('#^/camps/(\d{1,10})$#', $path, $m)) {
+            $post ? pa_post_camp_book((int) $m[1]) : pa_page_camp_book((int) $m[1]);
+        } elseif (preg_match('#^/camps/order/([a-f0-9]{20})$#', $path, $m)) {
+            pa_page_camp_order($m[1]);
+        } elseif (preg_match('#^/camps/order/([a-f0-9]{20})/pay$#', $path, $m) && $post) {
+            pa_post_camp_pay($m[1]);
+        } elseif (preg_match('#^/camps/paid/([a-f0-9]{20})$#', $path, $m)) {
+            pa_page_camp_paid($m[1]);
+        } elseif (preg_match('#^/camps/done/([a-f0-9]{20})$#', $path, $m)) {
+            pa_page_camp_done($m[1]);
         } elseif ($path === '/welcome') {
             pa_page_tour();
         } elseif ($path === '/help') {

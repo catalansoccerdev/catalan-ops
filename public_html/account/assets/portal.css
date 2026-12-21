@@ -444,3 +444,53 @@ h2 { font-size: 1.2rem; margin: 0; }
 .pa-help ul { margin: 0; padding-left: 20px; }
 .pa-help li { margin: 0 0 6px; }
 .pa-help-tour { width: auto; }
+
+/* Camps tab (21 Dec 2026): book camp days and pay */
+.pa-tabs-6 { grid-template-columns: 0.6fr 1fr 1fr 1fr 1fr 1fr; }
+@media (max-width: 440px) { .pa-tabs-6 .pa-tab { font-size: 0.7rem; padding: 0 2px; } }
+.pa-camp-head { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.pa-camp-head h2 { margin: 0 0 2px; }
+.pa-camp-ico { display: grid; place-items: center; flex: none; width: 46px; height: 46px; border-radius: 50%; background: var(--yellow); color: var(--red); }
+.pa-camp-ico .pa-ico { width: 26px; height: 26px; }
+.pa-camp-go { width: 100%; margin-top: 10px; }
+.pa-chip-paid { background: #e8f4ec; color: #1d6b3a; }
+.pa-chip-owe { background: #fff3c4; color: #6b5300; white-space: nowrap; }
+.pa-camp-title { margin: 2px 2px 6px; font-size: 1.35rem; }
+.pa-camp-lead { margin: 0 2px 12px; }
+.pa-camp-week { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin: 12px 0 2px; }
+.pa-camp-day { flex-wrap: nowrap; min-height: 48px; }
+.pa-camp-day.is-off { color: var(--muted); }
+.pa-camp-day.is-booked .pa-ico { color: var(--paid); width: 18px; height: 18px; margin-right: 6px; }
+.pa-camp-dl { flex: 1; display: inline-flex; align-items: center; font-weight: 700; }
+.pa-camp-pick { flex: 1; display: flex; align-items: center; gap: 10px; font-weight: 700; cursor: pointer; min-height: 40px; }
+.pa-camp-pick input, .pa-xtra input, .pa-radio input { width: 22px; height: 22px; accent-color: var(--red); flex: none; margin: 0; }
+.pa-camp-x { display: flex; gap: 6px; flex: none; }
+.pa-xtra { display: inline-flex; align-items: center; gap: 5px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 10px; font-size: 0.85rem; font-weight: 700; color: var(--todo-ink); cursor: pointer; background: #fafafa; }
+.pa-xtra input { width: 18px; height: 18px; }
+.pa-xtra:has(input:checked) { border-color: var(--red); color: var(--red); background: #fff5f6; }
+.pa-camp-next { width: 100%; margin: 6px 0 4px; }
+.pa-camp-who { font-size: 1.05rem; margin: 10px 0 2px; }
+.pa-camp-who:first-child { margin-top: 0; }
+.pa-camp-price { flex: none; font-variant-numeric: tabular-nums; }
+.pa-camp-disc { color: var(--paid); font-weight: 700; }
+.pa-camp-total { font-size: 1.1rem; border-top: 2px solid var(--ink); }
+.pa-camp-pay { margin: 0 0 10px; }
+.pa-camp-paybtn { width: 100%; }
+.pa-camp-pay .pa-btn-line { margin-top: 0; }
+.pa-camp-pay .pa-sub { margin-top: 6px; }
+.pa-camp-tip { display: flex; gap: 8px; align-items: flex-start; margin: -2px 0 12px; padding: 10px 12px; border-radius: 12px; background: #fffbe8; border: 1px solid #f1e2a4; font-size: 0.92rem; }
+.pa-camp-tip .pa-ico { color: #a16207; width: 18px; height: 18px; margin-top: 1px; }
+.pa-camp-scheme summary { display: flex; align-items: center; gap: 8px; font-weight: 700; cursor: pointer; list-style: none; }
+.pa-camp-scheme summary::-webkit-details-marker { display: none; }
+.pa-camp-scheme summary > span { flex: 1; }
+.pa-camp-scheme summary::after { content: "+"; font-size: 1.3rem; line-height: 1; color: var(--muted); }
+.pa-camp-scheme[open] summary::after { content: "\2212"; }
+.pa-camp-scheme summary .pa-ico { color: var(--red); }
+.pa-camp-schemes { border: 0; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.pa-radio { display: flex; gap: 10px; align-items: flex-start; padding: 10px; border: 1px solid var(--line); border-radius: 12px; cursor: pointer; }
+.pa-radio.is-off { opacity: 0.55; cursor: default; }
+.pa-radio:has(input:checked) { border-color: var(--red); background: #fff5f6; }
+.pa-camp-paid { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: #f6f5f2; }
+.pa-camp-paid p { margin: 0 0 6px; }
+.pa-camp-paid p:last-child { margin-bottom: 0; }
+@media (max-width: 380px) { .pa-xtra { padding: 6px 6px; } .pa-camp-pick { gap: 8px; } }
