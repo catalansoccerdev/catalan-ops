@@ -1,0 +1,17 @@
+{
+    "result": "up_to_date",
+    "head": "eba5d6f1f09b51822ed7a9445f0b2edac5447106",
+    "origin": "eba5d6f1f09b51822ed7a9445f0b2edac5447106",
+    "last_deploy": {
+        "at": "2026-12-21 14:28:14",
+        "origin": "eba5d6f1f09b51822ed7a9445f0b2edac5447106",
+        "head": "eba5d6f1f09b51822ed7a9445f0b2edac5447106",
+        "files": [
+            "ops_app/DEPLOY.md",
+            "ops_app/cron/deploy.php"
+        ],
+        "backup": "20261221-142806-eba5d6f"
+    },
+    "last_failure": null,
+    "published_at": "2026-12-21 14:29:05"
+}

@@ -1,0 +1,3 @@
+2026-12-21 14:03:14 deployed 165ab9a (1 file): ops_app/DEPLOY.md; pages ok: 9/9
+2026-12-21 14:26:28 deployed 7709c7b (9 files): ops_app/controllers/campmoney.php, ops_app/controllers/camps.php, ops_app/controllers/datacheck.php, ops_app/controllers/lists.php, ops_app/routes.php, ops_app/views/camps/register.php, ops_app/views/families/index.php, ops_app/views/reports/_tabs.php, ops_app/views/reports/data_check.php; pages ok: 25/25
+2026-12-21 14:28:14 deployed eba5d6f (2 files): ops_app/DEPLOY.md, ops_app/cron/deploy.php; pages ok: 9/9
