@@ -14,3 +14,4 @@
 2026-12-21 15:49:26 deployed ce08f70 (6 files): ops_app/controllers/sdrecon.php, ops_app/controllers/smartdebit.php, ops_app/cron/health.php, ops_app/routes.php, ops_app/views/invoices/sd_run.php, ops_app/views/invoices/smartdebit.php; pages ok: 11/11
 2026-12-21 15:49:38 extra health check (asked for in a commit): done
 2026-12-21 16:05:35 deployed f65ad27 (15 files): ops_app/controllers/booking.php, ops_app/controllers/one2one.php, ops_app/controllers/portalpay.php, ops_app/controllers/processsale.php, ops_app/cron/health.php, ops_app/portal/app.php, ops_app/portal/pay.php, ops_app/portal/paysite.php, ops_app/portal/views/home.php, ops_app/routes.php, ops_app/views/admin/_tabs.php, ops_app/views/admin/parent_account.php, ops_app/views/families/one2one_form.php, ops_app/views/families/process_sale.php, public_html/account/assets/portal.css; pages ok: 25/25
+2026-12-21 16:05:49 extra health check (asked for in a commit): done
