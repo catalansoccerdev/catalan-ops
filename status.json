@@ -1,17 +1,34 @@
 {
-    "result": "up_to_date",
-    "head": "a735fb19c70cbb9adf21fe462d2fa545509c1c6b",
-    "origin": "a735fb19c70cbb9adf21fe462d2fa545509c1c6b",
+    "result": "deployed",
+    "head": "5ba6b2d48fd1296e9f41b752381b88c41c14f427",
+    "origin": "5ba6b2d48fd1296e9f41b752381b88c41c14f427",
+    "files": [
+        "ops_app/controllers/datacheck.php",
+        "ops_app/views/reports/data_check.php"
+    ],
+    "pages": {
+        "ops /": "ok",
+        "ops /families": "ok",
+        "ops /families/{id}": "ok",
+        "ops /classes": "ok",
+        "ops /classes/{id}": "ok",
+        "ops /invoices": "ok",
+        "ops /camps": "ok",
+        "account /account": "ok",
+        "cards /cards": "ok",
+        "ops /reports/data-check": "ok"
+    },
+    "warnings": [],
     "last_deploy": {
-        "at": "2026-12-21 14:47:14",
-        "origin": "a735fb19c70cbb9adf21fe462d2fa545509c1c6b",
-        "head": "a735fb19c70cbb9adf21fe462d2fa545509c1c6b",
+        "at": "2026-12-21 14:49:14",
+        "origin": "5ba6b2d48fd1296e9f41b752381b88c41c14f427",
+        "head": "5ba6b2d48fd1296e9f41b752381b88c41c14f427",
         "files": [
             "ops_app/controllers/datacheck.php",
             "ops_app/views/reports/data_check.php"
         ],
-        "backup": "20261221-144705-a735fb1"
+        "backup": "20261221-144905-5ba6b2d"
     },
     "last_failure": null,
-    "published_at": "2026-12-21 14:48:02"
+    "published_at": "2026-12-21 14:49:14"
 }
