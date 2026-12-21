@@ -1,24 +1,31 @@
 {
-    "result": "up_to_date",
-    "head": "0abd6b7e0e70d6c5686a00620bea672041567109",
-    "origin": "0abd6b7e0e70d6c5686a00620bea672041567109",
+    "result": "deployed",
+    "head": "9d434c11f83de1c04da7acbc7e26b13b429984a0",
+    "origin": "9d434c11f83de1c04da7acbc7e26b13b429984a0",
+    "files": [
+        "ops_app/DEPLOY.md"
+    ],
+    "pages": {
+        "ops /": "ok",
+        "ops /families": "ok",
+        "ops /families/{id}": "ok",
+        "ops /classes": "ok",
+        "ops /classes/{id}": "ok",
+        "ops /invoices": "ok",
+        "ops /camps": "ok",
+        "account /account": "ok",
+        "cards /cards": "ok"
+    },
+    "warnings": [],
     "last_deploy": {
-        "at": "2026-12-21 14:42:17",
-        "origin": "0abd6b7e0e70d6c5686a00620bea672041567109",
-        "head": "0abd6b7e0e70d6c5686a00620bea672041567109",
+        "at": "2026-12-21 14:44:12",
+        "origin": "9d434c11f83de1c04da7acbc7e26b13b429984a0",
+        "head": "9d434c11f83de1c04da7acbc7e26b13b429984a0",
         "files": [
-            "ops_app/controllers/coachbadges.php",
-            "ops_app/controllers/datacheck.php",
-            "ops_app/controllers/mydash.php",
-            "ops_app/cron/deploy.php",
-            "ops_app/cron/health.php",
-            "ops_app/views/dashboard.php",
-            "ops_app/views/layout/app.php",
-            "ops_app/views/mydash/index.php",
-            "ops_app/views/reports/data_check.php"
+            "ops_app/DEPLOY.md"
         ],
-        "backup": "20261221-144206-0abd6b7"
+        "backup": "20261221-144405-9d434c1"
     },
     "last_failure": null,
-    "published_at": "2026-12-21 14:43:06"
+    "published_at": "2026-12-21 14:44:12"
 }
