@@ -581,6 +581,16 @@ function o2o_create(int $familyId): void
     if ($skipped) {
         $msg .= ' Skipped: ' . implode(', ', $skipped) . '.';
     }
+    // 21 Dec 2026: "1-1 booked" email with a link to pay in the parent account (controllers/portalpay.php)
+    if (input('email_parent') === '1' && function_exists('portal_o2o_send')) {
+        try {
+            [$sent, $how] = portal_o2o_send($familyId, $made);
+            $msg .= $sent ? ' Confirmation ' . $how . '.' : ' The confirmation email wasn\'t sent (' . $how . ').';
+        } catch (Throwable $ex) {
+            error_log('1-1 email: ' . $ex->getMessage());
+            $msg .= ' The confirmation email wasn\'t sent.';
+        }
+    }
     // 28 Nov 2026: missed 1-1s can be added on past dates from the schedule; remind staff the coach may already have invoiced that month
     if ($o['session_date'] < date('Y-m-d')) {
         $msg .= ' This was a past date, so the coach\'s pay counts in ' . fdate($o['session_date'], 'F') . '. If they\'ve already sent their invoice for that month, they\'ll need to send an updated one.';

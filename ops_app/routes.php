@@ -631,3 +631,5 @@ $router->get('/invoices/smart-debit/run/{id}', 'sd_run_page');
 $router->get('/invoices/smart-debit/run/{id}/owing.csv', 'sd_run_owing_csv');
 $router->post('/invoices/smart-debit/line/{id}/assign', 'sd_line_assign');
 $router->post('/invoices/smart-debit/line/{id}/sorted', 'sd_line_sorted');
+$router->get('/admin/parent-account', 'admin_parent_account'); // parent account payments switch and preview (controllers/portalpay.php)
+$router->post('/admin/parent-account', 'admin_parent_account_save');

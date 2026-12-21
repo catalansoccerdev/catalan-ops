@@ -113,6 +113,10 @@
     <select name="audit_user"><option value="">Anyone (unassigned)</option>
       <?php foreach ($users as $u): ?><option value="<?= (int) $u['id'] ?>" <?= (int) $u['id'] === $auditUser ? 'selected' : '' ?>><?= e($u['name']) ?></option><?php endforeach; ?>
     </select></label>
+  <?php if (function_exists('portal_family_email')): $psMail = portal_family_email($family); ?>
+    <label class="ps-tick"><input type="checkbox" name="welcome_email" value="1"<?= $psMail !== '' ? ' checked' : ' disabled' ?>>
+      Email the "membership is live" welcome with a link to their parent account <span class="small muted">(<?= $psMail !== '' ? e($psMail) : 'no email on the account' ?>)</span></label>
+  <?php endif; ?>
   <p class="small muted ps-missing" id="ps-missing"></p>
   <button class="primary big">Finalise sale</button>
   <a class="btn" href="/families/<?= $fid ?>">Cancel</a>

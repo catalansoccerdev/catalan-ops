@@ -15,6 +15,7 @@
   <a href="/admin/customer-emails" class="<?= $p === '/admin/customer-emails' ? 'active' : '' ?>">Customer emails</a>
   <a href="/admin/camp-emails" class="<?= $p === '/admin/camp-emails' ? 'active' : '' ?>">Camp emails</a>
   <a href="/admin/payment-dates" class="<?= $p === '/admin/payment-dates' ? 'active' : '' ?>">Payment dates</a>
+  <a href="/admin/parent-account" class="<?= $p === '/admin/parent-account' ? 'active' : '' ?>">Parent account payments</a>
   <a href="/player-reports#ai">AI writing (player reports)</a>
   <a href="/setup">Database updates</a>
 </nav>

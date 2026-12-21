@@ -494,3 +494,8 @@ h2 { font-size: 1.2rem; margin: 0; }
 .pa-camp-paid p { margin: 0 0 6px; }
 .pa-camp-paid p:last-child { margin-bottom: 0; }
 @media (max-width: 380px) { .pa-xtra { padding: 6px 6px; } .pa-camp-pick { gap: 8px; } }
+
+/* To pay card (21 Dec 2026, portal/paysite.php) */
+.pa-topay h2 { display: flex; align-items: center; gap: 8px; }
+.pa-topay-row form { margin: 0; }
+.pa-topay-row .pa-btn { white-space: nowrap; }

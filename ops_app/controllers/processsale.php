@@ -263,6 +263,18 @@ function families_process_sale_save(int $id): void
         $lines[] = "Still to do (tasks set for $me, due " . fdate($due) . "):\n- " . implode("\n- ", $missing);
     }
 
+    // 21 Dec 2026: the "membership is live" email with a link to the parent account (controllers/portalpay.php)
+    $welcome = '';
+    if (input('welcome_email') === '1' && function_exists('portal_welcome_send')) {
+        try {
+            [$sent, $how] = portal_welcome_send($id);
+            $welcome = $sent ? 'Welcome email with the parent account link ' . $how . '.' : 'The welcome email wasn\'t sent (' . $how . ').';
+        } catch (Throwable $ex) {
+            error_log('welcome email: ' . $ex->getMessage());
+            $welcome = 'The welcome email wasn\'t sent.';
+        }
+        $lines[] = $welcome;
+    }
     Db::insert('notes', ['related_type' => 'family', 'related_id' => $id, 'user_id' => Auth::id(),
         'body' => 'SALE PROCESSED by ' . $me . "\n\n" . implode("\n\n", $lines)]);
     Db::insert('sale_processing', ['family_id' => $id, 'user_id' => Auth::id(), 'missing' => count($missing),
@@ -270,6 +282,6 @@ function families_process_sale_save(int $id): void
     audit('sale_processed', 'family', $id, ['missing' => array_keys($missing)]);
     flash('Sale processed. Everything is on the account notes'
         . ($missing ? '. ' . count($missing) . ' step' . (count($missing) === 1 ? '' : 's') . ' still to do: a task each is on your list, due ' . fdate($due) : '')
-        . '. An audit task has been raised for accounts.');
+        . '. An audit task has been raised for accounts.' . ($welcome !== '' ? ' ' . $welcome : ''));
     redirect("/families/$id");
 }

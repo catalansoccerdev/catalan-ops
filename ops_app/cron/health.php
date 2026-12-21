@@ -269,6 +269,19 @@ if (function_exists('sd_to_sort_count')) {
     }
 }
 
+/* ---- Parent account payments (controllers/portalpay.php): switch, what would show, paid in the last day ---- */
+if (function_exists('portal_pay_preview')) {
+    try {
+        $pv = portal_pay_preview();
+        $paidDay = (array) Db::one("SELECT COUNT(*) n, COALESCE(SUM(amount), 0) t FROM portal_invoice_pays WHERE status = 'paid' AND paid_at >= NOW() - INTERVAL 1 DAY");
+        $sections['PARENT ACCOUNT PAYMENTS'] = ['  Switch: ' . (bk_get('portal_pay', '') ?: 'test') . '. Payable now: ' . count($pv) . ' famil' . (count($pv) === 1 ? 'y' : 'ies') . ', '
+            . money(array_sum(array_column($pv, 'total'))) . ' (' . count(array_filter($pv, fn ($f) => $f['live'])) . ' can see it). Paid in the last day: '
+            . (int) ($paidDay['n'] ?? 0) . ' (' . money((float) ($paidDay['t'] ?? 0)) . ').'];
+    } catch (Throwable $e) {
+        $sections['PARENT ACCOUNT PAYMENTS'] = ['  The check couldn\'t run: ' . $e->getMessage()];
+    }
+}
+
 /* ---- Disk ---- */
 $free = @disk_free_space($H);
 if ($free !== false && $free < 2 * 1024 ** 3) {

@@ -43,6 +43,7 @@ require_once PA_APP . '/pills.php';
 require_once PA_APP . '/leave.php';
 require_once PA_APP . '/shop.php';
 require_once PA_APP . '/campsite.php';
+require_once PA_APP . '/paysite.php';
 
 ini_set('display_errors', '0');
 ini_set('log_errors', '1');
@@ -690,7 +691,8 @@ function pa_page_home(): void
     if (!pa_seen('welcome')) {
         pa_redirect('/welcome');
     }
-    pa_render('home', ['title' => 'Payments', 'tab' => 'pay', 'home' => pa_home_data($family), 'first' => pa_first_name((string) $family['name'])]);
+    pa_render('home', ['title' => 'Payments', 'tab' => 'pay', 'home' => pa_home_data($family), 'first' => pa_first_name((string) $family['name']),
+        'topay' => pa_pay_items($family)]);
 }
 
 /** GET /swaps : each child's class and the other days with a space for their age. */
@@ -1148,6 +1150,10 @@ function pa_run(): void
             pa_page_camp_paid($m[1]);
         } elseif (preg_match('#^/camps/done/([a-f0-9]{20})$#', $path, $m)) {
             pa_page_camp_done($m[1]);
+        } elseif (preg_match('#^/pay/(\d{1,10})$#', $path, $m) && $post) {
+            pa_post_pay((int) $m[1]);
+        } elseif (preg_match('#^/pay/done/([a-f0-9]{20})$#', $path, $m)) {
+            pa_page_pay_done($m[1]);
         } elseif ($path === '/welcome') {
             pa_page_tour();
         } elseif ($path === '/help') {

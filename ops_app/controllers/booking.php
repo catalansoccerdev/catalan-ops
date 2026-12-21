@@ -760,6 +760,15 @@ function api_stripe(): void
                 error_log('ops parent account camp stripe: ' . $ex->getMessage());
                 api_json(['ok' => false], 500);
             }
+        } elseif (strncmp($ref, 'pinv-', 5) === 0) {
+            // One-off invoices paid in the parent account (21 Dec 2026, portal/pay.php). A failure answers 500 so Stripe tries again.
+            try {
+                require_once dirname(__DIR__) . '/portal/pay.php';
+                ppay_settle_session(Db::pdo(), $s);
+            } catch (Throwable $ex) {
+                error_log('ops parent account invoice stripe: ' . $ex->getMessage());
+                api_json(['ok' => false], 500);
+            }
         } elseif (function_exists('mc_stripe_paid')) {
             // Catalan Masterclass payment links (8 Dec 2026, controllers/masterclass.php)
             try {

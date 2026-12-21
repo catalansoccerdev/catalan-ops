@@ -29,6 +29,21 @@ $payRows = function (array $rows) use ($pill, $planName) {
 };
 ?>
 <h1 class="pa-vh">Payments</h1>
+<?php if (!empty($topay)): ?>
+  <section class="pa-card pa-topay" aria-label="To pay">
+    <h2><?= pa_icon('card') ?> To pay</h2>
+    <ul class="pa-rows">
+      <?php foreach ($topay as $it): ?>
+        <li class="pa-row pa-topay-row">
+          <span class="pa-row-main"><b><?= e($it['title']) ?></b><br><span class="pa-small pa-muted"><?= e($it['detail']) ?></span></span>
+          <form method="post" action="<?= pa_url('/pay/' . (int) $it['invoice_id']) ?>"><?= pa_csrf_field() ?>
+            <button class="pa-btn">Pay <?= e(ppay_money((float) $it['owed'])) ?></button></form>
+        </li>
+      <?php endforeach; ?>
+    </ul>
+    <p class="pa-note pa-small pa-muted"><?= pa_icon('clock') ?>Pay by card now, safely through Stripe. Term fees by Direct Debit are collected as usual.</p>
+  </section>
+<?php endif; ?>
 <?php if (!$home['tiles']): ?>
   <section class="pa-card"><p><?= pa_icon('alert') ?> No children on your account yet. Call or WhatsApp us and we'll sort it.</p></section>
 <?php endif; ?>

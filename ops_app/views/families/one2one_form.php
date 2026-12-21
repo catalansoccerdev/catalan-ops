@@ -43,6 +43,11 @@ $m = fn($k) => ($o[$k] ?? '') === '' || $o[$k] === null ? '' : e(number_format((
       <?php endif; ?>
     </div>
     <label>Note (optional)<input name="note" maxlength="255" value="<?= $v('note') ?>" placeholder="e.g. Working on weaker foot"></label>
+    <?php if (!$editing && function_exists('portal_family_email')): $o2oMail = portal_family_email($family); ?>
+      <label class="inline"><input type="checkbox" name="email_parent" value="1"<?= $o2oMail !== '' ? ' checked' : ' disabled' ?>>
+        Email the parent that it's booked<?= function_exists('ppay_enabled') && ppay_enabled(Db::pdo(), (int) $family['id']) ? ', with a link to pay in their parent account' : '' ?>
+        <?= $o2oMail !== '' ? '<span class="small muted">(' . e($o2oMail) . ')</span>' : '<span class="small muted">(no email on the account)</span>' ?></label>
+    <?php endif; ?>
     <p class="muted small">The invoice and the coach's pay are dated on the day of the 1-1, so they count in that month<?= $editing ? '' : '. Weekly repeats get one invoice per 1-1' ?>.
       Leave "Ends" blank for an hour.</p>
     <?php if ($editing && !empty($invoice)): ?>
