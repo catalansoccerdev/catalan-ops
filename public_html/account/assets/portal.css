@@ -384,3 +384,63 @@ h2 { font-size: 1.2rem; margin: 0; }
 .pa-ord-ready { background: #e3f3e8; color: #1d6b3a; }
 .pa-ord-todo { background: #fff3c4; color: #6b5300; }
 .pa-ord-done { background: var(--todo-bg); color: var(--todo-ink); }
+
+/* The guide (21 Dec 2026): welcome tour, "How this works" boxes, Help page, Help in the footer */
+.pa-contact a, .pa-contact button { width: auto; flex: 1 1 0; min-width: 0; max-width: 76px; }
+
+.pa-tour-bar { display: flex; align-items: center; justify-content: space-between; margin: 0 2px 8px; }
+.pa-tour-skip { font-weight: 700; text-decoration: none; padding: 6px 4px 6px 12px; }
+.pa-slides {
+  list-style: none; margin: 0 0 10px; padding: 0;
+  display: flex; gap: 12px; overflow-x: auto; overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+}
+.pa-slides::-webkit-scrollbar { display: none; }
+.pa-slide {
+  flex: 0 0 100%; scroll-snap-align: center; scroll-snap-stop: always; scroll-margin-top: 16px;
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  min-height: 430px; padding: 24px 18px 16px;
+  background: #fff; border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+.pa-slide h2 { font-size: 1.35rem; margin: 14px 0 8px; }
+.pa-slide p { margin: 0 0 10px; max-width: 28em; }
+.pa-slide-ico {
+  display: grid; place-items: center; width: 80px; height: 80px; border-radius: 50%;
+  background: var(--yellow); color: var(--red); border: 3px solid #fff; box-shadow: 0 0 0 2px var(--yellow);
+}
+.pa-slide-ico .pa-ico { width: 38px; height: 38px; }
+.pa-slide-ico .pa-pound { font-size: 2.3rem; }
+.pa-slide-ico img { display: block; }
+.pa-slide-pills { justify-content: center; margin: 2px 0 12px; }
+.pa-slide-key { list-style: none; margin: 0 0 10px; padding: 0; text-align: left; }
+.pa-slide-key li { padding: 3px 0; }
+.pa-k-paid { color: var(--paid); }
+.pa-k-todo { color: var(--todo-ink); }
+.pa-k-failed { color: var(--failed); }
+.pa-slide-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; margin-top: auto; padding-top: 14px; }
+.pa-dots { display: flex; align-items: center; gap: 2px; }
+.pa-dot { display: block; padding: 8px 3px; }
+.pa-dot::before { content: ""; display: block; width: 9px; height: 9px; border-radius: 999px; background: #d9d9de; }
+.pa-dot.is-on::before { width: 22px; background: var(--red); }
+.pa-dot:focus-visible { outline: 3px solid var(--yellow); border-radius: 6px; }
+
+.pa-how { margin: 0 0 12px; padding: 0 14px; background: #fffbe8; border: 1px solid #f1e2a4; border-radius: 14px; }
+.pa-how summary { display: flex; align-items: center; gap: 8px; padding: 11px 0; font-weight: 700; cursor: pointer; list-style: none; }
+.pa-how summary::-webkit-details-marker { display: none; }
+.pa-how summary > span { flex: 1; }
+.pa-how summary::after { content: "+"; font-size: 1.3rem; line-height: 1; color: var(--muted); }
+.pa-how[open] summary::after { content: "\2212"; }
+.pa-how summary .pa-ico { color: var(--red); }
+.pa-how summary:focus-visible { outline: 3px solid var(--yellow); border-radius: 8px; }
+.pa-how ul { margin: 0 0 8px; padding-left: 20px; }
+.pa-how li { margin: 0 0 5px; }
+.pa-how-more { display: inline-block; margin: 0 0 12px; font-weight: 700; font-size: 0.9rem; }
+
+.pa-help-nav { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
+.pa-help-nav .pa-chip { text-decoration: none; padding: 5px 11px; font-size: 0.85rem; background: #fff; border: 1px solid var(--line); color: var(--ink); }
+.pa-help { scroll-margin-top: 64px; }
+.pa-help h2 { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.pa-help h2 .pa-ico { color: var(--red); }
+.pa-help ul { margin: 0; padding-left: 20px; }
+.pa-help li { margin: 0 0 6px; }
+.pa-help-tour { width: auto; }

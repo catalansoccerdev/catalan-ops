@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title><?= e(isset($title) ? $title : 'Your Catalan Soccer account') ?> · Catalan Soccer</title>
-<link rel="stylesheet" href="/account/assets/portal.css?v=6">
+<link rel="stylesheet" href="/account/assets/portal.css?v=7">
 <link rel="icon" href="/cards/assets/icon-180.png">
 <link rel="apple-touch-icon" href="/cards/assets/icon-180.png">
 <?= '</' . 'head>' ?>
@@ -30,6 +30,7 @@
 </nav>
 <?php endif; ?>
 <main class="pa-main">
+<?php if (!empty($paHow)) { require __DIR__ . '/_how.php'; } ?>
 <?= $content ?>
 </main>
 <footer class="pa-foot">
@@ -37,6 +38,7 @@
     <a href="tel:07378342588"><?= pa_icon('phone') ?><span>Call</span></a>
     <a href="https://wa.me/447378342588"><?= pa_icon('chat') ?><span>WhatsApp</span></a>
     <a href="mailto:inbox@catalansoccer.com"><?= pa_icon('mail') ?><span>Email</span></a>
+    <a href="/account/help"><?= pa_icon('help') ?><span>Help</span></a>
     <?php if (!empty($family)): ?>
       <form method="post" action="/account/logout"><?= pa_csrf_field() ?><button><?= pa_icon('exit') ?><span>Log out</span></button></form>
     <?php endif; ?>

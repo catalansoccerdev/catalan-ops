@@ -182,6 +182,14 @@ function pa_render(string $view, array $data = []): void
         // The log out form in the footer needs the session: start it before anything is sent (26 Nov 2026)
         pa_csrf();
     }
+    // "How this works" box on the five tab pages: open the first time this phone opens the tab, then folded (21 Dec 2026)
+    $paHow = '';
+    $paHowOpen = false;
+    if ($family && array_key_exists($view, PA_GUIDE_TABS)) {
+        $paHow = PA_GUIDE_TABS[$view];
+        $paHowOpen = !pa_seen($paHow);
+        pa_mark_seen($paHow);
+    }
     ob_start();
     require PA_APP . '/views/' . $view . '.php';
     $content = ob_get_clean();
@@ -544,6 +552,7 @@ function pa_icon(string $name, string $label = ''): string
         'book' => '<path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H11v17H4.5A2.5 2.5 0 0 0 2 22.5z"/><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H13v17h6.5a2.5 2.5 0 0 1 2.5 2.5z"/>',
         'home' => '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
         'bag' => '<path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+        'help' => '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
     ];
     if (!isset($paths[$name])) {
         return '';
@@ -614,6 +623,58 @@ function pa_mail(string $to, string $subject, string $body, string $replyTo = ''
     return $ok;
 }
 
+/* ---------- the guide: welcome tour, "How this works" boxes, Help (21 Dec 2026) ---------- */
+
+/** Which parts of the guide this phone has seen, kept in a cookie (nothing is stored in Ops). */
+const PA_SEEN_COOKIE = 'cs_pa_seen';
+const PA_GUIDE_KEYS = ['welcome', 'pay', 'swaps', 'reports', 'cards', 'shop'];
+/** Tab page view => its "How this works" key */
+const PA_GUIDE_TABS = ['home' => 'pay', 'swaps' => 'swaps', 'reports' => 'reports', 'cards' => 'cards', 'shop' => 'shop'];
+
+function pa_seen(string $key): bool
+{
+    if (!isset($GLOBALS['pa_seen']) || !is_array($GLOBALS['pa_seen'])) {
+        $GLOBALS['pa_seen'] = [];
+        foreach (explode(',', (string) ($_COOKIE[PA_SEEN_COOKIE] ?? '')) as $k) {
+            if (in_array($k, PA_GUIDE_KEYS, true)) {
+                $GLOBALS['pa_seen'][$k] = true;
+            }
+        }
+    }
+    return isset($GLOBALS['pa_seen'][$key]);
+}
+
+function pa_mark_seen(string $key): void
+{
+    if (!in_array($key, PA_GUIDE_KEYS, true) || pa_seen($key) || headers_sent()) {
+        return;
+    }
+    $GLOBALS['pa_seen'][$key] = true;
+    setcookie(PA_SEEN_COOKIE, implode(',', array_keys($GLOBALS['pa_seen'])), ['expires' => time() + 86400 * 365, 'path' => PA_BASE, 'secure' => true, 'httponly' => true, 'samesite' => 'Lax']);
+}
+
+/** GET /welcome : the quick tour. Shown once per phone after signing in, and again from Help. */
+function pa_page_tour(): void
+{
+    $family = pa_require_family();
+    pa_mark_seen('welcome');
+    $names = [];
+    foreach (pa_kids((int) $family['id']) as $k) {
+        $n = trim((string) $k['first_name']);
+        if ($n !== '' && !in_array($n, $names, true)) {
+            $names[] = $n;
+        }
+    }
+    pa_render('tour', ['title' => 'Welcome', 'names' => $names]);
+}
+
+/** GET /help : how each part of the account works. Open to everyone, signed in or not. */
+function pa_page_help(): void
+{
+    $family = pa_family();
+    pa_render('help', $family ? ['title' => 'Help', 'tab' => ''] : ['title' => 'Help']);
+}
+
 /* ---------- pages ---------- */
 
 /** GET / : the children's tiles, or the welcome page when signed out. */
@@ -623,6 +684,9 @@ function pa_page_home(): void
     if (!$family) {
         pa_render('welcome', ['title' => 'Your Catalan Soccer account']);
         return;
+    }
+    if (!pa_seen('welcome')) {
+        pa_redirect('/welcome');
     }
     pa_render('home', ['title' => 'Payments', 'tab' => 'pay', 'home' => pa_home_data($family), 'first' => pa_first_name((string) $family['name'])]);
 }
@@ -1070,6 +1134,10 @@ function pa_run(): void
             pa_page_shop();
         } elseif ($path === '/cards') {
             pa_page_cards();
+        } elseif ($path === '/welcome') {
+            pa_page_tour();
+        } elseif ($path === '/help') {
+            pa_page_help();
         } elseif ($path === '/logout' && $post) {
             pa_post_logout();
         } else {

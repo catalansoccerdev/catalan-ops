@@ -7,5 +7,5 @@
     <div class="pa-field"><?= pa_icon('mail') ?><input id="email" type="email" name="email" value="<?= e($email) ?>" autocomplete="email" inputmode="email" placeholder="The one we have for you" required></div>
     <button class="pa-btn">Email me a code <?= pa_icon('arrow') ?></button>
   </form>
-  <p class="pa-muted pa-small">No password needed.</p>
+  <p class="pa-muted pa-small">No password needed. <a href="/account/help#signin">Trouble signing in?</a></p>
 </section>

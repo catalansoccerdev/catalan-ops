@@ -8,4 +8,5 @@
   </ul>
   <p><a class="pa-btn pa-btn-big" href="/account/login">Log in <?= pa_icon('arrow') ?></a></p>
   <p class="pa-muted pa-small">No password. We email you a code.</p>
+  <p class="pa-small"><a href="/account/help">How it works</a></p>
 </section>
