@@ -15,7 +15,7 @@
 <?php }; ?>
 <?php $fam = fn($id, $name) => $id ? '<a href="/families/' . (int) $id . '">' . e($name ?: 'Family #' . $id) . '</a>' : '<span class="muted">No family</span>'; ?>
 
-<?php $sec('ddref', 'Smart Debit puts a run line on the family whose CS number is in the reference. A reference with someone else\'s number sends the money to them, so fix the reference on the family (or the CS number) before the next run. A number nobody has is only listed for families in the DD run (a child in a class now, or Live DD).'); ?>
+<?php $sec('ddref', 'Smart Debit puts a run line on the family whose CS number is in the reference. A reference with someone else\'s number sends the money to them, so fix the reference on the family (or the CS number) before the next run. A number nobody has is only listed for families with a child in a class now (the DD run is built from classes).'); ?>
 <?php if ($checks['ddref']['rows']): ?>
 <div class="table-wrap"><table class="list">
   <thead><tr><th>Family</th><th>CS number</th><th>DD reference</th><th>Problem</th><th>Status</th></tr></thead>

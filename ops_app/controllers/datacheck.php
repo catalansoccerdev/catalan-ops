@@ -40,8 +40,8 @@ function dc_ddref(): array
 {
     tag_kinds_ready();
     $rows = Db::all("SELECT f.id, f.name, f.legacy_id, f.membership_status, f.dd_status, t.name AS ref,
-            (f.dd_status = 'DD' OR EXISTS (SELECT 1 FROM enrolments e JOIN programmes p ON p.id = e.programme_id JOIN children c ON c.id = e.child_id
-                WHERE c.family_id = f.id AND e.status = 'active' AND " . dc_real_class_sql() . ")) AS current
+            EXISTS (SELECT 1 FROM enrolments e JOIN programmes p ON p.id = e.programme_id JOIN children c ON c.id = e.child_id
+                WHERE c.family_id = f.id AND e.status = 'active' AND " . dc_real_class_sql() . ") AS current
         FROM taggings tg JOIN tags t ON t.id = tg.tag_id JOIN families f ON f.id = tg.related_id
         WHERE tg.related_type = 'family' AND t.kind = 'dd' ORDER BY f.name");
     $holders = [];
@@ -57,7 +57,8 @@ function dc_ddref(): array
         if (preg_match('/^[A-H]?CSC?(\d{3,6})$/', $ref, $m) && (int) $m[1] !== (int) $r['legacy_id']) {
             $owner = Db::one('SELECT f.id, f.name, (SELECT COUNT(*) FROM children c WHERE c.family_id = f.id) AS kids FROM families f WHERE f.legacy_id = ?', [(int) $m[1]]);
             // 21 Dec 2026 (live data): a number nobody has is mostly on lapsed families (left from merged duplicates) and
-            // can't send money to the wrong family, so it only counts for families in the DD run
+            // can't send money to the wrong family, so it only counts for families in the DD run (a child in a class now; lapsed
+            // families often still say Live DD)
             if ($owner || $r['current']) {
                 $codes[] = $owner ? 'other_family_number' : 'nobody_has_number';
                 if (!$r['legacy_id']) {
