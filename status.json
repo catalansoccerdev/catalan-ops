@@ -1,25 +1,7 @@
 {
-    "checked_at": "2026-12-21 14:47:14",
-    "result": "deployed",
+    "result": "up_to_date",
     "head": "a735fb19c70cbb9adf21fe462d2fa545509c1c6b",
     "origin": "a735fb19c70cbb9adf21fe462d2fa545509c1c6b",
-    "files": [
-        "ops_app/controllers/datacheck.php",
-        "ops_app/views/reports/data_check.php"
-    ],
-    "pages": {
-        "ops /": "ok",
-        "ops /families": "ok",
-        "ops /families/{id}": "ok",
-        "ops /classes": "ok",
-        "ops /classes/{id}": "ok",
-        "ops /invoices": "ok",
-        "ops /camps": "ok",
-        "account /account": "ok",
-        "cards /cards": "ok",
-        "ops /reports/data-check": "ok"
-    },
-    "warnings": [],
     "last_deploy": {
         "at": "2026-12-21 14:47:14",
         "origin": "a735fb19c70cbb9adf21fe462d2fa545509c1c6b",
@@ -31,5 +13,5 @@
         "backup": "20261221-144705-a735fb1"
     },
     "last_failure": null,
-    "published_at": "2026-12-21 14:47:18"
+    "published_at": "2026-12-21 14:48:02"
 }
