@@ -130,6 +130,25 @@
 </table></div>
 <?php endif; ?>
 
+<?php $sec('invoices', 'Invoices made in Ops in the last 18 months (not 6B imports, not void) where "paid" isn\'t the total of the payments recorded on the invoice, or the status doesn\'t match the amounts. Open the invoice and check its payments.'); ?>
+<?php if ($checks['invoices']['rows']): ?>
+<div class="table-wrap"><table class="list">
+  <thead><tr><th>Invoice</th><th>Family</th><th class="num">Total</th><th class="num">Paid says</th><th class="num">Payments add up to</th><th>Status</th></tr></thead>
+  <tbody>
+  <?php foreach ($checks['invoices']['rows'] as $r): ?>
+    <tr>
+      <td><a href="/invoices/<?= (int) $r['id'] ?>">#<?= (int) $r['id'] ?></a> <span class="small muted"><?= e(mb_strimwidth((string) $r['what'], 0, 40, '…')) ?> · <?= fdate($r['issued_on']) ?></span></td>
+      <td><?= $fam($r['family_id'], $r['family']) ?></td>
+      <td class="num"><?= money($r['total']) ?></td>
+      <td class="num<?= abs((float) $r['paid_amount'] - (float) $r['payments']) > 0.009 ? ' bad-text' : '' ?>"><?= money($r['paid_amount']) ?></td>
+      <td class="num"><?= money($r['payments']) ?></td>
+      <td class="small"><?= e(str_replace('_', ' ', (string) $r['status'])) ?><?= $r['status'] !== $r['expected'] ? ' <span class="bad-text">(should be ' . e(str_replace('_', ' ', (string) $r['expected'])) . ')</span>' : '' ?></td>
+    </tr>
+  <?php endforeach; ?>
+  </tbody>
+</table></div>
+<?php endif; ?>
+
 <?php $sec('contact', 'Families with a child in a class now who have no phone number we can call or text (10 digits or more) or no email address that looks valid, on either parent.'); ?>
 <?php if ($checks['contact']['rows']): ?>
 <div class="table-wrap"><table class="list">

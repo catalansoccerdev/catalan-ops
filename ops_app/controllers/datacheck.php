@@ -12,6 +12,7 @@ declare(strict_types=1);
  *   campacct   camp days paid from the family's camp balance but recorded as cash (from before 21 Dec 2026), with a fix button
  *   twoclass   children in two classes on the same day at the same time, in the same term
  *   contact    current members with no phone number or no email address
+ *   invoices   Ops invoices whose 'paid' doesn't equal their payments, or whose status doesn't match the amounts
  * Also here: the families search matching DD and other payment references (payref_search_clause, used by family_where).
  * dc_counts() gives the totals for other pages (e.g. a nightly email).
  */
@@ -23,6 +24,7 @@ const DC_SECTIONS = [
     'campover' => 'Camp days paid more than they cost',
     'campacct' => 'Camp days paid from the account but recorded as cash',
     'twoclass' => 'Children in two classes at the same time',
+    'invoices' => 'Invoices that don\'t add up',
     'contact' => 'Members with no phone or no email',
 ];
 
@@ -258,6 +260,22 @@ function dc_contact(): array
         }
     }
     return $out;
+}
+
+/**
+ * Invoices made in Ops (not 6B imports) in the last 18 months, not void, where the paid amount isn't the sum of the
+ * payments recorded on it, or the status (paid / part paid / not paid) doesn't follow from the amounts.
+ */
+function dc_invoices(): array
+{
+    return Db::all("SELECT i.id, i.family_id, f.name AS family, i.total, i.paid_amount, i.status, i.issued_on, COALESCE(i.description, p.name) AS what,
+            COALESCE(pay.s, 0) AS payments,
+            CASE WHEN i.paid_amount <= 0 THEN IF(i.total <= 0, 'paid', 'not_paid') WHEN i.paid_amount + 0.005 >= i.total THEN 'paid' ELSE 'part_paid' END AS expected
+        FROM invoices i LEFT JOIN families f ON f.id = i.family_id LEFT JOIN programmes p ON p.id = i.programme_id
+        LEFT JOIN (SELECT invoice_id, SUM(amount) AS s FROM invoice_payments GROUP BY invoice_id) pay ON pay.invoice_id = i.id
+        WHERE i.legacy_id IS NULL AND i.status <> 'void' AND COALESCE(i.issued_on, DATE(i.created_at)) >= CURDATE() - INTERVAL 18 MONTH
+        HAVING ABS(i.paid_amount - payments) > 0.009 OR i.status <> expected
+        ORDER BY i.issued_on DESC, i.id DESC LIMIT 500");
 }
 
 /** Every section's rows. */

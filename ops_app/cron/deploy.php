@@ -60,7 +60,9 @@ if ($mode === '--check') {
     echo json_encode($r, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n";
     exit(empty($r['problems']) ? 0 : 1);
 }
-exit(dep_main());
+$depCode = dep_main();
+dep_daily_health();
+exit($depCode);
 
 // ------------------------------------------------------------------------------------------------------------------
 // Running commands
@@ -269,18 +271,25 @@ function dep_alert(string $subject, string $body): void
  * Push the latest status, health check and the end of deploy.log to the GitHub branch deploy-status (its own small
  * history; no Ops code in it). From a chat: git fetch origin deploy-status && git show FETCH_HEAD:status.json
  */
-function dep_publish(array $status): bool
+function dep_publish(?array $status = null): bool
 {
     global $D;
+    if ($status === null) {
+        $status = is_file($D['storage'] . '/deploy_status.json') ? (json_decode((string) file_get_contents($D['storage'] . '/deploy_status.json'), true) ?: []) : [];
+    }
     $files = [
         'README.md' => "Written by ops_app/cron/deploy.php on the Ops server after each deploy or health check.\n"
-            . "status.json = the latest run, check.json = the latest health check, deploy-log.txt = the end of storage/deploy.log.\n"
+            . "status.json = the latest run, check.json = the latest deploy health check, health.json = the latest nightly check,\n"
+            . "deploy-log.txt = the end of storage/deploy.log.\n"
             . "Not Ops code: never merge this branch.\n",
         'status.json' => json_encode($status + ['published_at' => date('Y-m-d H:i:s')], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE) . "\n",
         'deploy-log.txt' => is_file($D['storage'] . '/deploy.log') ? implode('', array_slice((array) file($D['storage'] . '/deploy.log'), -80)) : "(no deploys yet)\n",
     ];
     if (is_file($D['storage'] . '/deploy_check.json')) {
         $files['check.json'] = (string) file_get_contents($D['storage'] . '/deploy_check.json');
+    }
+    if (is_file($D['storage'] . '/health_last.json')) {
+        $files['health.json'] = (string) file_get_contents($D['storage'] . '/health_last.json');
     }
     $entries = '';
     foreach ($files as $name => $content) {
@@ -306,6 +315,31 @@ function dep_publish(array $status): bool
     dep_git(['update-ref', 'refs/heads/deploy-status', trim($commit)]);
     [$c] = dep_git(['push', '-q', '-f', 'origin', 'refs/heads/deploy-status:refs/heads/deploy-status'], null, 60);
     return $c === 0;
+}
+
+/**
+ * The nightly health check (cron/health.php) runs once a day from here, after config.php 'health_hour' (default 7am),
+ * so it needs no cron line of its own. Runs after the deploy lock is released. Emails if the check itself fails.
+ */
+function dep_daily_health(): void
+{
+    global $D;
+    $hour = (int) (dep_config()['health_hour'] ?? 7);
+    if ((int) date('G') < $hour || getenv('OPS_DEPLOY_NO_HEALTH') || !is_file($D['app'] . '/cron/health.php')) {
+        return;
+    }
+    $f = $D['storage'] . '/health_due.json';
+    $last = is_file($f) ? (string) ((json_decode((string) file_get_contents($f), true) ?: [])['date'] ?? '') : '';
+    if ($last === date('Y-m-d')) {
+        return;
+    }
+    @file_put_contents($f, json_encode(['date' => date('Y-m-d'), 'started' => date('H:i:s')])); // claim today first
+    [$c, $o, $e] = dep_run([(string) dep_php('83'), $D['app'] . '/cron/health.php', getenv('OPS_DEPLOY_NO_MAIL') ? '--now' : '--email'], null, 600);
+    if ($c !== 0) {
+        dep_log('nightly check failed (exit ' . $c . '): ' . dep_short($e . ' ' . $o));
+        dep_alert('Ops nightly check did not run', "cron/health.php stopped with exit code $c.\n\n" . dep_short($e . "\n" . $o, 1500));
+    }
+    dep_publish();
 }
 
 /** The lock shared with git_autosave.php, so a commit never lands while files are being copied. */

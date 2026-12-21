@@ -1,0 +1,254 @@
+<?php
+// Nightly health check (21 Dec 2026). Matt: "Ops would email you any new errors, failed scheduled jobs, or data that
+// doesn't add up, so problems don't sit unnoticed until someone hits them."
+// Started once a morning by cron/deploy.php (from config.php 'health_hour', default 7am), so it needs no cron line of
+// its own. By hand: php cron/health.php --now (prints the report) or --email (prints and sends it).
+// Email: config.php 'health_to' (default inbox@catalansoccer.com). Writes storage/health_last.json; deploy.php publishes
+// it to the GitHub branch deploy-status as health.json.
+//   Errors      new lines in the PHP error logs (Ops, parent portal, cards app, website folders) since the last check
+//   Jobs        each scheduled job's heartbeat (cron/_beat.php): late, or crashed in the last 24 hours
+//   Deploys     the last 24 hours of storage/deploy.log; the deploy job itself still running; autosave push failures
+//   Data        the Data check page's counts, with the change since the last check
+//   Disk        free space under /home/catalans when it's low
+declare(strict_types=1);
+if (PHP_SAPI !== 'cli') { exit; }
+require dirname(__DIR__) . '/bootstrap.php';
+foreach (glob(APP_ROOT . '/controllers/*.php') as $hlf) { require_once $hlf; }
+
+const HL_JOBS = [ // job => [minutes between runs it may miss before it counts as stopped, label, how often it runs]
+    'mail_sync' => [15, 'Mail sync', 'every 2 minutes'],
+    'coach_push' => [20, 'Coach push reminders', 'every 5 minutes'],
+    'autopilot' => [20, 'Autopilot', 'every 5 minutes'],
+    'dd_mail' => [50, 'DD confirmation emails', 'every 15 minutes'],
+    'git_autosave' => [50, 'GitHub autosave', 'every 15 minutes'],
+    'payment_reminders' => [130, 'Payment reminders', 'hourly'],
+    'sales_closedown' => [130, 'Sales closedown', 'hourly'],
+    'dash_snapshot' => [1560, 'Dashboard history', 'nightly'],
+];
+
+$H = dirname(APP_ROOT);
+$S = APP_ROOT . '/storage';
+$args = $_SERVER['argv'] ?? [];
+$send = in_array('--email', $args, true);
+$stateFile = $S . '/health_state.json';
+$st = is_file($stateFile) ? (json_decode((string) file_get_contents($stateFile), true) ?: []) : [];
+$now = time();
+$problems = [];
+$sections = [];
+$ago = function (int $t) use ($now): string {
+    $m = (int) round(($now - $t) / 60);
+    return $m < 2 ? 'just now' : ($m < 120 ? $m . ' min ago' : ($m < 2880 ? round($m / 60) . ' hours ago' : round($m / 1440) . ' days ago'));
+};
+
+/* ---- Errors ---- */
+$logs = [
+    'Ops' => APP_ROOT . '/storage/error.log',
+    'Parent portal' => APP_ROOT . '/storage/portal_error.log',
+    'Cards app' => APP_ROOT . '/storage/cardsapp_error.log',
+    'Ops (folder log)' => APP_ROOT . '/error_log',
+    'Ops (PHP log)' => $H . '/logs/php.error.log',
+    'Website' => $H . '/public_html/error_log',
+    'Parent portal folder' => $H . '/public_html/account/error_log',
+    'Cards folder' => $H . '/public_html/cards/error_log',
+    'Ops web folder' => $H . '/public_html/ops/public/error_log',
+];
+foreach (glob(APP_ROOT . '/storage/*error*.log') ?: [] as $extra) {
+    if (!in_array($extra, $logs, true) && basename($extra) !== 'deploy_smoke.log') {
+        $logs[basename($extra)] = $extra;
+    }
+}
+$off = $st['offsets'] ?? [];
+$first = !isset($st['offsets']);
+$groups = [];
+$perLog = [];
+foreach ($logs as $label => $path) {
+    if (!is_file($path)) {
+        unset($off[$path]); // gone (deleted or rotated away): if it comes back, it's read from its start
+        continue;
+    }
+    clearstatcache(true, $path);
+    $size = (int) filesize($path);
+    $ino = (int) fileinode($path);
+    [$was, $wasIno] = $off[$path] ?? [null, null];
+    $off[$path] = [$size, $ino];
+    if ($was === null && $first) {
+        continue; // the very first check: every log is watched from now on
+    }
+    // A log that appeared since the last check is read from its start; a rotated or emptied one too
+    $from = ($was === null || $wasIno !== $ino || $size < $was) ? 0 : (int) $was;
+    if ($size <= $from) {
+        continue;
+    }
+    $fh = fopen($path, 'r');
+    fseek($fh, max($from, $size - 3 * 1048576));
+    $data = (string) stream_get_contents($fh);
+    fclose($fh);
+    $n = 0;
+    foreach (preg_split('/\R/', $data) as $line) {
+        if (!preg_match('/^\[[^\]]{8,40}\]\s*(.+)$/', $line, $m)) {
+            continue; // stack trace lines etc. belong to the entry above
+        }
+        $n++;
+        $msg = (string) preg_replace('/^PHP\s+/', '', trim($m[1]));
+        $where = preg_match('/ in (\/\S+?\.php)(?: on line |:)(\d+)/', $msg, $w) ? basename($w[1]) . ':' . $w[2] : '';
+        $text = trim((string) preg_replace('/ in \/\S+?\.php(?: on line |:)\d+.*$/s', '', $msg));
+        $serious = (bool) preg_match('/Fatal|Uncaught|Exception|Error:|Parse error/i', $text) && !preg_match('/^(Warning|Notice|Deprecated)/i', $text);
+        $key = $label . '|' . preg_replace(['/"[^"]*"/', "/'[^']*'/", '/\d+/'], ['"…"', "'…'", '#'], $text) . '|' . $where; // same message, other values: one group
+        $groups[$key] ??= ['log' => $label, 'text' => mb_substr($text, 0, 220), 'where' => $where, 'n' => 0, 'serious' => $serious];
+        $groups[$key]['n']++;
+    }
+    if ($n) {
+        $perLog[$label] = $n;
+    }
+}
+uasort($groups, fn($a, $b) => [$b['serious'], $b['n']] <=> [$a['serious'], $a['n']]);
+$errTotal = array_sum($perLog);
+$serious = array_sum(array_map(fn($g) => $g['serious'] ? $g['n'] : 0, $groups));
+$lines = [];
+if ($first) {
+    $lines[] = 'First check: the error logs are watched from now on, so tomorrow shows what\'s new.';
+} elseif (!$errTotal) {
+    $lines[] = 'No new errors.';
+} else {
+    $lines[] = $errTotal . ' new error log entr' . ($errTotal === 1 ? 'y' : 'ies') . ($serious ? ' (' . $serious . ' serious)' : '') . ': '
+        . implode(', ', array_map(fn($k, $v) => "$k $v", array_keys($perLog), $perLog)) . '.';
+    foreach (array_slice($groups, 0, 8) as $g) {
+        $lines[] = '  ' . $g['n'] . '× ' . ($g['serious'] ? '[serious] ' : '') . $g['text'] . ($g['where'] ? ' @' . $g['where'] : '') . ' (' . $g['log'] . ')';
+    }
+    if (count($groups) > 8) {
+        $lines[] = '  … and ' . (count($groups) - 8) . ' other kinds.';
+    }
+    if ($serious) {
+        $problems[] = $serious . ' serious error' . ($serious === 1 ? '' : 's') . ' in the logs';
+    }
+}
+$sections['ERRORS'] = $lines;
+
+/* ---- Scheduled jobs ---- */
+$st['beat_since'] ??= date('Y-m-d H:i:s');
+$beatOld = $now - strtotime((string) $st['beat_since']) > 86400; // a job with no heartbeat after a day isn't running
+$lines = [];
+foreach (HL_JOBS as $job => [$late, $label, $every]) {
+    $f = $S . '/cron/' . $job . '.json';
+    $b = is_file($f) ? (json_decode((string) file_get_contents($f), true) ?: []) : [];
+    if (!$b) {
+        $lines[] = sprintf('  %-24s %s', $label, $beatOld ? 'NO REPORT since ' . $st['beat_since'] . ' (runs ' . $every . ')' : 'no report yet');
+        if ($beatOld) {
+            $problems[] = $label . ' hasn\'t reported since the heartbeat was added';
+        }
+        continue;
+    }
+    $t = (int) strtotime((string) $b['last_run']);
+    $err1 = (string) strtok((string) ($b['last_error'] ?? ''), "\n");
+    $msg = ($b['ok'] ?? true) ? 'ok, ' . $ago($t) : 'CRASHED ' . $ago($t) . ': ' . $err1;
+    if ($now - $t > $late * 60) {
+        $msg = 'LATE: last ran ' . $ago($t) . ' (runs ' . $every . ')';
+        $problems[] = $label . ' last ran ' . $ago($t);
+    } elseif (!($b['ok'] ?? true)) {
+        $problems[] = $label . ' crashed on its last run';
+    } elseif (!empty($b['last_fail']) && $now - strtotime((string) $b['last_fail']) < 86400) {
+        $msg .= '; crashed at ' . date('H:i', (int) strtotime((string) $b['last_fail'])) . ': ' . $err1;
+        $problems[] = $label . ' crashed at ' . date('j M H:i', (int) strtotime((string) $b['last_fail']));
+    }
+    $lines[] = sprintf('  %-24s %s', $label, $msg);
+}
+$ds = is_file($S . '/deploy_status.json') ? (json_decode((string) file_get_contents($S . '/deploy_status.json'), true) ?: []) : [];
+$dt = isset($ds['checked_at']) ? (int) strtotime((string) $ds['checked_at']) : 0;
+$lines[] = sprintf('  %-24s %s', 'Deploys from GitHub', $dt && $now - $dt < 600 ? 'ok, ' . $ago($dt) : 'LATE: last ran ' . ($dt ? $ago($dt) : 'never'));
+if (!$dt || $now - $dt >= 600) {
+    $problems[] = $dt ? 'the deploy job last ran ' . $ago($dt) : 'the deploy job has never run';
+}
+$sections['SCHEDULED JOBS'] = $lines;
+
+/* ---- Deploys and autosave, last 24 hours ---- */
+$since = date('Y-m-d H:i:s', $now - 86400);
+$lines = [];
+$dep = ['deployed' => 0, 'failed' => []];
+foreach (is_file($S . '/deploy.log') ? (array) file($S . '/deploy.log', FILE_IGNORE_NEW_LINES) : [] as $l) {
+    if (substr($l, 0, 19) < $since) {
+        continue;
+    }
+    if (str_contains($l, ' deployed ')) {
+        $dep['deployed']++;
+    } elseif (str_contains($l, ' FAILED ')) {
+        $dep['failed'][] = mb_substr($l, 0, 240);
+    }
+}
+$lines[] = $dep['deployed'] . ' deployed, ' . count($dep['failed']) . ' refused or rolled back.';
+foreach ($dep['failed'] as $l) {
+    $lines[] = '  ' . $l;
+}
+if ($dep['failed']) {
+    $problems[] = count($dep['failed']) . ' deploy' . (count($dep['failed']) === 1 ? '' : 's') . ' refused or rolled back';
+}
+$pushFails = 0;
+foreach (is_file($S . '/git_autosave.log') ? (array) file($S . '/git_autosave.log', FILE_IGNORE_NEW_LINES) : [] as $l) {
+    if (substr($l, 0, 19) >= $since && str_contains($l, 'push:') && !str_contains($l, 'push ok') && !str_contains($l, 'Permanently added')) {
+        $pushFails++;
+    }
+}
+if ($pushFails) {
+    $lines[] = 'GitHub autosave: ' . $pushFails . ' push' . ($pushFails === 1 ? '' : 'es') . ' to main failed (normal for a minute or two while a GitHub change waits to deploy).';
+    if ($pushFails > 4) {
+        $problems[] = 'the GitHub autosave failed to push ' . $pushFails . ' times';
+    }
+}
+$sections['DEPLOYS (last 24 hours)'] = $lines;
+
+/* ---- Data check ---- */
+$lines = ['https://ops.catalansoccer.com/reports/data-check'];
+$counts = [];
+try {
+    $counts = dc_counts();
+} catch (Throwable $e) {
+    $lines[] = 'The data check couldn\'t run: ' . $e->getMessage();
+    $problems[] = 'the data check couldn\'t run';
+}
+$prev = $st['counts'] ?? [];
+$newData = 0;
+foreach ($counts as $k => $n) {
+    if ($n === null) {
+        $lines[] = sprintf('  %-52s %s', DC_SECTIONS[$k], 'couldn\'t run');
+        continue;
+    }
+    $d = isset($prev[$k]) && $prev[$k] !== null ? $n - (int) $prev[$k] : null;
+    $newData += max(0, (int) $d);
+    $lines[] = sprintf('  %-52s %d%s', DC_SECTIONS[$k], $n, $d ? ' (' . ($d > 0 ? '+' : '') . $d . ' since the last check)' : '');
+}
+$sections['DATA CHECK'] = $lines;
+
+/* ---- Disk ---- */
+$free = @disk_free_space($H);
+if ($free !== false && $free < 2 * 1024 ** 3) {
+    $sections['DISK'] = ['Only ' . round($free / 1024 ** 3, 1) . ' GB free on the server.'];
+    $problems[] = 'disk space is low';
+}
+
+/* ---- Report ---- */
+$subject = 'Ops nightly check: ' . ($problems ? count($problems) . ' to look at' : 'all clear') . ($newData ? ', ' . $newData . ' new data item' . ($newData === 1 ? '' : 's') : '');
+$text = 'Ops nightly check, ' . date('D j M Y H:i') . "\n\n" . 'TO LOOK AT' . "\n" . ($problems ? implode("\n", array_map(fn($p) => '- ' . ucfirst($p) . '.', $problems)) : 'Nothing.') . "\n";
+foreach ($sections as $title => $ls) {
+    $text .= "\n" . $title . "\n" . implode("\n", $ls) . "\n";
+}
+$text .= "\n(Sent by ops_app/cron/health.php each morning. Errors are counted since the previous check.)\n";
+$report = ['at' => date('Y-m-d H:i:s'), 'subject' => $subject, 'problems' => $problems, 'errors' => $errTotal, 'serious' => $serious,
+    'error_groups' => array_slice(array_values($groups), 0, 15), 'data' => $counts, 'deploys' => $dep, 'text' => $text];
+file_put_contents($S . '/health_last.json', json_encode($report, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE));
+$st['offsets'] = $off;
+$st['counts'] = $counts;
+$st['last_run'] = $report['at'];
+file_put_contents($stateFile, json_encode($st, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+echo $subject . "\n\n" . $text;
+if ($send && $first) {
+    echo "\n(First check: it only records where each log is up to. The first email goes out on the next check.)\n";
+    $send = false;
+}
+if ($send) {
+    $to = (string) config('health_to', 'inbox@catalansoccer.com');
+    $from = (string) config('deploy_alert_from', 'bookings@catalansoccer.com');
+    $headers = "From: Catalan Ops <$from>\r\nReply-To: $from\r\nContent-Type: text/plain; charset=UTF-8\r\nMIME-Version: 1.0";
+    if (!@mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $text, $headers, '-f' . $from)) {
+        fwrite(STDERR, "mail to $to was not accepted\n");
+        exit(2);
+    }
+}

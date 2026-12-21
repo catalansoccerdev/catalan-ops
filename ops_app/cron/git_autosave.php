@@ -4,7 +4,7 @@
 // Shares storage/git.lock with cron/deploy.php (pull-deploys), so it never commits while a deploy is copying files.
 // deploy.php runs it with --no-push (and OPS_GIT_LOCK_HELD=1, as it already holds the lock) to commit server edits
 // before deploying.
-if (PHP_SAPI !== 'cli') { exit; }
+if (PHP_SAPI !== 'cli') { exit; } if (is_file(__DIR__ . '/_beat.php')) { require_once __DIR__ . '/_beat.php'; } // heartbeat for the nightly health check (cron/health.php)
 $H = rtrim(getenv('OPS_DEPLOY_HOME') ?: '/home/catalans', '/'); $G = getenv('OPS_DEPLOY_GIT_DIR') ?: $H . '/.ops-git'; putenv('HOME=' . $H);
 $noPush = in_array('--no-push', $_SERVER['argv'] ?? [], true);
 $lock = null;

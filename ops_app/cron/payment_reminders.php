@@ -3,7 +3,7 @@
 // it sends at 10am UK time for payments due tomorrow. Each reminder only ever goes once.
 // Send now (for a test): php cron/payment_reminders.php --now
 declare(strict_types=1);
-if (PHP_SAPI !== 'cli') { exit; }
+if (PHP_SAPI !== 'cli') { exit; } if (is_file(__DIR__ . '/_beat.php')) { require_once __DIR__ . '/_beat.php'; } // heartbeat for the nightly health check (cron/health.php)
 require __DIR__ . '/../bootstrap.php';
 $_SESSION = [];
 foreach (['booking', 'cardsched', 'rcday', 'mydash', 'sales', 'payreminders'] as $f) {

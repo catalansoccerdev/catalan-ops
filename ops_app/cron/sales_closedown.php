@@ -2,7 +2,7 @@
 // Daily sales closedown email. Cron runs this hourly; it sends once a day at 4pm UK time.
 // Send immediately (for a test): php cron/sales_closedown.php --now
 declare(strict_types=1);
-if (PHP_SAPI !== 'cli') { exit; }
+if (PHP_SAPI !== 'cli') { exit; } if (is_file(__DIR__ . '/_beat.php')) { require_once __DIR__ . '/_beat.php'; } // heartbeat for the nightly health check (cron/health.php)
 require __DIR__ . '/../bootstrap.php';
 $_SESSION = [];
 require_once APP_ROOT . '/controllers/closedown.php';

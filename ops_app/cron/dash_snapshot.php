@@ -2,7 +2,7 @@
 // Dashboard history (20 Nov 2026): saves every member of staff's dashboard as it looks now. Cron: 11:55pm daily.
 // With a user id: saves just that person's (called by dash_snapshot_all, one process each).
 declare(strict_types=1);
-if (PHP_SAPI !== 'cli') { exit; }
+if (PHP_SAPI !== 'cli') { exit; } if (is_file(__DIR__ . '/_beat.php')) { require_once __DIR__ . '/_beat.php'; } // heartbeat for the nightly health check (cron/health.php)
 require __DIR__ . '/../bootstrap.php';
 $_SESSION = [];
 $_GET = [];

@@ -28,5 +28,11 @@ Push to `main` on GitHub (catalansoccerdev/catalan-ops). Within a minute the ser
 - Health check without a shell: create ops_app/storage/deploy_check.request; the next minute's run writes deploy_check.json
   and publishes it to the deploy-status branch as check.json.
 
+## Nightly health check (cron/health.php)
+deploy.php starts it once a day after 7am (config.php `health_hour`). It emails inbox@ (config.php `health_to`): new
+errors in the PHP logs, scheduled jobs that are late or crashed (each job includes cron/_beat.php, which writes
+storage/cron/<job>.json), deploys refused or rolled back, autosave push failures, the Data check counts and low disk.
+The report is also on the deploy-status branch as health.json. By hand: `php cron/health.php --now`.
+
 ## Files the deploy will never write
 config.php, storage/, *.key, *.pem, *.bak*, anything with "secret" in its name, and everything in .ops-git/info/exclude.
