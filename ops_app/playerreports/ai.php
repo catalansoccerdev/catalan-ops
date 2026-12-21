@@ -264,7 +264,7 @@ function rp_ai_call(string $key, string $model, array $prompt, ?callable $send =
         'system' => $prompt['system'],
         'messages' => [['role' => 'user', 'content' => $prompt['user']]],
     ], JSON_UNESCAPED_UNICODE);
-    $headers = ['Content-Type: application/json', 'x-api-key' . ': ' . $key, 'anthropic-version: 2023-06-01'];
+    $headers = ['Content-Type: application/json', 'x-api-key' . ': ' . trim($key), 'anthropic-version: 2023-06-01'];
     $url = defined('RP_AI_TEST_URL') ? RP_AI_TEST_URL : RP_AI_URL; // the local tests point this at a pretend AI
     if ($send) {
         list($code, $res) = $send($url, $headers, $body);
