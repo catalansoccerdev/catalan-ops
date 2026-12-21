@@ -15,7 +15,7 @@
 <?php }; ?>
 <?php $fam = fn($id, $name) => $id ? '<a href="/families/' . (int) $id . '">' . e($name ?: 'Family #' . $id) . '</a>' : '<span class="muted">No family</span>'; ?>
 
-<?php $sec('ddref', 'Smart Debit puts a run line on the family whose CS number is in the reference. A reference with someone else\'s number sends the money to them, so fix the reference on the family (or the CS number) before the next run.'); ?>
+<?php $sec('ddref', 'Smart Debit puts a run line on the family whose CS number is in the reference. A reference with someone else\'s number sends the money to them, so fix the reference on the family (or the CS number) before the next run. A number nobody has is only listed for families in the DD run (a child in a class now, or Live DD).'); ?>
 <?php if ($checks['ddref']['rows']): ?>
 <div class="table-wrap"><table class="list">
   <thead><tr><th>Family</th><th>CS number</th><th>DD reference</th><th>Problem</th><th>Status</th></tr></thead>
@@ -51,7 +51,7 @@
 </table></div>
 <?php endif; ?>
 
-<?php $sec('sales', 'The same child logged as a new member twice in one term, or as a trial twice within 45 days (sales in the last 6 months). Both count in the sales numbers: edit or remove the extra one.'); ?>
+<?php $sec('sales', 'The same child logged as a new member twice in one term, or as a trial twice within 45 days (sales in the last 6 months). Both count in the sales numbers: edit or remove the extra one. Same-day ones are almost always the same sale logged twice; others can be a second class.'); ?>
 <?php if ($checks['sales']['rows']): ?>
 <div class="table-wrap"><table class="list">
   <thead><tr><th>Child</th><th>Family</th><th>Logged as</th><th>Sales</th></tr></thead>
@@ -60,7 +60,7 @@
     <tr>
       <td><?= e($g['child'] ?: '—') ?></td>
       <td><?= $fam($g['family_id'], $g['family']) ?></td>
-      <td><?= e($g['kind']) ?> × <?= count($g['sales']) ?></td>
+      <td><?= e($g['kind']) ?> × <?= count($g['sales']) ?><?= $g['same_day'] ? ' <span class="badge warn">same day</span>' : '' ?></td>
       <td class="small"><?php foreach ($g['sales'] as $s): ?><div><a href="/sales/<?= (int) $s['id'] ?>/edit"><?= fdate($s['sale_date']) ?></a> · <?= e($s['seller']) ?> · <?= e($s['class'] ?: $s['class_label'] ?: 'no class') ?></div><?php endforeach; ?></td>
     </tr>
   <?php endforeach; ?>
@@ -68,7 +68,7 @@
 </table></div>
 <?php endif; ?>
 
-<?php $sec('campover', 'Days from the last 120 days (and booked ahead) where more has been paid than the day costs, priced like the register: cash price if paid in cash, otherwise the card price, member price for members, £25 a day for a full week, plus any price change. The extra usually belongs on the family\'s camp account.'); ?>
+<?php $sec('campover', 'Days from the last 120 days (and booked ahead) where more has been paid than the day costs at the card price (the dearest way to pay): member price for members, £25 a day for a full week, plus any price change. The extra usually belongs on the family\'s camp account.'); ?>
 <?php if ($checks['campover']['rows']): ?>
 <div class="table-wrap"><table class="list">
   <thead><tr><th>Day</th><th>Child</th><th>Family</th><th>Paid by</th><th class="num">Costs</th><th class="num">Paid</th><th class="num">Over by</th></tr></thead>
@@ -129,7 +129,7 @@
 </table></div>
 <?php endif; ?>
 
-<?php $sec('invoices', 'Invoices made in Ops in the last 18 months (not 6B imports, not void) where "paid" isn\'t the total of the payments recorded on the invoice, or the status doesn\'t match the amounts. Open the invoice and check its payments.'); ?>
+<?php $sec('invoices', 'Invoices made in Ops in the last 18 months (not void) whose status doesn\'t match the amounts (e.g. marked paid but less than the total paid), or, for invoices made from 1 Nov 2026, where "paid" isn\'t the total of the payments on the invoice (invoices from the October 6B import carry 6B\'s paid amounts without payment lines). Open the invoice and check it.'); ?>
 <?php if ($checks['invoices']['rows']): ?>
 <div class="table-wrap"><table class="list">
   <thead><tr><th>Invoice</th><th>Family</th><th class="num">Total</th><th class="num">Paid says</th><th class="num">Payments add up to</th><th>Status</th></tr></thead>

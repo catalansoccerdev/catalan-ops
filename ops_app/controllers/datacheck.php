@@ -39,7 +39,9 @@ function dc_real_class_sql(string $p = 'p'): string
 function dc_ddref(): array
 {
     tag_kinds_ready();
-    $rows = Db::all("SELECT f.id, f.name, f.legacy_id, f.membership_status, f.dd_status, t.name AS ref
+    $rows = Db::all("SELECT f.id, f.name, f.legacy_id, f.membership_status, f.dd_status, t.name AS ref,
+            (f.dd_status = 'DD' OR EXISTS (SELECT 1 FROM enrolments e JOIN programmes p ON p.id = e.programme_id JOIN children c ON c.id = e.child_id
+                WHERE c.family_id = f.id AND e.status = 'active' AND " . dc_real_class_sql() . ")) AS current
         FROM taggings tg JOIN tags t ON t.id = tg.tag_id JOIN families f ON f.id = tg.related_id
         WHERE tg.related_type = 'family' AND t.kind = 'dd' ORDER BY f.name");
     $holders = [];
@@ -54,13 +56,17 @@ function dc_ddref(): array
         $owner = null;
         if (preg_match('/^[A-H]?CSC?(\d{3,6})$/', $ref, $m) && (int) $m[1] !== (int) $r['legacy_id']) {
             $owner = Db::one('SELECT f.id, f.name, (SELECT COUNT(*) FROM children c WHERE c.family_id = f.id) AS kids FROM families f WHERE f.legacy_id = ?', [(int) $m[1]]);
-            $codes[] = $owner ? 'other_family_number' : 'nobody_has_number';
-            if (!$r['legacy_id']) {
-                $codes[] = 'family_has_no_cs';
+            // 21 Dec 2026 (live data): a number nobody has is mostly on lapsed families (left from merged duplicates) and
+            // can't send money to the wrong family, so it only counts for families in the DD run
+            if ($owner || $r['current']) {
+                $codes[] = $owner ? 'other_family_number' : 'nobody_has_number';
+                if (!$r['legacy_id']) {
+                    $codes[] = 'family_has_no_cs';
+                }
+                $why[] = 'The number in it, ' . (int) $m[1] . ', ' . ($owner
+                    ? 'is the CS number of <a href="/families/' . (int) $owner['id'] . '">' . e($owner['name']) . '</a>: Smart Debit lines for ' . e($ref) . ' go to that family unless the names differ'
+                    : 'isn\'t anyone\'s CS number') . ($r['legacy_id'] ? '' : '. This family has no CS number');
             }
-            $why[] = 'The number in it, ' . (int) $m[1] . ', ' . ($owner
-                ? 'is the CS number of <a href="/families/' . (int) $owner['id'] . '">' . e($owner['name']) . '</a>: Smart Debit lines for ' . e($ref) . ' go to that family unless the names differ'
-                : 'isn\'t anyone\'s CS number') . ($r['legacy_id'] ? '' : '. This family has no CS number');
         }
         $others = array_filter($holders[$ref], fn($h) => (int) $h['id'] !== (int) $r['id']);
         if ($others) {
@@ -139,10 +145,11 @@ function dc_sales(): array
             }
         }
         $r0 = $list[0];
-        $out[] = ['kind' => $r0['outcome'] === 'converted' ? 'New member' : 'Trial', 'family_id' => $r0['family_id'], 'family' => $r0['family'],
+        $out[] = ['kind' => $r0['outcome'] === 'converted' ? 'New member' : 'Trial', 'same_day' => count(array_unique(array_column($list, 'sale_date'))) === 1,
+            'family_id' => $r0['family_id'], 'family' => $r0['family'],
             'child' => $r0['child'] !== '' ? $r0['child'] : (string) $r0['child_name'], 'sales' => $list];
     }
-    usort($out, fn($a, $b) => strcmp((string) end($b['sales'])['sale_date'], (string) end($a['sales'])['sale_date']));
+    usort($out, fn($a, $b) => [$b['same_day'], (string) end($b['sales'])['sale_date']] <=> [$a['same_day'], (string) end($a['sales'])['sale_date']]);
     return $out;
 }
 
@@ -190,8 +197,9 @@ function dc_campover(): array
             continue;
         }
         $member = !empty($r['camp_member']) || !empty($r['in_class']);
-        $paidCash = ($r['pay_method'] ?? '') === 'cash';
-        $price = camp_booking_price($r, $member, $paidCash ? 'cash' : 'card', $r['child_id'] ? camp_full_week((int) $r['child_id'], $r['day']) : false);
+        // Compared with the card price, the dearest way to pay: members paid £27.50 in cash until the 21 Dec 2026 price
+        // change, and a day paid at card price in cash isn't money to give back. Only real overpayments show.
+        $price = camp_booking_price($r, $member, 'card', $r['child_id'] ? camp_full_week((int) $r['child_id'], $r['day']) : false);
         if ((float) $r['paid'] > $price + 0.004) {
             $out[] = $r + ['price' => $price, 'over' => round((float) $r['paid'] - $price, 2), 'member' => $member];
         }
@@ -288,18 +296,20 @@ function dc_contact(): array
 }
 
 /**
- * Invoices made in Ops (not 6B imports) in the last 18 months, not void, where the paid amount isn't the sum of the
- * payments recorded on it, or the status (paid / part paid / not paid) doesn't follow from the amounts.
+ * Invoices made in Ops (not 6B imports) in the last 18 months, not void, where the status (paid / part paid / not paid)
+ * doesn't follow from the amounts, or (made from 1 Nov 2026) the paid amount isn't the sum of the payments on it.
  */
+const DC_INVOICE_PAYMENTS_FROM = '2026-11-01'; // invoices made by the Oct 2026 6B import carry 6B's paid amounts without payment lines
+
 function dc_invoices(): array
 {
-    return Db::all("SELECT i.id, i.family_id, f.name AS family, i.total, i.paid_amount, i.status, i.issued_on, COALESCE(i.description, p.name) AS what,
+    return Db::all("SELECT i.id, i.family_id, f.name AS family, i.total, i.paid_amount, i.status, i.issued_on, i.created_at, COALESCE(i.description, p.name) AS what,
             COALESCE(pay.s, 0) AS payments,
             CASE WHEN i.paid_amount <= 0 THEN IF(i.total <= 0, 'paid', 'not_paid') WHEN i.paid_amount + 0.005 >= i.total THEN 'paid' ELSE 'part_paid' END AS expected
         FROM invoices i LEFT JOIN families f ON f.id = i.family_id LEFT JOIN programmes p ON p.id = i.programme_id
         LEFT JOIN (SELECT invoice_id, SUM(amount) AS s FROM invoice_payments GROUP BY invoice_id) pay ON pay.invoice_id = i.id
         WHERE i.legacy_id IS NULL AND i.status <> 'void' AND COALESCE(i.issued_on, DATE(i.created_at)) >= CURDATE() - INTERVAL 18 MONTH
-        HAVING ABS(i.paid_amount - payments) > 0.009 OR i.status <> expected
+        HAVING (ABS(i.paid_amount - payments) > 0.009 AND i.created_at >= '" . DC_INVOICE_PAYMENTS_FROM . "') OR i.status <> expected
         ORDER BY i.issued_on DESC, i.id DESC LIMIT 500");
 }
 
@@ -354,7 +364,7 @@ function dc_breakdown(): array
             CASE WHEN i.paid_amount <= 0 THEN IF(i.total <= 0, 'paid', 'not_paid') WHEN i.paid_amount + 0.005 >= i.total THEN 'paid' ELSE 'part_paid' END AS expected
         FROM invoices i LEFT JOIN (SELECT invoice_id, SUM(amount) AS s, COUNT(*) AS n FROM invoice_payments GROUP BY invoice_id) pay ON pay.invoice_id = i.id
         WHERE i.legacy_id IS NULL AND i.status <> 'void' AND COALESCE(i.issued_on, DATE(i.created_at)) >= CURDATE() - INTERVAL 18 MONTH
-        HAVING ABS(i.paid_amount - payments) > 0.009 OR i.status <> expected";
+        HAVING (ABS(i.paid_amount - payments) > 0.009 AND i.created_at >= '" . DC_INVOICE_PAYMENTS_FROM . "') OR i.status <> expected";
     $iv = ['rows' => 0, 'amount_mismatch' => 0, 'status_only' => 0, 'zero_total' => 0, 'no_payment_rows' => 0, 'paid_more_than_payments' => 0,
         'status_to_expected' => [], 'created_month' => [], 'method' => [], 'class_invoice' => 0];
     foreach (Db::all($inv) as $r) {
