@@ -1,53 +1,7 @@
 {
-    "checked_at": "2026-12-21 16:05:35",
-    "result": "deployed",
+    "result": "up_to_date",
     "head": "f65ad27dc7f217ed510eff0f97ebea913ef43974",
     "origin": "f65ad27dc7f217ed510eff0f97ebea913ef43974",
-    "files": [
-        "ops_app/controllers/booking.php",
-        "ops_app/controllers/one2one.php",
-        "ops_app/controllers/portalpay.php",
-        "ops_app/controllers/processsale.php",
-        "ops_app/cron/health.php",
-        "ops_app/portal/app.php",
-        "ops_app/portal/pay.php",
-        "ops_app/portal/paysite.php",
-        "ops_app/portal/views/home.php",
-        "ops_app/routes.php",
-        "ops_app/views/admin/_tabs.php",
-        "ops_app/views/admin/parent_account.php",
-        "ops_app/views/families/one2one_form.php",
-        "ops_app/views/families/process_sale.php",
-        "public_html/account/assets/portal.css"
-    ],
-    "pages": {
-        "ops /": "ok",
-        "ops /families": "ok",
-        "ops /families/{id}": "ok",
-        "ops /classes": "ok",
-        "ops /classes/{id}": "ok",
-        "ops /invoices": "ok",
-        "ops /camps": "ok",
-        "account /account": "ok",
-        "cards /cards": "ok",
-        "ops /book": "ok",
-        "ops /book/classes": "ok",
-        "ops /book/pay": "ok",
-        "ops /book/done": "ok",
-        "ops /one2one": "ok",
-        "ops /one2one/book": "ok",
-        "ops /admin/parent-account": "ok",
-        "ops /admin/aircall": "ok",
-        "ops /admin/camp-import": "ok",
-        "ops /admin/camp-check": "ok",
-        "ops /admin/dd-emails": "ok",
-        "ops /admin/customer-emails": "ok",
-        "ops /admin/camp-audience": "ok",
-        "ops /admin/camp-emails": "ok",
-        "ops /admin/camp-spam": "ok",
-        "ops /admin/web-enquiries": "ok"
-    },
-    "warnings": [],
     "last_deploy": {
         "at": "2026-12-21 16:05:35",
         "origin": "f65ad27dc7f217ed510eff0f97ebea913ef43974",
@@ -72,5 +26,5 @@
         "backup": "20261221-160508-f65ad27"
     },
     "last_failure": null,
-    "published_at": "2026-12-21 16:05:49"
+    "published_at": "2026-12-21 16:06:02"
 }
