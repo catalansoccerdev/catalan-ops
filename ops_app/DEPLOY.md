@@ -1,0 +1,29 @@
+# How Ops changes go live (pull-deploys, since 21 Dec 2026)
+
+Push to `main` on GitHub (catalansoccerdev/catalan-ops). Within a minute the server deploys it. No cPanel login needed.
+
+## What the server does (ops_app/cron/deploy.php, cron every minute)
+1. Fetches GitHub. If `main` has commits the server copy hasn't got, it commits any edits made on the server first.
+2. Checks every changed file and **refuses the whole deploy** (nothing on the server changes) if any of these apply:
+   - it's outside ops_app/, public_html/ops/, public_html/account/ or public_html/cards/, or it's a config, secret or storage file;
+   - it was also changed on the server since the two sides split (a **clash**);
+   - the live file isn't the committed version (it was just edited on the server, or the secret filter blanked part of it in git);
+   - it contains the secret filter's blank-out marker (RED-ACTED, without the hyphen), or anything the filter would blank
+     (a key, password or token literal: put those in config.php);
+   - a PHP syntax error (PHP 8.3; plus PHP 7.4 for the portal, cards app, megacards and playerreports code that runs on the website).
+3. Renders the dashboard, key pages, the parent portal, the cards app and the pages the change touches, each in its own process,
+   before and after copying the files in. Any page that worked before and fails after puts every backup back (**rollback**).
+4. Records the deploy in git (a merge commit if the server had its own commits) and pushes, so GitHub and the server agree.
+5. Logs to ops_app/storage/deploy.log, keeps ops_app/storage/deploy_status.json current, and emails inbox@ when a deploy is
+   refused or rolled back (config.php `deploy_alert_to` changes who). A failed commit isn't retried until main moves on.
+
+## Working in a chat
+- Fetch `main` before editing: the server's autosave (every 15 minutes) pushes edits made on the server.
+- Commit, push to main, then check ops_app/storage/deploy_status.json (or deploy.log) after a minute or two.
+- If a deploy is refused as a clash, the server's own copy is on the GitHub branch `server`: merge it, then push again.
+- To undo a deploy: `git revert` the commit and push. It deploys like any other change.
+- Database changes still go through numbered migrations and Ops > Admin > Database updates.
+- Health check without a shell: create ops_app/storage/deploy_check.request; the next minute's run writes deploy_check.json.
+
+## Files the deploy will never write
+config.php, storage/, *.key, *.pem, *.bak*, anything with "secret" in its name, and everything in .ops-git/info/exclude.
