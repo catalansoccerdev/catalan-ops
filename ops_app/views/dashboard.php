@@ -8,6 +8,9 @@
 <a class="stat" href="/sales"><b><?= (int) $wkSales['m'] ?></b><span>New members sold this week<br><?= (int) $wkSales['t'] ?> trials booked</span></a>
   <a class="stat <?= $stats['dd_failed']['n'] ? 'bad' : 'quiet' ?>" href="/reports/failed-dd"><b><?= (int) $stats['dd_failed']['n'] ?></b><span>Failed Direct Debits to chase<?= $stats['dd_failed']['n'] ? ' · ' . money($stats['dd_failed']['owed']) : '' ?></span></a>
   <a class="stat" href="/tasks"><b><?= number_format($stats['open_tasks']) ?></b><span>Open tasks</span></a>
+<?php $cpw = function_exists('coach_pending') ? coach_pending() : ['o2o' => 0, 'leave' => 0, 'cover' => 0]; if (array_sum($cpw) > 0): ?>
+  <a class="stat bad" href="<?= e(coach_pending_link($cpw)) ?>"><b><?= array_sum($cpw) ?></b><span>Coach requests waiting<br><?= e(coach_pending_words($cpw)) ?></span></a>
+<?php endif; ?>
   <a class="stat" href="/reports/unpaid?group=chase"><b><?= money($stats['unpaid']['chase']['owed']) ?></b><span>Needs chasing · <?= number_format($stats['unpaid']['chase']['n']) ?> invoices<?php if (Auth::canSeeFinance()): ?><br><?= money($stats['unpaid']['instalment']['owed']) ?> awaiting DD instalments<?php endif; ?></span></a>
 </div>
 

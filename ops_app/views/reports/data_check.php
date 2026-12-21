@@ -33,10 +33,10 @@
 </table></div>
 <?php endif; ?>
 
-<?php $sec('ddlive', 'A Direct Debit payment was recorded in the last 100 days, but the family\'s DD status isn\'t Live (DD). Cancelled DDs and lapsed families are left out.'); ?>
+<?php $sec('ddlive', 'The family\'s DD status isn\'t Live (DD), but they look like a Direct Debit payer: a DD payment in the last 100 days, a DD set-up email matched to them in the last 180 days, or a membership status that says Live DD. Cancelled DDs and lapsed families are left out.'); ?>
 <?php if ($checks['ddlive']['rows']): ?>
 <div class="table-wrap"><table class="list">
-  <thead><tr><th>Family</th><th>CS number</th><th>DD status</th><th>Membership</th><th>Last DD payment</th><th class="num">DD payments</th></tr></thead>
+  <thead><tr><th>Family</th><th>CS number</th><th>DD status</th><th>Membership</th><th>Why it looks like a DD payer</th></tr></thead>
   <tbody>
   <?php foreach ($checks['ddlive']['rows'] as $r): ?>
     <tr>
@@ -44,8 +44,7 @@
       <td><?= $r['legacy_id'] ? 'CS' . (int) $r['legacy_id'] : '' ?></td>
       <td><?= $r['dd_status'] !== null && $r['dd_status'] !== '' ? e($r['dd_status']) : '<span class="muted">not set</span>' ?></td>
       <td class="small"><?= $r['membership_status'] ? status_badge($r['membership_status']) : '' ?></td>
-      <td><?= fdate($r['last_dd']) ?></td>
-      <td class="num"><?= (int) $r['n'] ?></td>
+      <td class="small"><?= e(implode(' · ', $r['why'])) ?></td>
     </tr>
   <?php endforeach; ?>
   </tbody>

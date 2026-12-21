@@ -50,31 +50,56 @@ function dc_ddref(): array
     foreach ($rows as $r) {
         $ref = strtoupper((string) preg_replace('/\s+/', '', (string) $r['ref']));
         $why = [];
+        $codes = [];
+        $owner = null;
         if (preg_match('/^[A-H]?CSC?(\d{3,6})$/', $ref, $m) && (int) $m[1] !== (int) $r['legacy_id']) {
-            $owner = Db::one('SELECT id, name FROM families WHERE legacy_id = ?', [(int) $m[1]]);
+            $owner = Db::one('SELECT f.id, f.name, (SELECT COUNT(*) FROM children c WHERE c.family_id = f.id) AS kids FROM families f WHERE f.legacy_id = ?', [(int) $m[1]]);
+            $codes[] = $owner ? 'other_family_number' : 'nobody_has_number';
+            if (!$r['legacy_id']) {
+                $codes[] = 'family_has_no_cs';
+            }
             $why[] = 'The number in it, ' . (int) $m[1] . ', ' . ($owner
                 ? 'is the CS number of <a href="/families/' . (int) $owner['id'] . '">' . e($owner['name']) . '</a>: Smart Debit lines for ' . e($ref) . ' go to that family unless the names differ'
                 : 'isn\'t anyone\'s CS number') . ($r['legacy_id'] ? '' : '. This family has no CS number');
         }
         $others = array_filter($holders[$ref], fn($h) => (int) $h['id'] !== (int) $r['id']);
         if ($others) {
+            $codes[] = 'shared_ref';
             $why[] = 'Also on ' . implode(', ', array_map(fn($h) => '<a href="/families/' . (int) $h['id'] . '">' . e($h['name']) . '</a>', $others));
         }
         if ($why) {
-            $out[] = $r + ['why' => $why];
+            $out[] = $r + ['why' => $why, 'codes' => $codes, 'owner' => $owner];
         }
     }
     return $out;
 }
 
-/** Families paying by Direct Debit lately whose DD status isn't Live (DD). Cancelled DDs and lapsed families are left out. */
+/**
+ * Families whose DD status isn't Live (DD) although they look like Direct Debit payers: a DD payment in the last
+ * 100 days, a DD set-up email matched to them in the last 180 days, or a membership status that says Live DD.
+ * Cancelled DDs (CXL) and lapsed families are left out.
+ */
 function dc_ddlive(): array
 {
-    return Db::all("SELECT f.id, f.name, f.legacy_id, f.membership_status, f.dd_status, MAX(ip.paid_on) AS last_dd, COUNT(*) AS n
-        FROM invoice_payments ip JOIN invoices i ON i.id = ip.invoice_id JOIN families f ON f.id = i.family_id
-        WHERE ip.method = 'DIRECT_DEBIT' AND ip.amount > 0 AND ip.paid_on >= CURDATE() - INTERVAL 100 DAY
-          AND COALESCE(f.dd_status, '') NOT IN ('DD', 'CXL') AND COALESCE(f.membership_status, '') NOT LIKE 'Lapsed%'
-        GROUP BY f.id, f.name, f.legacy_id, f.membership_status, f.dd_status ORDER BY last_dd DESC, f.name");
+    $mandate = Db::one("SHOW TABLES LIKE 'dd_mandate_emails'")
+        ? '(SELECT MAX(m.received_at) FROM dd_mandate_emails m WHERE m.family_id = f.id AND m.received_at >= CURDATE() - INTERVAL 180 DAY)' : 'NULL';
+    $rows = Db::all("SELECT f.id, f.name, f.legacy_id, f.membership_status, f.dd_status,
+            (SELECT MAX(ip.paid_on) FROM invoice_payments ip JOIN invoices i ON i.id = ip.invoice_id
+             WHERE i.family_id = f.id AND ip.method = 'DIRECT_DEBIT' AND ip.amount > 0 AND ip.paid_on >= CURDATE() - INTERVAL 100 DAY) AS last_dd,
+            $mandate AS mandate_at
+        FROM families f
+        WHERE COALESCE(f.dd_status, '') NOT IN ('DD', 'CXL') AND COALESCE(f.membership_status, '') NOT LIKE 'Lapsed%'
+        HAVING last_dd IS NOT NULL OR mandate_at IS NOT NULL OR f.membership_status LIKE '%Live DD%'
+        ORDER BY f.name");
+    foreach ($rows as &$r) {
+        $r['why'] = array_values(array_filter([
+            $r['last_dd'] ? 'DD payment on ' . fdate($r['last_dd']) : null,
+            $r['mandate_at'] ? 'DD set-up email on ' . fdate($r['mandate_at']) : null,
+            stripos((string) $r['membership_status'], 'Live DD') !== false ? 'status says Live DD' : null,
+        ]));
+    }
+    unset($r);
+    return $rows;
 }
 
 /** Groups of sales for the same child: two new-member sales in one term, or two trials within 45 days. */
@@ -276,6 +301,77 @@ function dc_invoices(): array
         WHERE i.legacy_id IS NULL AND i.status <> 'void' AND COALESCE(i.issued_on, DATE(i.created_at)) >= CURDATE() - INTERVAL 18 MONTH
         HAVING ABS(i.paid_amount - payments) > 0.009 OR i.status <> expected
         ORDER BY i.issued_on DESC, i.id DESC LIMIT 500");
+}
+
+/**
+ * Counts only, no names (for the health report published to GitHub): why each check finds what it finds, so the
+ * rules can be tuned against the real data.
+ */
+function dc_breakdown(): array
+{
+    $b = [];
+    $top = function (array $a, int $n = 8): array { arsort($a); return array_slice($a, 0, $n, true); };
+    $surname = fn($name) => strtolower((string) preg_replace('/^.*\s/', '', trim((string) $name)));
+    $dd = ['rows' => 0, 'codes' => [], 'prefix' => [], 'owner_same_surname' => 0, 'owner_no_children' => 0, 'family_status' => []];
+    foreach (dc_ddref() as $r) {
+        $dd['rows']++;
+        foreach ($r['codes'] as $c) { $dd['codes'][$c] = ($dd['codes'][$c] ?? 0) + 1; }
+        $px = preg_match('/^([A-Z]*)/', strtoupper((string) $r['ref']), $m) ? $m[1] : '';
+        $dd['prefix'][$px] = ($dd['prefix'][$px] ?? 0) + 1;
+        if ($r['owner']) {
+            $dd['owner_same_surname'] += $surname($r['owner']['name']) === $surname($r['name']) ? 1 : 0;
+            $dd['owner_no_children'] += (int) $r['owner']['kids'] === 0 ? 1 : 0;
+        }
+        $st = (string) preg_replace('/\s*\/.*$/', '', (string) $r['membership_status']);
+        $dd['family_status'][$st] = ($dd['family_status'][$st] ?? 0) + 1;
+    }
+    $dd['family_status'] = $top($dd['family_status']);
+    $b['ddref'] = $dd;
+    $b['ddlive'] = ['rows' => 0, 'why' => []];
+    foreach (dc_ddlive() as $r) {
+        $b['ddlive']['rows']++;
+        foreach ($r['why'] as $w) { $k = (string) preg_replace('/ on .*$/', '', $w); $b['ddlive']['why'][$k] = ($b['ddlive']['why'][$k] ?? 0) + 1; }
+    }
+    $s = ['groups' => 0, 'kind' => [], 'same_seller' => 0, 'same_day' => 0, 'with_child_picked' => 0];
+    foreach (dc_sales() as $g) {
+        $s['groups']++;
+        $s['kind'][$g['kind']] = ($s['kind'][$g['kind']] ?? 0) + 1;
+        $s['same_seller'] += count(array_unique(array_column($g['sales'], 'seller'))) === 1 ? 1 : 0;
+        $s['same_day'] += count(array_unique(array_column($g['sales'], 'sale_date'))) === 1 ? 1 : 0;
+        $s['with_child_picked'] += $g['sales'][0]['child_id'] ? 1 : 0;
+    }
+    $b['sales'] = $s;
+    $c = ['rows' => 0, 'pay_method' => [], 'over' => []];
+    foreach (dc_campover() as $r) {
+        $c['rows']++;
+        $c['pay_method'][(string) $r['pay_method']] = ($c['pay_method'][(string) $r['pay_method']] ?? 0) + 1;
+        $k = number_format((float) $r['over'], 2);
+        $c['over'][$k] = ($c['over'][$k] ?? 0) + 1;
+    }
+    $c['over'] = $top($c['over']);
+    $b['campover'] = $c;
+    $inv = "SELECT i.id, i.total, i.paid_amount, i.status, i.method, i.created_at, i.programme_id, COALESCE(pay.s, 0) AS payments, COALESCE(pay.n, 0) AS pay_rows,
+            CASE WHEN i.paid_amount <= 0 THEN IF(i.total <= 0, 'paid', 'not_paid') WHEN i.paid_amount + 0.005 >= i.total THEN 'paid' ELSE 'part_paid' END AS expected
+        FROM invoices i LEFT JOIN (SELECT invoice_id, SUM(amount) AS s, COUNT(*) AS n FROM invoice_payments GROUP BY invoice_id) pay ON pay.invoice_id = i.id
+        WHERE i.legacy_id IS NULL AND i.status <> 'void' AND COALESCE(i.issued_on, DATE(i.created_at)) >= CURDATE() - INTERVAL 18 MONTH
+        HAVING ABS(i.paid_amount - payments) > 0.009 OR i.status <> expected";
+    $iv = ['rows' => 0, 'amount_mismatch' => 0, 'status_only' => 0, 'zero_total' => 0, 'no_payment_rows' => 0, 'paid_more_than_payments' => 0,
+        'status_to_expected' => [], 'created_month' => [], 'method' => [], 'class_invoice' => 0];
+    foreach (Db::all($inv) as $r) {
+        $iv['rows']++;
+        $amt = abs((float) $r['paid_amount'] - (float) $r['payments']) > 0.009;
+        $iv[$amt ? 'amount_mismatch' : 'status_only']++;
+        $iv['zero_total'] += (float) $r['total'] <= 0 ? 1 : 0;
+        $iv['no_payment_rows'] += (int) $r['pay_rows'] === 0 ? 1 : 0;
+        $iv['paid_more_than_payments'] += (float) $r['paid_amount'] > (float) $r['payments'] + 0.009 ? 1 : 0;
+        $iv['class_invoice'] += $r['programme_id'] ? 1 : 0;
+        foreach (['status_to_expected' => $r['status'] . '>' . $r['expected'], 'created_month' => substr((string) $r['created_at'], 0, 7), 'method' => (string) $r['method']] as $k => $v) {
+            $iv[$k][$v] = ($iv[$k][$v] ?? 0) + 1;
+        }
+    }
+    foreach (['status_to_expected', 'created_month', 'method'] as $k) { $iv[$k] = $top($iv[$k]); }
+    $b['invoices'] = $iv;
+    return $b;
 }
 
 /** Every section's rows. */

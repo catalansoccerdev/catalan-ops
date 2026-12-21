@@ -391,6 +391,18 @@ case 'birthdays': ?>
 
 case 'at_risk': case 'lead_speed': case 'forecast': require APP_ROOT . '/views/mydash/_ap_panel.php'; break;
 
+case 'coach_requests': ?>
+  <?php if (!$d['rows']): ?><p class="muted">Nothing waiting from the coaches.</p><?php endif; ?>
+  <table class="list">
+  <?php foreach ($d['rows'] as $r): $days = (int) floor((time() - strtotime((string) $r['asked'])) / 86400); ?>
+    <tr><td><span class="badge <?= $r['kind'] === 'Cover' ? '' : 'warn' ?>"><?= e($r['kind']) ?></span></td>
+      <td><a href="<?= e($r['href']) ?>"><?= e($r['coach'] ?: 'A coach') ?></a><div class="small muted"><?= e($r['what']) ?></div></td>
+      <td class="small nowrap <?= $days > 2 ? 'bad-text' : 'muted' ?>"><?= $days ? $days . ' day' . ($days === 1 ? '' : 's') : 'today' ?></td></tr>
+  <?php endforeach; ?>
+  </table>
+  <p class="small"><a href="/one2one">1-1 requests</a> · <a href="/staff/leave">Holiday requests</a> · <a href="/rota">Cover offers on the rota</a></p>
+<?php break;
+
 case 'kit': ?>
   <?php if (!$d['rows']): ?><p class="muted">Nothing waiting to be collected.</p><?php endif; ?>
   <table class="list">

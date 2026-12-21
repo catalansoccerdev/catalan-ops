@@ -22,6 +22,8 @@
  *   --check          read-only report (git, PHP versions, files the secret filter alters, three test renders) to
  *                    storage/deploy_check.json. The minute run also does this when storage/deploy_check.request exists.
  *   --smoke K PATH   internal: render one page (K = ops | account | cards) and print the result
+ * A deployed commit whose message contains [ops-check] or [ops-health] also gets a health check or an extra nightly
+ * check (no email, morning baseline untouched) run straight after, published to the deploy-status branch.
  *
  * Undo a deploy: push a revert commit (git revert) to main; it deploys like any other change.
  * Must stay PHP 7.4-compatible: the smoke step also runs this file under the website's PHP 7.4.
@@ -324,6 +326,13 @@ function dep_publish(?array $status = null): bool
 function dep_daily_health(): void
 {
     global $D;
+    // An extra run asked for in a commit message ([ops-health]): no email, the morning's baseline left alone
+    if (is_file($D['storage'] . '/health_now.request') && is_file($D['app'] . '/cron/health.php')) {
+        @unlink($D['storage'] . '/health_now.request');
+        [$c, $o, $e] = dep_run([(string) dep_php('83'), $D['app'] . '/cron/health.php', '--now', '--dry'], null, 600);
+        dep_log('extra health check (asked for in a commit): ' . ($c === 0 ? 'done' : 'failed, exit ' . $c . ': ' . dep_short($e . ' ' . $o)));
+        dep_publish();
+    }
     $hour = (int) (dep_config()['health_hour'] ?? 7);
     if ((int) date('G') < $hour || getenv('OPS_DEPLOY_NO_HEALTH') || !is_file($D['app'] . '/cron/health.php')) {
         return;
@@ -479,6 +488,14 @@ function dep_once(array &$state): array
         return dep_failed($state, $L, $R, 'rolled_back', $x->getMessage(), $work, $base);
     }
     $state['last_deploy'] = ['at' => date('Y-m-d H:i:s'), 'origin' => $R, 'head' => $r['head'], 'files' => $r['files'], 'backup' => $id];
+    // Asked for in a commit message: run a check after this deploy
+    [, $msgs] = dep_git(['log', '--format=%B', $L . '..' . $R]);
+    if (strpos($msgs, '[ops-check]') !== false) {
+        @file_put_contents($D['storage'] . '/deploy_check.request', 'commit ' . substr($R, 0, 7));
+    }
+    if (strpos($msgs, '[ops-health]') !== false) {
+        @file_put_contents($D['storage'] . '/health_now.request', 'commit ' . substr($R, 0, 7));
+    }
     unset($state['failed'], $state['last_error_key']);
     dep_state($state);
     dep_prune();

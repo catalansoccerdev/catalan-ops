@@ -2,7 +2,8 @@
 // Nightly health check (21 Dec 2026). Matt: "Ops would email you any new errors, failed scheduled jobs, or data that
 // doesn't add up, so problems don't sit unnoticed until someone hits them."
 // Started once a morning by cron/deploy.php (from config.php 'health_hour', default 7am), so it needs no cron line of
-// its own. By hand: php cron/health.php --now (prints the report) or --email (prints and sends it).
+// its own. By hand: php cron/health.php --now (prints the report) or --email (prints and sends it). --dry: also
+// leaves the state alone (where each log is up to, last counts), for an extra run that mustn't shift the morning's report.
 // Email: config.php 'health_to' (default inbox@catalansoccer.com). Writes storage/health_last.json; deploy.php publishes
 // it to the GitHub branch deploy-status as health.json.
 //   Errors      new lines in the PHP error logs (Ops, parent portal, cards app, website folders) since the last check
@@ -29,7 +30,8 @@ const HL_JOBS = [ // job => [minutes between runs it may miss before it counts a
 $H = dirname(APP_ROOT);
 $S = APP_ROOT . '/storage';
 $args = $_SERVER['argv'] ?? [];
-$send = in_array('--email', $args, true);
+$dry = in_array('--dry', $args, true);
+$send = in_array('--email', $args, true) && !$dry;
 $stateFile = $S . '/health_state.json';
 $st = is_file($stateFile) ? (json_decode((string) file_get_contents($stateFile), true) ?: []) : [];
 $now = time();
@@ -231,13 +233,21 @@ foreach ($sections as $title => $ls) {
     $text .= "\n" . $title . "\n" . implode("\n", $ls) . "\n";
 }
 $text .= "\n(Sent by ops_app/cron/health.php each morning. Errors are counted since the previous check.)\n";
-$report = ['at' => date('Y-m-d H:i:s'), 'subject' => $subject, 'problems' => $problems, 'errors' => $errTotal, 'serious' => $serious,
-    'error_groups' => array_slice(array_values($groups), 0, 15), 'data' => $counts, 'deploys' => $dep, 'text' => $text];
+$details = [];
+try {
+    $details = dc_breakdown(); // counts only, no names: why each data check finds what it finds
+} catch (Throwable $e) {
+    $details = ['error' => $e->getMessage()];
+}
+$report = ['at' => date('Y-m-d H:i:s'), 'dry' => $dry, 'subject' => $subject, 'problems' => $problems, 'errors' => $errTotal, 'serious' => $serious,
+    'error_groups' => array_slice(array_values($groups), 0, 15), 'data' => $counts, 'data_details' => $details, 'deploys' => $dep, 'text' => $text];
 file_put_contents($S . '/health_last.json', json_encode($report, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE));
-$st['offsets'] = $off;
-$st['counts'] = $counts;
-$st['last_run'] = $report['at'];
-file_put_contents($stateFile, json_encode($st, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+if (!$dry) {
+    $st['offsets'] = $off;
+    $st['counts'] = $counts;
+    $st['last_run'] = $report['at'];
+    file_put_contents($stateFile, json_encode($st, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+}
 echo $subject . "\n\n" . $text;
 if ($send && $first) {
     echo "\n(First check: it only records where each log is up to. The first email goes out on the next check.)\n";

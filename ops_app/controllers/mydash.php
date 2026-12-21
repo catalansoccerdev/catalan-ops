@@ -43,6 +43,7 @@ const DASH_PANELS = [
     'registers' => ['Registers to chase', 'Everyone', ['accounts', 'sales', 'overview']],
     'birthdays' => ['Birthdays coming up', 'Everyone', []],
     'kit' => ['Kit to collect', 'Everyone', []],
+    'coach_requests' => ['Coach requests waiting', 'Everyone', ['accounts', 'overview']], // controllers/coachbadges.php
 ];
 
 /** Whose dashboard is being built: normally the logged-in person, or someone Ben is looking at. */
