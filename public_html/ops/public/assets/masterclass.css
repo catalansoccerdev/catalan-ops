@@ -1,0 +1,146 @@
+/* Catalan Masterclass (8 Dec 2026): extras on top of camp.css (.cc-skin). */
+.mc { display: grid; gap: var(--cc-space-4, 16px); }
+.mc .mc-count { display: inline-block; min-width: 20px; padding: 0 6px; border-radius: 999px; background: var(--cc-line, #dbe4ec); font-size: 12px; line-height: 18px; text-align: center; }
+.mc .mc-empty { margin: var(--cc-space-3, 12px) 0 0; font-weight: 700; }
+.mc .mc-alert { border-color: var(--cc-sun, #f5c400); }
+.mc .mc-match { display: grid; grid-template-columns: minmax(180px, 1.2fr) minmax(200px, 1fr) auto; gap: var(--cc-space-3, 12px); align-items: start; padding: var(--cc-space-3, 12px) 0; border-top: 2px solid var(--cc-line, #dbe4ec); }
+.mc .mc-match select { width: 100%; }
+
+/* Timeline steps */
+.mc .mc-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--cc-space-2, 8px); counter-reset: mcstep; }
+.mc .mc-steps li { counter-increment: mcstep; display: flex; align-items: center; justify-content: space-between; gap: var(--cc-space-3, 12px); padding: 10px 12px 10px 48px; position: relative;
+  border: 2px solid var(--cc-line, #dbe4ec); border-radius: var(--cc-radius-md, 12px); background: var(--cc-raised, #fff); }
+.mc .mc-steps li::before { content: counter(mcstep); position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 26px; height: 26px; border-radius: 50%;
+  display: grid; place-items: center; font: 800 13px/1 var(--cc-font-body, sans-serif); background: var(--cc-line, #dbe4ec); color: var(--cc-ink, #14202e); }
+.mc .mc-steps li.done::before { content: '✓'; background: var(--cc-pitch-soft, #d8f3df); color: var(--cc-pitch-ink, #11603a); }
+.mc .mc-steps li.due { border-color: var(--cc-red, #d7262e); }
+.mc .mc-steps li.due::before { background: var(--cc-red, #d7262e); color: var(--cc-on-red, #fff); }
+.mc .mc-steps li.next { border-style: dashed; }
+.mc .mc-step-main { display: grid; gap: 2px; min-width: 0; }
+.mc .mc-steps form { margin: 0; }
+
+/* Players table and bulk bar */
+.mc .mc-bulk-form { display: grid; gap: var(--cc-space-3, 12px); }
+.mc .mc-bulk { position: sticky; top: 0; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: var(--cc-space-3, 12px); padding: 10px 14px;
+  background: var(--cc-raised, #fff); border: 2px solid var(--cc-line, #dbe4ec); border-radius: var(--cc-radius-lg, 16px); box-shadow: var(--cc-shadow-pop, none); }
+.mc .mc-bulk label { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
+.mc .mc-table td { vertical-align: top; }
+.mc .mc-table th:first-child, .mc .mc-table td:first-child { width: 36px; }
+.mc tr.mc-out td, .mc li.mc-out { opacity: .55; }
+.mc.cc-skin table.list tbody tr.mc-fit:nth-child(n) td, .mc.cc-skin table.list tr.mc-fit td, .mc tr.mc-fit td { background: var(--cc-sun-soft, #fff1bf); }
+.mc.cc-skin table.list tr.mc-fit td:nth-child(3) { font-weight: 800; }
+.mc .mc-pick { display: flex; flex-wrap: wrap; gap: var(--cc-space-4, 16px) var(--cc-space-6, 32px); }
+.mc .mc-pick form, .mc.cc-skin .mc-pick form.row { margin: 0; align-items: flex-end; }
+.mc .mc-pick label { display: grid; gap: 4px; font-weight: 700; }
+.mc button[disabled] { opacity: .5; cursor: not-allowed; }
+
+/* Two columns */
+.mc .mc-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--cc-space-4, 16px); align-items: start; }
+.mc .mc-send, .mc .mc-tpl { grid-template-columns: minmax(280px, 0.8fr) minmax(0, 1.2fr); }
+@media (max-width: 900px) { .mc .mc-cols, .mc .mc-send, .mc .mc-tpl { grid-template-columns: 1fr; } .mc .mc-match { grid-template-columns: 1fr; } }
+.mc .mc-frame { display: block; width: 100%; height: 760px; border: 2px solid var(--cc-line, #dbe4ec); border-radius: var(--cc-radius-md, 12px); background: #f4f8fb; }
+.mc .mc-rcpt { list-style: none; margin: 0 0 var(--cc-space-3, 12px); padding: 0; display: grid; gap: 6px; max-height: 560px; overflow: auto; }
+.mc .mc-rcpt li { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; padding: 8px 10px; border: 2px solid var(--cc-line, #dbe4ec); border-radius: var(--cc-radius-sm, 8px); }
+.mc .mc-rcpt li.mc-on { border-color: var(--cc-ink-muted, #52606f); }
+.mc .mc-rcpt label { display: flex; gap: 8px; align-items: flex-start; }
+.mc .mc-copy { display: flex; gap: 8px; align-items: flex-start; }
+.mc .mc-copy input, .mc .mc-copy textarea { flex: 1; min-width: 0; font-size: 13px; }
+.mc .mc-wide { width: 100%; }
+.mc .mc-code { width: 100%; font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre; }
+.mc .mc-history { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.mc .mc-remove, .mc .mc-reset { margin-top: var(--cc-space-3, 12px); }
+.mc .mc-users { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.mc .mc-newtpl { margin-top: var(--cc-space-3, 12px); align-items: flex-end; }
+.mc .mc-newtpl label { display: grid; gap: 4px; font-weight: 700; }
+.mc code { font-size: 12px; }
+
+/* Printable invoice and register (own page, no Ops layout) */
+body.mc-print { margin: 0; background: #eef2f6; color: #14202e; font: 15px/1.45 'Nunito', 'Segoe UI', Arial, sans-serif; }
+.mc-print-bar { display: flex; gap: 12px; align-items: center; justify-content: center; padding: 12px; }
+.mc-print-bar button { font: inherit; font-weight: 800; padding: 8px 16px; border-radius: 10px; border: 2px solid #d7262e; background: #d7262e; color: #fff; cursor: pointer; }
+.mc-print-bar a { color: #14202e; font-weight: 700; }
+.mc-doc { box-sizing: border-box; width: 210mm; min-height: 297mm; margin: 0 auto 24px; padding: 18mm 18mm 14mm; background: #fff; position: relative; border-top: 10px solid #d7262e; }
+.mc-doc::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 6px; background: repeating-linear-gradient(90deg, #f5c400 0 28px, #d7262e 28px 56px); }
+.mc-doc-top { display: flex; gap: 16px; align-items: center; justify-content: space-between; margin-bottom: 12mm; }
+.mc-doc-top h1 { margin: 0; }
+.mc-doc-top p { margin: 4px 0 0; color: #52606f; }
+.mc-doc-biz { text-align: right; font-size: 13px; color: #52606f; }
+.mc-doc-biz b { color: #14202e; }
+.mc-doc h1 { font: 800 28px/1.1 'Baloo 2', 'Nunito', Arial, sans-serif; margin: 0 0 8mm; }
+.mc-doc h2 { font: 800 18px/1.2 'Baloo 2', 'Nunito', Arial, sans-serif; margin: 8mm 0 3mm; }
+.mc-doc-meta { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 8mm; }
+.mc-doc-meta span { display: block; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #52606f; margin-top: 6px; }
+.mc-doc-lines { width: 100%; border-collapse: collapse; }
+.mc-doc-lines th { text-align: left; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #52606f; border-bottom: 2px solid #14202e; padding: 6px 8px; }
+.mc-doc-lines td { padding: 8px; border-bottom: 1px solid #dbe4ec; vertical-align: top; }
+.mc-doc-lines td span { color: #52606f; font-size: 13px; }
+.mc-doc-lines .num { text-align: right; white-space: nowrap; }
+.mc-doc-lines tfoot td { border-bottom: 0; }
+.mc-doc-due td { border-top: 2px solid #14202e; font-size: 17px; }
+.mc-doc-pay { margin-top: 8mm; padding: 10px 14px; background: #fff1bf; border-radius: 10px; }
+.mc-doc-pay a { color: #c41f27; font-weight: 800; }
+.mc-doc-foot { position: absolute; left: 18mm; right: 18mm; bottom: 10mm; text-align: center; font-size: 12px; color: #52606f; }
+.mc-reg .mc-doc-lines td { font-size: 13px; }
+.mc-box { width: 22px; }
+.mc-reg td.mc-box { border: 2px solid #14202e; }
+@media print {
+  body.mc-print { background: #fff; }
+  .mc-print-bar { display: none; }
+  .mc-doc { margin: 0; width: auto; min-height: 0; padding: 12mm; }
+  .mc-doc-foot { position: static; margin-top: 12mm; }
+  @page { size: A4; margin: 8mm; }
+}
+
+/* More than one Masterclass (9 Dec 2026): switcher and the New masterclass page */
+.mc .mc-events { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: var(--cc-space-3, 12px); }
+.mc .mc-events form { margin: 0; }
+.mc .mc-events label { display: grid; gap: 4px; font-weight: 700; font-size: 13px; }
+.mc .mc-events select { min-width: 280px; }
+.mc .mc-new label { font-weight: 700; }
+.mc .mc-new .row label { display: grid; gap: 4px; }
+.mc .mc-new label.inline { display: flex; gap: 8px; align-items: flex-start; font-weight: 400; }
+.mc .mc-who { border: 2px solid var(--cc-line, #dbe4ec); border-radius: var(--cc-radius-md, 12px); padding: 10px 14px; display: grid; gap: 6px; margin: 0; }
+.mc .mc-who legend { padding: 0 6px; font-weight: 400; }
+
+/* Hot leads, held places and not interested (9 Dec 2026): row colours, chips, tab counts, the player page box */
+/* See-through tints so they work on Ops' light and dark themes */
+.mc.cc-skin table.list tbody tr.mc-row-hot:nth-child(n) td, .mc tr.mc-row-hot td { background: rgba(240, 138, 36, .18); }
+.mc.cc-skin table.list tbody tr.mc-row-held:nth-child(n) td, .mc tr.mc-row-held td { background: rgba(61, 111, 214, .18); }
+.mc.cc-skin table.list tbody tr.mc-row-no:nth-child(n) td, .mc tr.mc-row-no td { background: rgba(215, 38, 46, .10); opacity: .7; }
+.mc tr.mc-row-hot td:first-child { box-shadow: inset 5px 0 0 #f08a24; }
+.mc tr.mc-row-held td:first-child { box-shadow: inset 5px 0 0 #3d6fd6; }
+.mc tr.mc-row-held.mc-row-late td:first-child { box-shadow: inset 5px 0 0 var(--cc-red, #d7262e); }
+.mc tr.mc-row-paid td:first-child { box-shadow: inset 5px 0 0 var(--cc-pitch-ink, #11603a); }
+.mc tr.mc-row-no td:first-child { box-shadow: inset 5px 0 0 #c98a8e; }
+.mc tr.mc-row-no td a { color: inherit; }
+.mc.cc-skin .cc-chip.mc-c-hot { background: #ffe0bd; color: #8a3a00; border-color: #f08a24; }
+.mc.cc-skin .cc-chip.mc-c-held { background: #dbe7ff; color: #1c3f8e; border-color: #3d6fd6; }
+.mc.cc-skin .cc-chip.mc-c-late { background: var(--cc-red, #d7262e); color: var(--cc-on-red, #fff); border-color: var(--cc-red, #d7262e); }
+.mc.cc-skin .cc-chip.mc-c-no { background: #f6dcdd; color: #8b1e24; border-color: #e3b5b8; }
+.mc .mc-count.mc-count-hot { background: #f08a24; color: #fff; }
+.mc .mc-count.mc-count-going { background: var(--cc-pitch-soft, #d8f3df); color: var(--cc-pitch-ink, #11603a); }
+.mc .mc-count.mc-count-no { background: #f6dcdd; color: #8b1e24; }
+.mc .mc-lead { margin: 0; }
+.mc .mc-hold { display: grid; gap: 10px; margin-top: var(--cc-space-3, 12px); padding-top: var(--cc-space-2, 8px); border-top: 2px solid var(--cc-line, #dbe4ec); }
+.mc .mc-hold h3, .mc .mc-hold p { margin: 0; }
+.mc .mc-hold form { margin: 0; }
+.mc .mc-hold .row { align-items: flex-end; }
+.mc .mc-hold .row label { display: grid; gap: 4px; font-weight: 700; }
+
+/* Dashboard (10 Dec 2026): every open Masterclass on one page */
+.mc .mc-bar { display: block; width: 100%; min-width: 120px; height: 10px; border-radius: 999px; overflow: hidden; margin: 4px 0 6px; }
+.mc .mc-bar-track { fill: var(--cc-line, #dbe4ec); }
+.mc .mc-bar-paid { fill: var(--cc-pitch, #15803d); }
+.mc .mc-bar-held { fill: #3d6fd6; }
+.mc .mc-dash-table td { vertical-align: middle; }
+.mc .mc-dash-table td:nth-child(2) { min-width: 150px; }
+.mc .mc-dash-table tfoot td { border-top: 2px solid var(--cc-line, #dbe4ec); font-weight: 800; }
+.mc .mc-neg { color: var(--cc-red-text, #c41f27); }
+.mc .mc-late-text { color: var(--cc-red-text, #c41f27); font-weight: 800; }
+.mc .mc-key { display: inline-flex; align-items: center; gap: 6px; margin-left: 14px; }
+.mc .mc-key::before { content: ''; width: 12px; height: 12px; border-radius: 3px; background: var(--cc-line, #dbe4ec); }
+.mc .mc-key-paid::before { background: var(--cc-pitch, #15803d); }
+.mc .mc-key-held::before { background: #3d6fd6; }
+.mc .mc-dash-money { width: 100%; }
+.mc .mc-dash-money tr.mc-dash-sum td { border-top: 2px solid var(--cc-line, #dbe4ec); }
+@media (max-width: 900px) { .mc.mc-dash .mc-cols { grid-template-columns: minmax(0, 1fr); } }

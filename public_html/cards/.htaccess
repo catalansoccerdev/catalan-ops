@@ -1,0 +1,14 @@
+# Catalan Dream Team parents' app (14 Nov 2026). The code lives outside the web folder, in ops_app/cardsapp.
+Options -Indexes
+DirectoryIndex index.php
+
+RewriteEngine On
+
+# Always https://www.catalansoccer.com/cards (same as the rest of the site)
+RewriteCond %{HTTPS} off [OR]
+RewriteCond %{HTTP_HOST} !^www\.catalansoccer\.com$ [NC]
+RewriteRule ^(.*)$ https://www.catalansoccer.com/cards/$1 [L,R=301]
+
+# Real files (styles, icons) are served as they are; every other address goes to the app
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^ index.php [L,QSA]

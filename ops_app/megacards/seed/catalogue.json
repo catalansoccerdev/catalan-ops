@@ -1,0 +1,1141 @@
+{
+ "sections": [
+  {
+   "name": "Special Editions",
+   "cards": [
+    {
+     "name": "Cristiano Ronaldo",
+     "subtitle": "Eclipse · Real Madrid",
+     "image": "mc-exp-s01-cristiano-ronaldo-eclipse.jpg",
+     "featured": false,
+     "team": "Real Madrid"
+    },
+    {
+     "name": "Cristiano Ronaldo",
+     "subtitle": "Red Legacy · Manchester United",
+     "image": "mc-exp-s02-cristiano-ronaldo-red-legacy.jpg",
+     "featured": false,
+     "team": "Manchester United"
+    },
+    {
+     "name": "Neymar Jr.",
+     "subtitle": "Samba Neon · Brazil",
+     "image": "mc-exp-s03-neymar-jr-samba-neon.jpg",
+     "featured": false,
+     "team": "Brazil"
+    },
+    {
+     "name": "Neymar Jr.",
+     "subtitle": "Blaugrana Magic · Barcelona",
+     "image": "mc-exp-s04-neymar-jr-blaugrana-magic.jpg",
+     "featured": false,
+     "team": "Barcelona"
+    },
+    {
+     "name": "Kylian Mbappé",
+     "subtitle": "Galactic · Real Madrid",
+     "image": "mc-exp-s05-kylian-mbappe-galactic.jpg",
+     "featured": false,
+     "team": "Real Madrid"
+    },
+    {
+     "name": "Erling Haaland",
+     "subtitle": "Icebreaker · Manchester City",
+     "image": "mc-exp-s06-erling-haaland-icebreaker.jpg",
+     "featured": true,
+     "team": "Manchester City"
+    },
+    {
+     "name": "Ronaldinho",
+     "subtitle": "Street Magic · Barcelona",
+     "image": "mc-exp-s07-ronaldinho-street-magic.jpg",
+     "featured": false,
+     "team": "Barcelona"
+    },
+    {
+     "name": "Jude Bellingham",
+     "subtitle": "Royal Aura · Real Madrid",
+     "image": "mc-exp-s09-jude-bellingham-royal-aura.jpg",
+     "featured": true,
+     "team": "Real Madrid"
+    }
+   ]
+  },
+  {
+   "name": "Leeds United",
+   "cards": [
+    {
+     "name": "Billy Bremner",
+     "subtitle": "Black & Gold",
+     "image": "mc-lse-s01-billy-bremner-black-gold.jpg",
+     "featured": false,
+     "team": "Leeds United"
+    },
+    {
+     "name": "Tony Yeboah",
+     "subtitle": "Thunderstrike",
+     "image": "mc-lse-s02-tony-yeboah-thunderstrike.jpg",
+     "featured": false,
+     "team": "Leeds United"
+    },
+    {
+     "name": "Lucas Radebe",
+     "subtitle": "Platinum",
+     "image": "mc-lse-s03-lucas-radebe-platinum.jpg",
+     "featured": false,
+     "team": "Leeds United"
+    },
+    {
+     "name": "Pablo Hernández",
+     "subtitle": "Golden Touch",
+     "image": "mc-lse-s04-pablo-hernandez-golden-touch.jpg",
+     "featured": true,
+     "team": "Leeds United"
+    },
+    {
+     "name": "Ethan Ampadu",
+     "subtitle": "Floodlight",
+     "image": "mc-lse-s05-ethan-ampadu-floodlight.jpg",
+     "featured": false,
+     "team": "Leeds United"
+    },
+    {
+     "name": "James Trafford",
+     "subtitle": "No. 1",
+     "image": "mc-lee-c01-james-trafford.jpg",
+     "featured": false,
+     "team": "Leeds United"
+    },
+    {
+     "name": "Jayden Bogle",
+     "subtitle": "No. 2",
+     "image": "mc-lee-c04-jayden-bogle.jpg",
+     "featured": false,
+     "team": "Leeds United"
+    },
+    {
+     "name": "Gabriel Gudmundsson",
+     "subtitle": "No. 3",
+     "image": "mc-lee-c05-gabriel-gudmundsson.jpg",
+     "featured": false,
+     "team": "Leeds United"
+    },
+    {
+     "name": "Ethan Ampadu",
+     "subtitle": "No. 4",
+     "image": "mc-lee-c02-ethan-ampadu.jpg",
+     "featured": false,
+     "team": "Leeds United"
+    },
+    {
+     "name": "Joe Rodon",
+     "subtitle": "No. 6",
+     "image": "mc-lee-c03-joe-rodon.jpg",
+     "featured": false,
+     "team": "Leeds United"
+    },
+    {
+     "name": "Daniel James",
+     "subtitle": "No. 7",
+     "image": "mc-exp-pl40-daniel-james.jpg",
+     "featured": false,
+     "team": "Leeds United"
+    },
+    {
+     "name": "Dominic Calvert-Lewin",
+     "subtitle": "No. 9",
+     "image": "mc-exp-pl39-dominic-calvert-lewin.jpg",
+     "featured": false,
+     "team": "Leeds United"
+    },
+    {
+     "name": "Harry Wilson",
+     "subtitle": "No. 10",
+     "image": "mc-lee-c06-harry-wilson.jpg",
+     "featured": false,
+     "team": "Leeds United"
+    },
+    {
+     "name": "Brenden Aaronson",
+     "subtitle": "No. 11",
+     "image": "mc-lee-c07-brenden-aaronson.jpg",
+     "featured": false,
+     "team": "Leeds United"
+    },
+    {
+     "name": "Lukas Nmecha",
+     "subtitle": "No. 14",
+     "image": "mc-lee-c08-lukas-nmecha.jpg",
+     "featured": false,
+     "team": "Leeds United"
+    },
+    {
+     "name": "Jaka Bijol",
+     "subtitle": "No. 15",
+     "image": "mc-lee-c09-jaka-bijol.jpg",
+     "featured": false,
+     "team": "Leeds United"
+    },
+    {
+     "name": "Anton Stach",
+     "subtitle": "No. 18",
+     "image": "mc-lee-c10-anton-stach.jpg",
+     "featured": false,
+     "team": "Leeds United"
+    },
+    {
+     "name": "Noah Okafor",
+     "subtitle": "No. 19",
+     "image": "mc-lee-c11-noah-okafor.jpg",
+     "featured": false,
+     "team": "Leeds United"
+    },
+    {
+     "name": "Ao Tanaka",
+     "subtitle": "No. 22",
+     "image": "mc-lee-c12-ao-tanaka.jpg",
+     "featured": false,
+     "team": "Leeds United"
+    },
+    {
+     "name": "Billy Bremner",
+     "subtitle": "Legend · 1971/72",
+     "image": "mc-lee-l01-billy-bremner.jpg",
+     "featured": false,
+     "team": "Leeds United"
+    },
+    {
+     "name": "John Charles",
+     "subtitle": "Legend · 1956/57",
+     "image": "mc-lee-l02-john-charles.jpg",
+     "featured": false,
+     "team": "Leeds United"
+    },
+    {
+     "name": "Norman Hunter",
+     "subtitle": "Legend · 1971/72",
+     "image": "mc-lee-l03-norman-hunter.jpg",
+     "featured": false,
+     "team": "Leeds United"
+    },
+    {
+     "name": "Jack Charlton",
+     "subtitle": "Legend · 1971/72",
+     "image": "mc-lee-l04-jack-charlton.jpg",
+     "featured": false,
+     "team": "Leeds United"
+    },
+    {
+     "name": "Peter Lorimer",
+     "subtitle": "Legend · 1971/72",
+     "image": "mc-lee-l05-peter-lorimer.jpg",
+     "featured": false,
+     "team": "Leeds United"
+    },
+    {
+     "name": "Eddie Gray",
+     "subtitle": "Legend · 1971/72",
+     "image": "mc-lee-l06-eddie-gray.jpg",
+     "featured": false,
+     "team": "Leeds United"
+    },
+    {
+     "name": "Allan Clarke",
+     "subtitle": "Legend · 1971/72",
+     "image": "mc-lee-l07-allan-clarke.jpg",
+     "featured": false,
+     "team": "Leeds United"
+    },
+    {
+     "name": "Johnny Giles",
+     "subtitle": "Legend · 1971/72",
+     "image": "mc-lee-l08-johnny-giles.jpg",
+     "featured": false,
+     "team": "Leeds United"
+    },
+    {
+     "name": "Gordon Strachan",
+     "subtitle": "Legend · 1991/92",
+     "image": "mc-lee-l09-gordon-strachan.jpg",
+     "featured": false,
+     "team": "Leeds United"
+    },
+    {
+     "name": "Gary Speed",
+     "subtitle": "Legend · 1991/92",
+     "image": "mc-lee-l10-gary-speed.jpg",
+     "featured": false,
+     "team": "Leeds United"
+    },
+    {
+     "name": "Lucas Radebe",
+     "subtitle": "Legend · 2000/01",
+     "image": "mc-lee-l11-lucas-radebe.jpg",
+     "featured": false,
+     "team": "Leeds United"
+    },
+    {
+     "name": "Tony Yeboah",
+     "subtitle": "Legend · 1995/96",
+     "image": "mc-lee-l12-tony-yeboah.jpg",
+     "featured": false,
+     "team": "Leeds United"
+    },
+    {
+     "name": "Mark Viduka",
+     "subtitle": "Legend · 2000/01",
+     "image": "mc-lee-l13-mark-viduka.jpg",
+     "featured": false,
+     "team": "Leeds United"
+    },
+    {
+     "name": "Jermaine Beckford",
+     "subtitle": "Legend · 2009/10",
+     "image": "mc-lee-l14-jermaine-beckford.jpg",
+     "featured": false,
+     "team": "Leeds United"
+    },
+    {
+     "name": "Pablo Hernández",
+     "subtitle": "Legend · 2019/20",
+     "image": "mc-lee-l15-pablo-hernandez.jpg",
+     "featured": false,
+     "team": "Leeds United"
+    },
+    {
+     "name": "Gary Kelly",
+     "subtitle": "Legend · 2000/01",
+     "image": "mc-lee-l16-gary-kelly.jpg",
+     "featured": false,
+     "team": "Leeds United"
+    }
+   ]
+  },
+  {
+   "name": "Premier League",
+   "cards": [
+    {
+     "name": "Bukayo Saka",
+     "subtitle": "Arsenal",
+     "image": "mc-cat-08-bukayo-saka.jpg",
+     "featured": false,
+     "team": "Arsenal"
+    },
+    {
+     "name": "Declan Rice",
+     "subtitle": "Arsenal",
+     "image": "mc-cat-19-declan-rice.jpg",
+     "featured": false,
+     "team": "Arsenal"
+    },
+    {
+     "name": "Max Dowman",
+     "subtitle": "Arsenal · Future star",
+     "image": "mc-cat-39-max-dowman.jpg",
+     "featured": false,
+     "team": "Arsenal"
+    },
+    {
+     "name": "Ethan Nwaneri",
+     "subtitle": "Arsenal · Future star",
+     "image": "mc-cat-40-ethan-nwaneri.jpg",
+     "featured": false,
+     "team": "Arsenal"
+    },
+    {
+     "name": "Martin Ødegaard",
+     "subtitle": "Arsenal",
+     "image": "mc-exp-pl04-martin-degaard.jpg",
+     "featured": false,
+     "team": "Arsenal"
+    },
+    {
+     "name": "Eberechi Eze",
+     "subtitle": "Arsenal",
+     "image": "mc-exp-pl05-eberechi-eze.jpg",
+     "featured": false,
+     "team": "Arsenal"
+    },
+    {
+     "name": "Viktor Gyökeres",
+     "subtitle": "Arsenal",
+     "image": "mc-exp-pl06-viktor-gyokeres.jpg",
+     "featured": false,
+     "team": "Arsenal"
+    },
+    {
+     "name": "Nicolas Jackson",
+     "subtitle": "Aston Villa",
+     "image": "mc-exp-pl23-nicolas-jackson.jpg",
+     "featured": false,
+     "team": "Aston Villa"
+    },
+    {
+     "name": "Alejandro Garnacho",
+     "subtitle": "Aston Villa",
+     "image": "mc-exp-pl24-alejandro-garnacho.jpg",
+     "featured": false,
+     "team": "Aston Villa"
+    },
+    {
+     "name": "Evanilson",
+     "subtitle": "Bournemouth",
+     "image": "mc-exp-pl27-evanilson.jpg",
+     "featured": false,
+     "team": "Bournemouth"
+    },
+    {
+     "name": "Marcus Tavernier",
+     "subtitle": "Bournemouth",
+     "image": "mc-exp-pl28-marcus-tavernier.jpg",
+     "featured": false,
+     "team": "Bournemouth"
+    },
+    {
+     "name": "Igor Thiago",
+     "subtitle": "Brentford",
+     "image": "mc-exp-pl29-igor-thiago.jpg",
+     "featured": false,
+     "team": "Brentford"
+    },
+    {
+     "name": "Mikkel Damsgaard",
+     "subtitle": "Brentford",
+     "image": "mc-exp-pl30-mikkel-damsgaard.jpg",
+     "featured": false,
+     "team": "Brentford"
+    },
+    {
+     "name": "Kaoru Mitoma",
+     "subtitle": "Brighton & Hove Albion",
+     "image": "mc-exp-pl25-kaoru-mitoma.jpg",
+     "featured": false,
+     "team": "Brighton & Hove Albion"
+    },
+    {
+     "name": "Yankuba Minteh",
+     "subtitle": "Brighton & Hove Albion",
+     "image": "mc-exp-pl26-yankuba-minteh.jpg",
+     "featured": false,
+     "team": "Brighton & Hove Albion"
+    },
+    {
+     "name": "Cole Palmer",
+     "subtitle": "Chelsea",
+     "image": "mc-cat-07-cole-palmer.jpg",
+     "featured": false,
+     "team": "Chelsea"
+    },
+    {
+     "name": "Estêvão Willian",
+     "subtitle": "Chelsea · Future star",
+     "image": "mc-cat-32-estevao-willian.jpg",
+     "featured": false,
+     "team": "Chelsea"
+    },
+    {
+     "name": "João Pedro",
+     "subtitle": "Chelsea",
+     "image": "mc-exp-pl16-joao-pedro.jpg",
+     "featured": false,
+     "team": "Chelsea"
+    },
+    {
+     "name": "Moisés Caicedo",
+     "subtitle": "Chelsea",
+     "image": "mc-exp-pl17-moises-caicedo.jpg",
+     "featured": false,
+     "team": "Chelsea"
+    },
+    {
+     "name": "Morgan Rogers",
+     "subtitle": "Chelsea",
+     "image": "mc-exp-pl18-morgan-rogers.jpg",
+     "featured": false,
+     "team": "Chelsea"
+    },
+    {
+     "name": "Jack Rudoni",
+     "subtitle": "Coventry City",
+     "image": "mc-exp-pl41-jack-rudoni.jpg",
+     "featured": false,
+     "team": "Coventry City"
+    },
+    {
+     "name": "Gustavo Hamer",
+     "subtitle": "Coventry City",
+     "image": "mc-exp-pl42-gustavo-hamer.jpg",
+     "featured": false,
+     "team": "Coventry City"
+    },
+    {
+     "name": "Jean-Philippe Mateta",
+     "subtitle": "Crystal Palace",
+     "image": "mc-exp-pl31-jean-philippe-mateta.jpg",
+     "featured": false,
+     "team": "Crystal Palace"
+    },
+    {
+     "name": "Ismaïla Sarr",
+     "subtitle": "Crystal Palace",
+     "image": "mc-exp-pl32-ismaila-sarr.jpg",
+     "featured": false,
+     "team": "Crystal Palace"
+    },
+    {
+     "name": "Jack Grealish",
+     "subtitle": "Everton",
+     "image": "mc-exp-pl13-jack-grealish.jpg",
+     "featured": false,
+     "team": "Everton"
+    },
+    {
+     "name": "Jordan Pickford",
+     "subtitle": "Everton",
+     "image": "mc-exp-pl14-jordan-pickford.jpg",
+     "featured": false,
+     "team": "Everton"
+    },
+    {
+     "name": "Kiernan Dewsbury-Hall",
+     "subtitle": "Everton",
+     "image": "mc-exp-pl15-kiernan-dewsbury-hall.jpg",
+     "featured": false,
+     "team": "Everton"
+    },
+    {
+     "name": "Alex Iwobi",
+     "subtitle": "Fulham",
+     "image": "mc-exp-pl33-alex-iwobi.jpg",
+     "featured": false,
+     "team": "Fulham"
+    },
+    {
+     "name": "Emile Smith Rowe",
+     "subtitle": "Fulham",
+     "image": "mc-exp-pl34-emile-smith-rowe.jpg",
+     "featured": false,
+     "team": "Fulham"
+    },
+    {
+     "name": "Joe Gelhardt",
+     "subtitle": "Hull City",
+     "image": "mc-exp-pl43-joe-gelhardt.jpg",
+     "featured": false,
+     "team": "Hull City"
+    },
+    {
+     "name": "Oliver McBurnie",
+     "subtitle": "Hull City",
+     "image": "mc-exp-pl44-oliver-mcburnie.jpg",
+     "featured": false,
+     "team": "Hull City"
+    },
+    {
+     "name": "Julio Enciso",
+     "subtitle": "Ipswich Town",
+     "image": "mc-exp-pl45-julio-enciso.jpg",
+     "featured": false,
+     "team": "Ipswich Town"
+    },
+    {
+     "name": "Jaden Philogene",
+     "subtitle": "Ipswich Town",
+     "image": "mc-exp-pl46-jaden-philogene.jpg",
+     "featured": false,
+     "team": "Ipswich Town"
+    },
+    {
+     "name": "Florian Wirtz",
+     "subtitle": "Liverpool",
+     "image": "mc-cat-16-florian-wirtz.jpg",
+     "featured": false,
+     "team": "Liverpool"
+    },
+    {
+     "name": "Virgil van Dijk",
+     "subtitle": "Liverpool",
+     "image": "mc-cat-26-virgil-van-dijk.jpg",
+     "featured": false,
+     "team": "Liverpool"
+    },
+    {
+     "name": "Alisson Becker",
+     "subtitle": "Liverpool",
+     "image": "mc-cat-30-alisson-becker.jpg",
+     "featured": false,
+     "team": "Liverpool"
+    },
+    {
+     "name": "Alexander Isak",
+     "subtitle": "Liverpool",
+     "image": "mc-exp-pl19-alexander-isak.jpg",
+     "featured": false,
+     "team": "Liverpool"
+    },
+    {
+     "name": "Hugo Ekitiké",
+     "subtitle": "Liverpool",
+     "image": "mc-exp-pl20-hugo-ekitike.jpg",
+     "featured": false,
+     "team": "Liverpool"
+    },
+    {
+     "name": "Erling Haaland",
+     "subtitle": "Manchester City",
+     "image": "mc-cat-05-erling-haaland.jpg",
+     "featured": false,
+     "team": "Manchester City"
+    },
+    {
+     "name": "Phil Foden",
+     "subtitle": "Manchester City",
+     "image": "mc-cat-18-phil-foden.jpg",
+     "featured": false,
+     "team": "Manchester City"
+    },
+    {
+     "name": "Gianluigi Donnarumma",
+     "subtitle": "Manchester City",
+     "image": "mc-cat-29-gianluigi-donnarumma.jpg",
+     "featured": false,
+     "team": "Manchester City"
+    },
+    {
+     "name": "Rayan Cherki",
+     "subtitle": "Manchester City",
+     "image": "mc-exp-pl01-rayan-cherki.jpg",
+     "featured": false,
+     "team": "Manchester City"
+    },
+    {
+     "name": "Jérémy Doku",
+     "subtitle": "Manchester City",
+     "image": "mc-exp-pl02-jeremy-doku.jpg",
+     "featured": false,
+     "team": "Manchester City"
+    },
+    {
+     "name": "Antoine Semenyo",
+     "subtitle": "Manchester City",
+     "image": "mc-exp-pl03-antoine-semenyo.jpg",
+     "featured": false,
+     "team": "Manchester City"
+    },
+    {
+     "name": "Bruno Fernandes",
+     "subtitle": "Manchester United",
+     "image": "mc-cat-22-bruno-fernandes.jpg",
+     "featured": false,
+     "team": "Manchester United"
+    },
+    {
+     "name": "Matheus Cunha",
+     "subtitle": "Manchester United",
+     "image": "mc-exp-pl10-matheus-cunha.jpg",
+     "featured": false,
+     "team": "Manchester United"
+    },
+    {
+     "name": "Bryan Mbeumo",
+     "subtitle": "Manchester United",
+     "image": "mc-exp-pl11-bryan-mbeumo.jpg",
+     "featured": false,
+     "team": "Manchester United"
+    },
+    {
+     "name": "Benjamin Šeško",
+     "subtitle": "Manchester United",
+     "image": "mc-exp-pl12-benjamin-sesko.jpg",
+     "featured": false,
+     "team": "Manchester United"
+    },
+    {
+     "name": "Anthony Elanga",
+     "subtitle": "Newcastle United",
+     "image": "mc-exp-pl07-anthony-elanga.jpg",
+     "featured": false,
+     "team": "Newcastle United"
+    },
+    {
+     "name": "Harvey Barnes",
+     "subtitle": "Newcastle United",
+     "image": "mc-exp-pl08-harvey-barnes.jpg",
+     "featured": false,
+     "team": "Newcastle United"
+    },
+    {
+     "name": "Lewis Hall",
+     "subtitle": "Newcastle United",
+     "image": "mc-exp-pl09-lewis-hall.jpg",
+     "featured": false,
+     "team": "Newcastle United"
+    },
+    {
+     "name": "Morgan Gibbs-White",
+     "subtitle": "Nottingham Forest",
+     "image": "mc-exp-pl35-morgan-gibbs-white.jpg",
+     "featured": false,
+     "team": "Nottingham Forest"
+    },
+    {
+     "name": "Chris Wood",
+     "subtitle": "Nottingham Forest",
+     "image": "mc-exp-pl36-chris-wood.jpg",
+     "featured": false,
+     "team": "Nottingham Forest"
+    },
+    {
+     "name": "Granit Xhaka",
+     "subtitle": "Sunderland",
+     "image": "mc-exp-pl37-granit-xhaka.jpg",
+     "featured": false,
+     "team": "Sunderland"
+    },
+    {
+     "name": "Enzo Le Fée",
+     "subtitle": "Sunderland",
+     "image": "mc-exp-pl38-enzo-le-fee.jpg",
+     "featured": false,
+     "team": "Sunderland"
+    },
+    {
+     "name": "Xavi Simons",
+     "subtitle": "Tottenham Hotspur",
+     "image": "mc-exp-pl21-xavi-simons.jpg",
+     "featured": false,
+     "team": "Tottenham Hotspur"
+    },
+    {
+     "name": "Mohammed Kudus",
+     "subtitle": "Tottenham Hotspur",
+     "image": "mc-exp-pl22-mohammed-kudus.jpg",
+     "featured": false,
+     "team": "Tottenham Hotspur"
+    }
+   ]
+  },
+  {
+   "name": "La Liga",
+   "cards": [
+    {
+     "name": "Lamine Yamal",
+     "subtitle": "Barcelona",
+     "image": "mc-cat-03-lamine-yamal.jpg",
+     "featured": false,
+     "team": "Barcelona"
+    },
+    {
+     "name": "Raphinha",
+     "subtitle": "Barcelona",
+     "image": "mc-cat-14-raphinha.jpg",
+     "featured": false,
+     "team": "Barcelona"
+    },
+    {
+     "name": "Pedri",
+     "subtitle": "Barcelona",
+     "image": "mc-cat-17-pedri.jpg",
+     "featured": false,
+     "team": "Barcelona"
+    },
+    {
+     "name": "Rodri",
+     "subtitle": "Barcelona",
+     "image": "mc-cat-20-rodri.jpg",
+     "featured": false,
+     "team": "Barcelona"
+    },
+    {
+     "name": "Pau Cubarsí",
+     "subtitle": "Barcelona · Future star",
+     "image": "mc-cat-37-pau-cubarsi.jpg",
+     "featured": false,
+     "team": "Barcelona"
+    },
+    {
+     "name": "Kylian Mbappé",
+     "subtitle": "Real Madrid",
+     "image": "mc-cat-04-kylian-mbappe.jpg",
+     "featured": false,
+     "team": "Real Madrid"
+    },
+    {
+     "name": "Jude Bellingham",
+     "subtitle": "Real Madrid",
+     "image": "mc-cat-06-jude-bellingham.jpg",
+     "featured": false,
+     "team": "Real Madrid"
+    },
+    {
+     "name": "Vinícius Júnior",
+     "subtitle": "Real Madrid",
+     "image": "mc-cat-09-vinicius-junior.jpg",
+     "featured": false,
+     "team": "Real Madrid"
+    },
+    {
+     "name": "Thibaut Courtois",
+     "subtitle": "Real Madrid",
+     "image": "mc-cat-28-thibaut-courtois.jpg",
+     "featured": false,
+     "team": "Real Madrid"
+    },
+    {
+     "name": "Endrick",
+     "subtitle": "Real Madrid · Future star",
+     "image": "mc-cat-33-endrick.jpg",
+     "featured": false,
+     "team": "Real Madrid"
+    },
+    {
+     "name": "Arda Güler",
+     "subtitle": "Real Madrid · Future star",
+     "image": "mc-cat-34-arda-guler.jpg",
+     "featured": false,
+     "team": "Real Madrid"
+    }
+   ]
+  },
+  {
+   "name": "Serie A",
+   "cards": [
+    {
+     "name": "Luka Modrić",
+     "subtitle": "AC Milan",
+     "image": "mc-cat-25-luka-modric.jpg",
+     "featured": false,
+     "team": "AC Milan"
+    },
+    {
+     "name": "Kenan Yıldız",
+     "subtitle": "Juventus · Future star",
+     "image": "mc-cat-35-kenan-yldz.jpg",
+     "featured": false,
+     "team": "Juventus"
+    },
+    {
+     "name": "Kevin De Bruyne",
+     "subtitle": "Napoli",
+     "image": "mc-cat-23-kevin-de-bruyne.jpg",
+     "featured": false,
+     "team": "Napoli"
+    }
+   ]
+  },
+  {
+   "name": "Bundesliga",
+   "cards": [
+    {
+     "name": "Harry Kane",
+     "subtitle": "Bayern Munich",
+     "image": "mc-cat-11-harry-kane.jpg",
+     "featured": false,
+     "team": "Bayern Munich"
+    },
+    {
+     "name": "Jamal Musiala",
+     "subtitle": "Bayern Munich",
+     "image": "mc-cat-15-jamal-musiala.jpg",
+     "featured": false,
+     "team": "Bayern Munich"
+    },
+    {
+     "name": "Michael Olise",
+     "subtitle": "Bayern Munich",
+     "image": "mc-cat-21-michael-olise.jpg",
+     "featured": false,
+     "team": "Bayern Munich"
+    },
+    {
+     "name": "Lennart Karl",
+     "subtitle": "Bayern Munich · Future star",
+     "image": "mc-cat-38-lennart-karl.jpg",
+     "featured": false,
+     "team": "Bayern Munich"
+    }
+   ]
+  },
+  {
+   "name": "Ligue 1",
+   "cards": [
+    {
+     "name": "Ousmane Dembélé",
+     "subtitle": "Paris Saint-Germain",
+     "image": "mc-cat-13-ousmane-dembele.jpg",
+     "featured": false,
+     "team": "Paris Saint-Germain"
+    },
+    {
+     "name": "Achraf Hakimi",
+     "subtitle": "Paris Saint-Germain",
+     "image": "mc-cat-27-achraf-hakimi.jpg",
+     "featured": false,
+     "team": "Paris Saint-Germain"
+    },
+    {
+     "name": "Désiré Doué",
+     "subtitle": "Paris Saint-Germain · Future star",
+     "image": "mc-cat-31-desire-doue.jpg",
+     "featured": false,
+     "team": "Paris Saint-Germain"
+    },
+    {
+     "name": "João Neves",
+     "subtitle": "Paris Saint-Germain · Future star",
+     "image": "mc-cat-36-joao-neves.jpg",
+     "featured": false,
+     "team": "Paris Saint-Germain"
+    }
+   ]
+  },
+  {
+   "name": "Rest of the World",
+   "cards": [
+    {
+     "name": "Cristiano Ronaldo",
+     "subtitle": "Al Nassr · Saudi Pro League",
+     "image": "mc-cat-02-cristiano-ronaldo.jpg",
+     "featured": false,
+     "team": "Al Nassr"
+    },
+    {
+     "name": "Robert Lewandowski",
+     "subtitle": "Chicago Fire · MLS",
+     "image": "mc-cat-24-robert-lewandowski.jpg",
+     "featured": false,
+     "team": "Chicago Fire"
+    },
+    {
+     "name": "Neymar",
+     "subtitle": "Santos · Brazil",
+     "image": "mc-cat-12-neymar.jpg",
+     "featured": false,
+     "team": "Santos"
+    },
+    {
+     "name": "Mohamed Salah",
+     "subtitle": "Trabzonspor · Turkey",
+     "image": "mc-cat-10-mohamed-salah.jpg",
+     "featured": false,
+     "team": "Trabzonspor"
+    }
+   ]
+  },
+  {
+   "name": "Legends",
+   "cards": [
+    {
+     "name": "Ronaldinho",
+     "subtitle": "Barcelona",
+     "image": "mc-cat-41-ronaldinho.jpg",
+     "featured": false,
+     "team": "Barcelona"
+    },
+    {
+     "name": "Ronaldo Nazário",
+     "subtitle": "Inter Milan",
+     "image": "mc-cat-42-ronaldo-nazario.jpg",
+     "featured": false,
+     "team": "Inter Milan"
+    },
+    {
+     "name": "Zinedine Zidane",
+     "subtitle": "Real Madrid",
+     "image": "mc-cat-43-zinedine-zidane.jpg",
+     "featured": false,
+     "team": "Real Madrid"
+    },
+    {
+     "name": "Thierry Henry",
+     "subtitle": "Arsenal",
+     "image": "mc-cat-44-thierry-henry.jpg",
+     "featured": false,
+     "team": "Arsenal"
+    },
+    {
+     "name": "David Beckham",
+     "subtitle": "Manchester United",
+     "image": "mc-cat-45-david-beckham.jpg",
+     "featured": false,
+     "team": "Manchester United"
+    },
+    {
+     "name": "Wayne Rooney",
+     "subtitle": "Manchester United",
+     "image": "mc-cat-46-wayne-rooney.jpg",
+     "featured": false,
+     "team": "Manchester United"
+    },
+    {
+     "name": "Zlatan Ibrahimović",
+     "subtitle": "Paris Saint-Germain",
+     "image": "mc-cat-47-zlatan-ibrahimovic.jpg",
+     "featured": false,
+     "team": "Paris Saint-Germain"
+    },
+    {
+     "name": "Gareth Bale",
+     "subtitle": "Real Madrid",
+     "image": "mc-cat-48-gareth-bale.jpg",
+     "featured": false,
+     "team": "Real Madrid"
+    },
+    {
+     "name": "Kaká",
+     "subtitle": "AC Milan",
+     "image": "mc-cat-49-kaka.jpg",
+     "featured": false,
+     "team": "AC Milan"
+    },
+    {
+     "name": "Pelé",
+     "subtitle": "Santos",
+     "image": "mc-cat-50-pele.jpg",
+     "featured": false,
+     "team": "Santos"
+    },
+    {
+     "name": "Diego Maradona",
+     "subtitle": "Napoli",
+     "image": "mc-cat-51-diego-maradona.jpg",
+     "featured": false,
+     "team": "Napoli"
+    },
+    {
+     "name": "Johan Cruyff",
+     "subtitle": "Ajax",
+     "image": "mc-cat-52-johan-cruyff.jpg",
+     "featured": false,
+     "team": "Ajax"
+    },
+    {
+     "name": "Roberto Carlos",
+     "subtitle": "Real Madrid",
+     "image": "mc-cat-53-roberto-carlos.jpg",
+     "featured": false,
+     "team": "Real Madrid"
+    },
+    {
+     "name": "Paolo Maldini",
+     "subtitle": "AC Milan",
+     "image": "mc-cat-54-paolo-maldini.jpg",
+     "featured": false,
+     "team": "AC Milan"
+    },
+    {
+     "name": "Cafu",
+     "subtitle": "AS Roma",
+     "image": "mc-cat-55-cafu.jpg",
+     "featured": false,
+     "team": "AS Roma"
+    },
+    {
+     "name": "Carles Puyol",
+     "subtitle": "Barcelona",
+     "image": "mc-cat-56-carles-puyol.jpg",
+     "featured": false,
+     "team": "Barcelona"
+    },
+    {
+     "name": "Rio Ferdinand",
+     "subtitle": "Manchester United",
+     "image": "mc-cat-57-rio-ferdinand.jpg",
+     "featured": false,
+     "team": "Manchester United"
+    },
+    {
+     "name": "Steven Gerrard",
+     "subtitle": "Liverpool",
+     "image": "mc-cat-58-steven-gerrard.jpg",
+     "featured": false,
+     "team": "Liverpool"
+    },
+    {
+     "name": "Frank Lampard",
+     "subtitle": "Chelsea",
+     "image": "mc-cat-59-frank-lampard.jpg",
+     "featured": false,
+     "team": "Chelsea"
+    },
+    {
+     "name": "Paul Scholes",
+     "subtitle": "Manchester United",
+     "image": "mc-cat-60-paul-scholes.jpg",
+     "featured": false,
+     "team": "Manchester United"
+    },
+    {
+     "name": "Andrea Pirlo",
+     "subtitle": "Juventus",
+     "image": "mc-cat-61-andrea-pirlo.jpg",
+     "featured": false,
+     "team": "Juventus"
+    },
+    {
+     "name": "Xavi Hernández",
+     "subtitle": "Barcelona",
+     "image": "mc-cat-62-xavi-hernandez.jpg",
+     "featured": false,
+     "team": "Barcelona"
+    },
+    {
+     "name": "Andrés Iniesta",
+     "subtitle": "Barcelona",
+     "image": "mc-cat-63-andres-iniesta.jpg",
+     "featured": false,
+     "team": "Barcelona"
+    },
+    {
+     "name": "Luís Figo",
+     "subtitle": "Real Madrid",
+     "image": "mc-cat-64-luis-figo.jpg",
+     "featured": false,
+     "team": "Real Madrid"
+    },
+    {
+     "name": "Didier Drogba",
+     "subtitle": "Chelsea",
+     "image": "mc-cat-65-didier-drogba.jpg",
+     "featured": false,
+     "team": "Chelsea"
+    },
+    {
+     "name": "Samuel Eto’o",
+     "subtitle": "Barcelona",
+     "image": "mc-cat-66-samuel-etoo.jpg",
+     "featured": false,
+     "team": "Barcelona"
+    },
+    {
+     "name": "Eric Cantona",
+     "subtitle": "Manchester United",
+     "image": "mc-cat-67-eric-cantona.jpg",
+     "featured": false,
+     "team": "Manchester United"
+    },
+    {
+     "name": "Dennis Bergkamp",
+     "subtitle": "Arsenal",
+     "image": "mc-cat-68-dennis-bergkamp.jpg",
+     "featured": false,
+     "team": "Arsenal"
+    },
+    {
+     "name": "Gianluigi Buffon",
+     "subtitle": "Juventus",
+     "image": "mc-cat-69-gianluigi-buffon.jpg",
+     "featured": false,
+     "team": "Juventus"
+    },
+    {
+     "name": "Iker Casillas",
+     "subtitle": "Real Madrid",
+     "image": "mc-cat-70-iker-casillas.jpg",
+     "featured": false,
+     "team": "Real Madrid"
+    }
+   ]
+  }
+ ]
+}

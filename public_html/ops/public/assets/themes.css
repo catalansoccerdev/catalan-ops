@@ -1,0 +1,187 @@
+/* Ops colour themes (23 Oct 2026). Loaded after app.css. html[data-theme] = ops | lfc | mufc | afc,
+   html[data-mode] = light | dark | auto (auto follows the device). Colours only: no club badges. */
+
+/* Hooks so themes can recolour things app.css hard-codes (the defaults keep the standard look) */
+a { color: var(--link, var(--accent)); }
+.top { background: var(--top-bg, var(--brand)); border-bottom: 3px solid var(--top-line, transparent); }
+.top nav a.active { box-shadow: inset 0 -3px 0 var(--accent2, transparent); }
+input, select, textarea { background: var(--field-bg, #fff); border-color: var(--field-line, #cfd4dc); }
+button, .btn { background: var(--btn-bg, #fff); border-color: var(--field-line, #cfd4dc); }
+button.primary, .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+button.danger, .btn.danger { background: var(--bad); border-color: var(--bad); color: #fff; }
+button.link { background: none; border: 0; }
+.ps-n { background: var(--accent2, var(--accent)); }
+.tabs a.active { border-bottom-color: var(--accent2, var(--accent)); }
+a.stat:hover, .stat.selected { border-color: var(--accent2, var(--accent)); }
+input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible, .btn:focus-visible { outline: 2px solid var(--accent2, var(--accent)); outline-offset: 1px; }
+.me .mode-toggle { font-size: 1.05rem; line-height: 1; opacity: .85; }
+.me form { display: inline; }
+
+/* ---------- Themes (light) ---------- */
+html[data-theme="lfc"] {
+  --brand: #c8102e; --top-bg: #c8102e; --top-line: #00b2a9; --accent: #c8102e; --link: #a50f26; --accent2: #00a398;
+  --bg: #f8f5f5; --line: #ecdfe1; --neutral-bg: #f4ecee;
+}
+html[data-theme="mufc"] {
+  --brand: #111; --top-bg: #111; --top-line: #da291c; --accent: #da291c; --link: #c4161c; --accent2: #da291c;
+  --bg: #f5f5f5; --line: #e0e0e0; --neutral-bg: #ececec;
+}
+html[data-theme="afc"] {
+  --brand: #db0007; --top-bg: #db0007; --top-line: #c9a24a; --accent: #db0007; --link: #b30006; --accent2: #b8902f;
+  --bg: #faf8f3; --line: #ece4d2; --neutral-bg: #f3eee3;
+}
+/* Red themes: make delete buttons outlined so they don't look like the main red buttons */
+html[data-theme="lfc"] button.danger, html[data-theme="lfc"] .btn.danger,
+html[data-theme="mufc"] button.danger, html[data-theme="mufc"] .btn.danger,
+html[data-theme="afc"] button.danger, html[data-theme="afc"] .btn.danger { background: var(--card); color: var(--bad); border: 1.5px solid var(--bad); }
+html[data-theme="mufc"] .top nav a.active { background: #da291c; }
+html[data-theme="afc"] .top nav a.active { box-shadow: inset 0 -3px 0 #e2c06a; }
+html[data-theme="lfc"] .top nav a.active { box-shadow: inset 0 -3px 0 #3ee0d4; }
+html[data-theme="afc"] h1 { border-left: 4px solid var(--accent2); padding-left: .55rem; }
+html[data-theme="lfc"] h1 { border-left: 4px solid var(--accent2); padding-left: .55rem; }
+html[data-theme="mufc"] h1 { border-left: 4px solid var(--accent); padding-left: .55rem; }
+
+/* Swatches on My account */
+.theme-picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: .6rem; margin-bottom: 1rem; }
+.theme-pick { display: flex; flex-direction: column; gap: .3rem; border: 2px solid var(--line); border-radius: 10px; padding: .7rem .8rem; cursor: pointer; background: var(--card); }
+.theme-pick:has(input:checked) { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.theme-pick input { width: auto; margin: 0; display: inline; }
+.swatch { display: flex; height: 26px; border-radius: 6px; overflow: hidden; border: 1px solid rgba(0,0,0,.12); }
+.swatch i { flex: 1; }
+.sw-ops i:nth-child(1) { background: #14325c; } .sw-ops i:nth-child(2) { background: #fff; } .sw-ops i:nth-child(3) { background: #1f6feb; }
+.sw-lfc i:nth-child(1) { background: #c8102e; flex: 2; } .sw-lfc i:nth-child(2) { background: #fff; } .sw-lfc i:nth-child(3) { background: #00b2a9; flex: .5; }
+.sw-mufc i:nth-child(1) { background: #da291c; flex: 2; } .sw-mufc i:nth-child(2) { background: #111; } .sw-mufc i:nth-child(3) { background: #fff; }
+.sw-afc i:nth-child(1) { background: #db0007; flex: 2; } .sw-afc i:nth-child(2) { background: #fff; } .sw-afc i:nth-child(3) { background: #c9a24a; flex: .5; }
+
+/* ---------- Dark mode ---------- */
+html[data-mode="dark"] { color-scheme: dark;
+  --bg: #121316; --card: #1b1d21; --ink: #e6e8ec; --muted: #9aa1ad; --line: #2d3139; --neutral-bg: #262a31;
+  --good: #63d391; --good-bg: rgba(99,211,145,.14); --bad: #ff7a72; --bad-bg: rgba(255,122,114,.14);
+  --warn: #f2c04e; --warn-bg: rgba(242,192,78,.14);
+  --field-bg: #15171b; --field-line: #3a3f48; --btn-bg: #24272d;
+  --brand: #0f2342; --top-bg: #0f2342; --accent: #3f7ff0; --link: #82b1ff; }
+html[data-theme="lfc"][data-mode="dark"] { --bg: #151012; --card: #201a1c; --line: #372b2e; --neutral-bg: #2b2225; --field-bg: #181314; --btn-bg: #2a2224; --top-bg: #8e0b20; --top-line: #00b2a9; --accent: #d71d3a; --link: #ff8592; --accent2: #2fd3c6; }
+html[data-theme="mufc"][data-mode="dark"] { --bg: #0e0e0e; --card: #1a1a1a; --line: #2f2f2f; --neutral-bg: #252525; --field-bg: #121212; --btn-bg: #242424; --top-bg: #000; --top-line: #da291c; --accent: #da291c; --link: #ff7166; --accent2: #da291c; }
+html[data-theme="afc"][data-mode="dark"] { --bg: #13110e; --card: #1e1b17; --line: #38312a; --neutral-bg: #2a261f; --field-bg: #16130f; --btn-bg: #29251f; --top-bg: #9a0005; --top-line: #d4b25f; --accent: #e0161d; --link: #ff8080; --accent2: #d4b25f; }
+html[data-mode="dark"] table.rota td.empty, html[data-mode="dark"] .class-form details.name-builder, html[data-mode="dark"] .add-class-form, html[data-mode="dark"] pre.closedown { background: var(--neutral-bg); border-color: var(--line); }
+html[data-mode="dark"] details.fail-panel { background: rgba(255,122,114,.07); border-color: rgba(255,122,114,.35); }
+html[data-mode="dark"] .audiences a { --c-bg: color-mix(in srgb, var(--c) 16%, var(--card)); color: color-mix(in srgb, var(--c) 45%, #fff); box-shadow: none; }
+html[data-mode="dark"] .audiences a span { background: rgba(255,255,255,.1); }
+html[data-mode="dark"] .audiences a.active { color: #fff; }
+html[data-mode="dark"] .pill, html[data-mode="dark"] .tag, html[data-mode="dark"] .tag-chip, html[data-mode="dark"] .badge.hot, html[data-mode="dark"] .badge.blue, html[data-mode="dark"] .badge.purple, html[data-mode="dark"] .badge.medal-badge, html[data-mode="dark"] .badge.star-badge, html[data-mode="dark"] .badge.cs-due, html[data-mode="dark"] .badge.nr-badge { background-color: color-mix(in srgb, currentColor 16%, transparent) !important; border-color: color-mix(in srgb, currentColor 40%, transparent) !important; filter: brightness(1.55) saturate(.85); }
+html[data-mode="dark"] .badge[class*="tt-"] { background: color-mix(in srgb, var(--tt-fg) 20%, transparent); color: color-mix(in srgb, var(--tt-fg) 45%, #fff); }
+html[data-mode="dark"] .task-type[class*="tt-"] span { color: color-mix(in srgb, var(--tt-fg) 45%, #fff); }
+html[data-mode="dark"] .task-type[class*="tt-"].active { background: color-mix(in srgb, var(--tt-fg) 16%, var(--card)); }
+html[data-mode="dark"] tr.task-row[class*="tt-"] td { background: color-mix(in srgb, var(--tt-fg) 9%, var(--card)); }
+html[data-mode="dark"] .task-type { background: var(--card); border-color: var(--line); }
+html[data-mode="dark"] .task-type em { color: var(--muted); }
+html[data-mode="dark"] .task-type.active { background: rgba(63,127,240,.12); }
+html[data-mode="dark"] tr.row-enquiry td, html[data-mode="dark"] tr.row-prog-complete td, html[data-mode="dark"] tr.row-inv-not_paid td { background: rgba(214,69,61,.13); }
+html[data-mode="dark"] tr.row-enquiry:hover td { background: rgba(214,69,61,.2); }
+html[data-mode="dark"] tr.row-enquiry.picked td { background: rgba(214,69,61,.26); }
+html[data-mode="dark"] tr.row-prog-live td, html[data-mode="dark"] tr.row-inv-paid td { background: rgba(46,158,91,.13); }
+html[data-mode="dark"] tr.row-prog-pending td, html[data-mode="dark"] tr.row-inv-part_paid td { background: rgba(232,137,44,.13); }
+html[data-mode="dark"] tr.row-left td, html[data-mode="dark"] tr.task-row.row-left td, html[data-mode="dark"] tr.row-nr td { background: rgba(255,255,255,.035); color: #868d98; }
+html[data-mode="dark"] tr.row-left a { color: #9aa1ad; }
+html[data-mode="dark"] .reg-row.row-nr { background: rgba(255,255,255,.035); }
+html[data-mode="dark"] tr.picked td { background: rgba(63,127,240,.15); }
+html[data-mode="dark"] .fam-tabs a { background: var(--neutral-bg); border-color: var(--line); }
+html[data-mode="dark"] .fam-tabs a:hover { background: #30353d; }
+html[data-mode="dark"] .fam-tabs a.active { background: var(--card); border-bottom-color: var(--card); color: var(--link); }
+html[data-mode="dark"] .fam-tabs a.tab-alert { background: rgba(214,69,61,.16); color: #ff8a80; border-color: rgba(214,69,61,.45); }
+html[data-mode="dark"] .fam-tabs a.tab-alert.active { background: var(--card); }
+html[data-mode="dark"] .fam-tabs .count { background: rgba(255,255,255,.1); }
+html[data-mode="dark"] .ps-tick { background: var(--card); border-color: var(--line); }
+html[data-mode="dark"] .ps-tick:has(input:checked) { background: rgba(99,211,145,.14); border-color: rgba(99,211,145,.5); }
+html[data-mode="dark"] .reg-row .medal, html[data-mode="dark"] .reg-row .star { border-color: var(--line); }
+html[data-mode="dark"] .reg-row .medal:has(input:checked), html[data-mode="dark"] .reg-row .medal.on { background: rgba(224,180,0,.18); border-color: #b89400; }
+html[data-mode="dark"] .reg-row .star:has(input:checked), html[data-mode="dark"] .reg-row .star.on { background: rgba(74,123,216,.22); border-color: #4a7bd8; }
+html[data-mode="dark"] .dash-figures > div, html[data-mode="dark"] .sale-form fieldset, html[data-mode="dark"] .dash-choose fieldset { border-color: var(--line); }
+html[data-mode="dark"] .dash-figures span, html[data-mode="dark"] .cs-set summary, html[data-mode="dark"] .week-strip .wk { color: var(--muted); }
+html[data-mode="dark"] .week-strip .wk { background: rgba(255,255,255,.08); }
+html[data-mode="dark"] .week-strip .wk.on { background: #2e9e5b; color: #fff; }
+html[data-mode="dark"] .camp-subtotal { border-color: rgba(255,255,255,.15); }
+html[data-mode="dark"] .camp-subtotal tr.total td { border-top-color: rgba(255,255,255,.25); }
+html[data-mode="dark"] tr.total td { border-top-color: var(--line); }
+html[data-mode="dark"] .dupe-banner { background: rgba(232,137,44,.12); border-color: rgba(232,137,44,.4); }
+html[data-mode="dark"] .credit-box { border-color: rgba(99,211,145,.4); }
+html[data-mode="dark"] .seg button { background: var(--btn-bg); border-color: var(--line); }
+html[data-mode="dark"] .good-text { color: #63d391; }
+html[data-mode="dark"] .warn-text { color: #f2b84b; }
+html[data-mode="dark"] .note.comms-call { border-left-color: var(--link); }
+html[data-mode="dark"] .comms-icon, html[data-mode="dark"] .task-edit summary, html[data-mode="dark"] .week-strip details.add-days summary { color: var(--link); }
+html[data-mode="dark"] .modal-box { border: 1px solid var(--line); }
+html[data-mode="dark"] .swatch { border-color: rgba(255,255,255,.15); }
+html[data-mode="dark"] button.danger, html[data-mode="dark"] .btn.danger { background: transparent; color: var(--bad); border: 1.5px solid var(--bad); }
+html[data-mode="dark"] img { opacity: .95; }
+@media (prefers-color-scheme: dark) {
+  html[data-mode="auto"] { color-scheme: dark;
+    --bg: #121316; --card: #1b1d21; --ink: #e6e8ec; --muted: #9aa1ad; --line: #2d3139; --neutral-bg: #262a31;
+    --good: #63d391; --good-bg: rgba(99,211,145,.14); --bad: #ff7a72; --bad-bg: rgba(255,122,114,.14);
+    --warn: #f2c04e; --warn-bg: rgba(242,192,78,.14);
+    --field-bg: #15171b; --field-line: #3a3f48; --btn-bg: #24272d;
+    --brand: #0f2342; --top-bg: #0f2342; --accent: #3f7ff0; --link: #82b1ff; }
+  html[data-theme="lfc"][data-mode="dark"] { --bg: #151012; --card: #201a1c; --line: #372b2e; --neutral-bg: #2b2225; --field-bg: #181314; --btn-bg: #2a2224; --top-bg: #8e0b20; --top-line: #00b2a9; --accent: #d71d3a; --link: #ff8592; --accent2: #2fd3c6; }
+  html[data-theme="mufc"][data-mode="dark"] { --bg: #0e0e0e; --card: #1a1a1a; --line: #2f2f2f; --neutral-bg: #252525; --field-bg: #121212; --btn-bg: #242424; --top-bg: #000; --top-line: #da291c; --accent: #da291c; --link: #ff7166; --accent2: #da291c; }
+  html[data-theme="afc"][data-mode="dark"] { --bg: #13110e; --card: #1e1b17; --line: #38312a; --neutral-bg: #2a261f; --field-bg: #16130f; --btn-bg: #29251f; --top-bg: #9a0005; --top-line: #d4b25f; --accent: #e0161d; --link: #ff8080; --accent2: #d4b25f; }
+  html[data-mode="auto"] table.rota td.empty, html[data-mode="auto"] .class-form details.name-builder, html[data-mode="auto"] .add-class-form, html[data-mode="auto"] pre.closedown { background: var(--neutral-bg); border-color: var(--line); }
+  html[data-mode="auto"] details.fail-panel { background: rgba(255,122,114,.07); border-color: rgba(255,122,114,.35); }
+  html[data-mode="auto"] .audiences a { --c-bg: color-mix(in srgb, var(--c) 16%, var(--card)); color: color-mix(in srgb, var(--c) 45%, #fff); box-shadow: none; }
+  html[data-mode="auto"] .audiences a span { background: rgba(255,255,255,.1); }
+  html[data-mode="auto"] .audiences a.active { color: #fff; }
+  html[data-mode="auto"] .pill, html[data-mode="auto"] .tag, html[data-mode="auto"] .tag-chip, html[data-mode="auto"] .badge.hot, html[data-mode="auto"] .badge.blue, html[data-mode="auto"] .badge.purple, html[data-mode="auto"] .badge.medal-badge, html[data-mode="auto"] .badge.star-badge, html[data-mode="auto"] .badge.cs-due, html[data-mode="auto"] .badge.nr-badge { background-color: color-mix(in srgb, currentColor 16%, transparent) !important; border-color: color-mix(in srgb, currentColor 40%, transparent) !important; filter: brightness(1.55) saturate(.85); }
+  html[data-mode="auto"] .badge[class*="tt-"] { background: color-mix(in srgb, var(--tt-fg) 20%, transparent); color: color-mix(in srgb, var(--tt-fg) 45%, #fff); }
+  html[data-mode="auto"] .task-type[class*="tt-"] span { color: color-mix(in srgb, var(--tt-fg) 45%, #fff); }
+  html[data-mode="auto"] .task-type[class*="tt-"].active { background: color-mix(in srgb, var(--tt-fg) 16%, var(--card)); }
+  html[data-mode="auto"] tr.task-row[class*="tt-"] td { background: color-mix(in srgb, var(--tt-fg) 9%, var(--card)); }
+  html[data-mode="auto"] .task-type { background: var(--card); border-color: var(--line); }
+  html[data-mode="auto"] .task-type em { color: var(--muted); }
+  html[data-mode="auto"] .task-type.active { background: rgba(63,127,240,.12); }
+  html[data-mode="auto"] tr.row-enquiry td, html[data-mode="auto"] tr.row-prog-complete td, html[data-mode="auto"] tr.row-inv-not_paid td { background: rgba(214,69,61,.13); }
+  html[data-mode="auto"] tr.row-enquiry:hover td { background: rgba(214,69,61,.2); }
+  html[data-mode="auto"] tr.row-enquiry.picked td { background: rgba(214,69,61,.26); }
+  html[data-mode="auto"] tr.row-prog-live td, html[data-mode="auto"] tr.row-inv-paid td { background: rgba(46,158,91,.13); }
+  html[data-mode="auto"] tr.row-prog-pending td, html[data-mode="auto"] tr.row-inv-part_paid td { background: rgba(232,137,44,.13); }
+  html[data-mode="auto"] tr.row-left td, html[data-mode="auto"] tr.task-row.row-left td, html[data-mode="auto"] tr.row-nr td { background: rgba(255,255,255,.035); color: #868d98; }
+  html[data-mode="auto"] tr.row-left a { color: #9aa1ad; }
+  html[data-mode="auto"] .reg-row.row-nr { background: rgba(255,255,255,.035); }
+  html[data-mode="auto"] tr.picked td { background: rgba(63,127,240,.15); }
+  html[data-mode="auto"] .fam-tabs a { background: var(--neutral-bg); border-color: var(--line); }
+  html[data-mode="auto"] .fam-tabs a:hover { background: #30353d; }
+  html[data-mode="auto"] .fam-tabs a.active { background: var(--card); border-bottom-color: var(--card); color: var(--link); }
+  html[data-mode="auto"] .fam-tabs a.tab-alert { background: rgba(214,69,61,.16); color: #ff8a80; border-color: rgba(214,69,61,.45); }
+  html[data-mode="auto"] .fam-tabs a.tab-alert.active { background: var(--card); }
+  html[data-mode="auto"] .fam-tabs .count { background: rgba(255,255,255,.1); }
+  html[data-mode="auto"] .ps-tick { background: var(--card); border-color: var(--line); }
+  html[data-mode="auto"] .ps-tick:has(input:checked) { background: rgba(99,211,145,.14); border-color: rgba(99,211,145,.5); }
+  html[data-mode="auto"] .reg-row .medal, html[data-mode="auto"] .reg-row .star { border-color: var(--line); }
+  html[data-mode="auto"] .reg-row .medal:has(input:checked), html[data-mode="auto"] .reg-row .medal.on { background: rgba(224,180,0,.18); border-color: #b89400; }
+  html[data-mode="auto"] .reg-row .star:has(input:checked), html[data-mode="auto"] .reg-row .star.on { background: rgba(74,123,216,.22); border-color: #4a7bd8; }
+  html[data-mode="auto"] .dash-figures > div, html[data-mode="auto"] .sale-form fieldset, html[data-mode="auto"] .dash-choose fieldset { border-color: var(--line); }
+  html[data-mode="auto"] .dash-figures span, html[data-mode="auto"] .cs-set summary, html[data-mode="auto"] .week-strip .wk { color: var(--muted); }
+  html[data-mode="auto"] .week-strip .wk { background: rgba(255,255,255,.08); }
+  html[data-mode="auto"] .week-strip .wk.on { background: #2e9e5b; color: #fff; }
+  html[data-mode="auto"] .camp-subtotal { border-color: rgba(255,255,255,.15); }
+  html[data-mode="auto"] .camp-subtotal tr.total td { border-top-color: rgba(255,255,255,.25); }
+  html[data-mode="auto"] tr.total td { border-top-color: var(--line); }
+  html[data-mode="auto"] .dupe-banner { background: rgba(232,137,44,.12); border-color: rgba(232,137,44,.4); }
+  html[data-mode="auto"] .credit-box { border-color: rgba(99,211,145,.4); }
+  html[data-mode="auto"] .seg button { background: var(--btn-bg); border-color: var(--line); }
+  html[data-mode="auto"] .good-text { color: #63d391; }
+  html[data-mode="auto"] .warn-text { color: #f2b84b; }
+  html[data-mode="auto"] .note.comms-call { border-left-color: var(--link); }
+  html[data-mode="auto"] .comms-icon, html[data-mode="auto"] .task-edit summary, html[data-mode="auto"] .week-strip details.add-days summary { color: var(--link); }
+  html[data-mode="auto"] .modal-box { border: 1px solid var(--line); }
+  html[data-mode="auto"] .swatch { border-color: rgba(255,255,255,.15); }
+  html[data-mode="auto"] button.danger, html[data-mode="auto"] .btn.danger { background: transparent; color: var(--bad); border: 1.5px solid var(--bad); }
+  html[data-mode="auto"] img { opacity: .95; }
+}
+
+
+/* Green backgrounds (live classes, paid invoices, success messages): text stays neutral, never the theme's red link
+   colour, so red only ever means "not live / unpaid". White in dark mode, the normal dark text in light mode. */
+tr.row-prog-live td, tr.row-prog-live td a:not(.btn), tr.row-inv-paid td, tr.row-inv-paid td a:not(.btn), .flash a, .credit-box a { color: var(--ink); }
+html[data-mode="dark"] tr.row-prog-live td, html[data-mode="dark"] tr.row-prog-live td a:not(.btn), html[data-mode="dark"] tr.row-inv-paid td, html[data-mode="dark"] tr.row-inv-paid td a:not(.btn), html[data-mode="dark"] .flash a, html[data-mode="dark"] .credit-box a { color: #fff; }
+@media (prefers-color-scheme: dark) {
+html[data-mode="auto"] tr.row-prog-live td, html[data-mode="auto"] tr.row-prog-live td a:not(.btn), html[data-mode="auto"] tr.row-inv-paid td, html[data-mode="auto"] tr.row-inv-paid td a:not(.btn), html[data-mode="auto"] .flash a, html[data-mode="auto"] .credit-box a { color: #fff; }
+}

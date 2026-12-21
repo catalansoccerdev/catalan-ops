@@ -1,0 +1,14 @@
+{
+  "name": "Catalan Coaching Lab",
+  "short_name": "Catalan",
+  "id": "/coach/me",
+  "start_url": "/coach/me",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0d1219",
+  "theme_color": "#0d1219",
+  "icons": [
+    { "src": "/assets/catalan-icon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "/assets/catalan-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

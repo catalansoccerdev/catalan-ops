@@ -1,0 +1,114 @@
+<?php
+declare(strict_types=1);
+
+/* Inbox survey (24 Oct 2026): what kinds of email reach inbox@ — to choose what to automate next. Read-only. Admin, JSON. */
+
+function inboxscan_text(string $raw): array
+{
+    $raw = str_replace("\r\n", "\n", $raw);
+    [$head, $body] = array_pad(explode("\n\n", $raw, 2), 2, '');
+    $head = preg_replace("/\n[ \t]+/", ' ', $head);
+    $h = fn(string $k) => preg_match('/^' . $k . ':\s*(.*)$/mi', $head, $m) ? trim((string) @iconv_mime_decode($m[1], ICONV_MIME_DECODE_CONTINUE_ON_ERROR, 'UTF-8')) : '';
+    $text = '';
+    if (preg_match('/boundary="?([^";\n]+)"?/i', $head, $m)) {
+        $best = ['plain' => '', 'html' => ''];
+        $walk = function (string $b, string $bd) use (&$walk, &$best) {
+            foreach (explode('--' . $bd, $b) as $p) {
+                [$ph, $pb] = array_pad(explode("\n\n", ltrim($p, "\n"), 2), 2, '');
+                if (preg_match('/content-type:\s*text\/(plain|html)/i', $ph, $t) && $best[strtolower($t[1])] === '') {
+                    $best[strtolower($t[1])] = ddmail_decode($pb, $ph);
+                } elseif (preg_match('/boundary="?([^";\n]+)"?/i', $ph, $mm)) {
+                    $walk($pb, $mm[1]);
+                }
+            }
+        };
+        $walk($body, $m[1]);
+        $text = $best['plain'] !== '' ? $best['plain'] : $best['html'];
+    } else {
+        $text = ddmail_decode($body, $head);
+    }
+    $text = preg_replace('/<(style|script)[^>]*>.*?<\/\1>/is', ' ', $text);
+    $text = html_entity_decode(strip_tags($text), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    // drop quoted replies
+    $text = preg_split('/\n(On .{5,80}wrote:|-----Original Message|From: )/i', $text)[0];
+    $text = mb_scrub((string) $text, 'UTF-8');
+    $text = trim((string) preg_replace('/\s+/u', ' ', $text));
+    $from = $h('From');
+    $addr = preg_match('/<([^>]+)>/', $from, $m) ? $m[1] : $from;
+    return ['from' => $from, 'addr' => strtolower(trim($addr)), 'subj' => mb_scrub($h('Subject'), 'UTF-8'), 'date' => strtotime($h('Date')) ?: 0, 'text' => $text];
+}
+
+/** GET /admin/inbox-scan  (days=30, part=summary|people, offset) */
+function inboxscan_run(): void
+{
+    Auth::requireAdmin();
+    @set_time_limit(170);
+    $days = max(1, min(90, (int) ($_GET['days'] ?? 30)));
+    $since = time() - $days * 86400;
+    $fam = [];
+    $cols = array_column(Db::all('SHOW COLUMNS FROM families'), 'Field');
+    foreach (array_intersect(['email', 'email2', 'secondary_email', 'alt_email'], $cols) as $c) {
+        foreach (Db::all("SELECT id, LOWER(TRIM($c)) AS e FROM families WHERE $c IS NOT NULL AND $c <> ''") as $r) {
+            $fam[$r['e']] = (int) $r['id'];
+        }
+    }
+    $folders = ['INBOX' => DDMAIL_DIR];
+    foreach (glob(DDMAIL_DIR . '/.*', GLOB_ONLYDIR) ?: [] as $d) {
+        $b = basename($d);
+        if ($b !== '.' && $b !== '..') {
+            $folders[$b] = $d;
+        }
+    }
+    $rows = [];
+    $perFolder = [];
+    foreach ($folders as $name => $d) {
+        foreach (array_merge(glob("$d/new/*") ?: [], glob("$d/cur/*") ?: []) as $f) {
+            if (!is_file($f) || filemtime($f) < $since) {
+                continue;
+            }
+            $perFolder[$name] = ($perFolder[$name] ?? 0) + 1;
+            if (preg_match('/sent|trash|junk|spam|draft/i', $name)) {
+                continue;
+            }
+            $e = inboxscan_text((string) @file_get_contents($f, false, null, 0, 300000));
+            $e['folder'] = $name;
+            $e['fam'] = $fam[$e['addr']] ?? null;
+            $rows[] = $e;
+        }
+    }
+    usort($rows, fn($a, $b) => $b['date'] <=> $a['date']);
+    $part = (string) ($_GET['part'] ?? 'summary');
+    if ($part === 'summary') {
+        $bySender = [];
+        foreach ($rows as $r) {
+            $k = $r['fam'] ? '(a customer)' : $r['addr'];
+            $s = &$bySender[$k];
+            $s['n'] = ($s['n'] ?? 0) + 1;
+            $subj = preg_replace('/\d+/', '#', $r['subj']);
+            $s['subjects'][$subj] = ($s['subjects'][$subj] ?? 0) + 1;
+            unset($s);
+        }
+        uasort($bySender, fn($a, $b) => $b['n'] <=> $a['n']);
+        foreach ($bySender as $k => &$s) {
+            arsort($s['subjects']);
+            $s['subjects'] = array_slice($s['subjects'], 0, $k === '(a customer)' ? 0 : 6, true);
+        }
+        unset($s);
+        api_json(['days' => $days, 'folders' => $perFolder, 'emails' => count($rows), 'from_customers' => count(array_filter($rows, fn($r) => $r['fam'])), 'senders' => $bySender]);
+    }
+    // people: customer emails + unknown personal senders, with a snippet
+    $auto = '/(no-?reply|notification|mailer|bounce|newsletter|marketing|info@|news@|support@|hello@|team@|edirectdebit|google|facebook|meta|stripe|paypal|mailchimp|wix|hostinguk|cpanel)/i';
+    $people = array_values(array_filter($rows, fn($r) => $r['fam'] || !preg_match($auto, $r['addr'] . ' ' . $r['from'])));
+    $off = max(0, (int) ($_GET['offset'] ?? 0));
+    api_json(['total' => count($people), 'rows' => array_map(fn($r) => date('j M', $r['date']) . ' | ' . ($r['fam'] ? 'C' : '-') . ' | ' . mb_substr($r['subj'], 0, 70) . ' | ' . mb_substr($r['text'], 0, 220),
+        array_slice($people, $off, 150))]);
+}
+
+function admin_inbox_scan(): void
+{
+    try {
+        inboxscan_run();
+    } catch (Throwable $ex) {
+        api_json(['error' => $ex->getMessage() . ' @' . basename($ex->getFile()) . ':' . $ex->getLine()]);
+    }
+}

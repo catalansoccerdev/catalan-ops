@@ -1,0 +1,98 @@
+/* WhatsApp group check (17 Dec 2026). Office page sits inside Ops (light or dark theme), so colours are
+   see-through tints over the page; the coach page (body.wa-coach) has its own light look. */
+.wa { max-width: 1100px; }
+.wa h1 { margin: 0 0 4px; }
+.wa-muted { opacity: .7; font-size: .92em; }
+.wa-empty { padding: 24px; text-align: center; opacity: .8; }
+.wa-top { margin-bottom: 14px; }
+
+.wa-summary { margin: 6px 0 12px; }
+.wa-progress-text { font-size: 1.05em; margin-bottom: 6px; }
+.wa-bar { width: 100%; max-width: 520px; height: 10px; appearance: none; -webkit-appearance: none; border: 0; border-radius: 6px; overflow: hidden; background: rgba(127,127,127,.22); }
+.wa-bar::-webkit-progress-bar { background: rgba(127,127,127,.22); border-radius: 6px; }
+.wa-bar::-webkit-progress-value { background: #25a244; border-radius: 6px; }
+.wa-bar::-moz-progress-bar { background: #25a244; border-radius: 6px; }
+
+.wa-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 6px; }
+.wa-chip { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px; border: 1px solid rgba(127,127,127,.35); text-decoration: none; color: inherit; font-size: .92em; background: rgba(127,127,127,.06); }
+.wa-chip b { font-weight: 700; }
+.wa-chip small { opacity: .75; }
+.wa-chip.on { border-color: currentColor; box-shadow: inset 0 0 0 1px currentColor; font-weight: 600; }
+.wa-toggles { display: flex; flex-wrap: wrap; gap: 14px; margin: 4px 0 12px; font-size: .92em; }
+.wa-toggles a { color: inherit; text-decoration: none; opacity: .85; }
+.wa-toggles a.on { opacity: 1; font-weight: 600; }
+
+.wa-days { position: sticky; top: 0; z-index: 5; display: flex; gap: 6px; overflow-x: auto; padding: 8px 0; margin-bottom: 6px; background: inherit; backdrop-filter: blur(6px); }
+.wa-days a { flex: 0 0 auto; padding: 6px 10px; border-radius: 8px; background: rgba(127,127,127,.12); color: inherit; text-decoration: none; font-weight: 600; font-size: .92em; }
+.wa-days a span { font-weight: 400; opacity: .75; margin-left: 3px; }
+
+.wa-day { margin: 18px 0 8px; scroll-margin-top: 56px; }
+.wa-day h2 { font-size: 1.25em; margin: 0 0 8px; }
+.wa-day h2 .wa-muted { font-size: .7em; font-weight: 400; margin-left: 6px; }
+
+.wa-class { border: 1px solid rgba(127,127,127,.28); border-radius: 10px; margin: 0 0 12px; overflow: hidden; }
+.wa-class-head { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; padding: 10px 12px; background: rgba(127,127,127,.09); }
+.wa-group-to { font-size: .9em; margin-top: 3px; }
+.wa-warn { color: #d9480f; font-weight: 600; }
+.wa-warn-soft { color: #d9480f; font-size: .92em; }
+.wa-class-count { font-weight: 700; white-space: nowrap; opacity: .8; }
+
+.wa-rows { list-style: none; margin: 0; padding: 0; }
+.wa-row { display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: start; padding: 9px 12px; border-top: 1px solid rgba(127,127,127,.18); }
+.wa-row.is-done { background: rgba(37,162,68,.08); }
+.wa-row.is-done .wa-who { opacity: .6; }
+.wa-row.is-busy { opacity: .55; pointer-events: none; }
+.wa-tick { margin: 0; }
+.wa-box { width: 34px; height: 34px; border-radius: 8px; border: 2px solid rgba(127,127,127,.55); background: transparent; color: transparent; font-size: 20px; font-weight: 700; line-height: 1; cursor: pointer; display: grid; place-items: center; padding: 0; }
+.wa-box[aria-pressed="true"] { background: #25a244; border-color: #25a244; color: #fff; }
+.wa-box:focus-visible { outline: 3px solid #f4c20d; outline-offset: 2px; }
+.wa-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.wa-line1 { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.wa-name { font-weight: 700; color: inherit; }
+.wa-kids { opacity: .85; }
+.wa-line2 { display: flex; flex-wrap: wrap; gap: 5px 8px; align-items: center; margin-top: 3px; font-size: .88em; }
+.wa-done-by { font-size: .82em; color: #25a244; margin-top: 2px; min-height: 0; }
+.wa-done-by:empty { display: none; }
+.wa-st, .wa-tag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: .9em; white-space: nowrap; }
+.wa-tag { background: rgba(127,127,127,.16); }
+.wa-red { background: rgba(224,49,49,.16); }
+.wa-orange { background: rgba(247,103,7,.17); }
+.wa-amber { background: rgba(245,159,0,.2); }
+.wa-blue { background: rgba(28,126,214,.16); }
+.wa-grey { background: rgba(127,127,127,.2); }
+.wa-chip.wa-red, .wa-chip.wa-orange, .wa-chip.wa-amber, .wa-chip.wa-blue, .wa-chip.wa-grey { border-color: transparent; }
+.wa-phone { text-align: right; font-size: .92em; display: flex; flex-direction: column; gap: 3px; align-items: flex-end; }
+.wa-ph { white-space: nowrap; }
+.wa-ph a { color: inherit; }
+.wa-chat { display: inline-block; margin-left: 4px; padding: 1px 8px; border-radius: 999px; background: #25d366; color: #073b1c !important; text-decoration: none; font-weight: 600; font-size: .9em; }
+.wa-plain { margin: 6px 0; padding-left: 18px; }
+.wa-noclass { opacity: .9; }
+
+.wa-panel { margin: 26px 0 10px; padding: 12px 14px; border: 1px dashed rgba(127,127,127,.4); border-radius: 10px; }
+.wa-panel h2 { font-size: 1.05em; margin: 0 0 4px; }
+.wa-panel summary { cursor: pointer; font-weight: 600; }
+.wa-access-list { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 10px 0; }
+.wa-access-list label { white-space: nowrap; }
+.wa-load { display: grid; gap: 8px; margin-top: 10px; max-width: 640px; }
+.wa-load label { display: grid; gap: 3px; font-size: .92em; }
+.wa .btn { justify-self: start; }
+
+@media (max-width: 640px) {
+  .wa-row { grid-template-columns: 40px 1fr; }
+  .wa-phone { grid-column: 2; text-align: left; align-items: flex-start; flex-direction: row; flex-wrap: wrap; gap: 4px 12px; }
+  .wa-class-head { padding: 9px 10px; }
+  .wa-row { padding: 9px 10px; }
+}
+
+/* Coach page: its own light page, made for a phone. */
+body.wa-coach { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f6f6f4; color: #1c1c1c; font-size: 16px; }
+.wa-coach .wa { padding: 10px 12px 60px; margin: 0 auto; }
+.wa-coach-top { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 10px; padding: 10px 12px; padding-top: max(10px, env(safe-area-inset-top)); background: #c8102e; color: #fff; }
+.wa-coach-top a { color: #fff; text-decoration: none; font-weight: 600; }
+.wa-coach-title { font-weight: 800; flex: 1; text-align: center; }
+.wa-coach-me { font-size: .85em; opacity: .9; }
+.wa-coach .wa-days { top: 46px; background: rgba(246,246,244,.92); }
+.wa-coach .wa-class { background: #fff; }
+.wa-coach .wa-class-head { background: #fff6d6; }
+.wa-coach .wa-intro { margin: 6px 0 4px; }
+.wa-coach .wa-day { scroll-margin-top: 104px; }

@@ -1,0 +1,25 @@
+-- Class swap requests: parent emails asking to move class; options offered; the move is made once they accept
+CREATE TABLE swap_requests (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    enrolment_id INT UNSIGNED NOT NULL,
+    child_id INT UNSIGNED NOT NULL,
+    family_id INT UNSIGNED NULL,
+    from_programme_id INT UNSIGNED NULL,
+    to_programme_id INT UNSIGNED NULL,
+    wanted VARCHAR(255) NULL,
+    received_on DATE NOT NULL,
+    status ENUM('new','offered','done','cancelled') NOT NULL DEFAULT 'new',
+    offered TEXT NULL,
+    offered_at DATETIME NULL,
+    note TEXT NULL,
+    created_by INT UNSIGNED NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NULL,
+    done_at DATETIME NULL,
+    done_by INT UNSIGNED NULL,
+    INDEX idx_status (status, received_on),
+    INDEX idx_enrolment (enrolment_id),
+    INDEX idx_child (child_id),
+    CONSTRAINT fk_swap_enrolment FOREIGN KEY (enrolment_id) REFERENCES enrolments(id) ON DELETE CASCADE,
+    CONSTRAINT fk_swap_child FOREIGN KEY (child_id) REFERENCES children(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

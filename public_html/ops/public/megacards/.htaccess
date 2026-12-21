@@ -1,0 +1,4 @@
+# Mega Cards admin: let /megacards/ open index.php here instead of going to the Ops router.
+RewriteEngine On
+Options -Indexes
+DirectoryIndex index.php

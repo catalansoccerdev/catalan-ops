@@ -1,0 +1,112 @@
+<?php
+declare(strict_types=1);
+
+/* Temporary (22 Oct 2026): October camp clean-up after running Ops and the Camp CRM side by side. Admin only. */
+
+const CAMPFIX_DUPES = [44787, 44788, 44789, 44782, 44783, 44790, 44791, 44778, 44781];
+const CAMPFIX_CANCEL = [44755, 44752, 44756, 44753, 44757, 44754, 44722];
+
+function campfix_booking(int $id): ?array
+{
+    return Db::one(
+        'SELECT b.id, b.legacy_id, b.day, b.child_id, b.family_id, b.cancelled, b.paid, b.addon_am, b.addon_pm,
+                c.first_name, c.last_name, c.date_of_birth, c.family_id AS child_family, f.name AS fam, f.email, f.phone, f.legacy_id AS cs,
+                (SELECT COUNT(*) FROM camp_ledger l WHERE l.booking_id = b.id) AS ledger
+         FROM camp_bookings b LEFT JOIN children c ON c.id = b.child_id LEFT JOIN families f ON f.id = b.family_id WHERE b.id = ?',
+        [$id]
+    );
+}
+
+/** GET /admin/camp-fix — what would be done (JSON). */
+function admin_camp_fix(): void
+{
+    Auth::requireAdmin();
+    $out = ['dupes' => [], 'cancel' => [], 'sebastian' => []];
+    foreach (CAMPFIX_DUPES as $id) {
+        $a = campfix_booking($id);
+        $cands = Db::all(
+            "SELECT b.id FROM camp_bookings b JOIN children c ON c.id = b.child_id
+             WHERE b.day = ? AND b.legacy_id IS NOT NULL AND b.cancelled = 0 AND b.id <> ?
+               AND (LOWER(TRIM(c.first_name)) = LOWER(TRIM(?)) OR LOWER(TRIM(c.last_name)) = LOWER(TRIM(?)) OR b.family_id = ?)",
+            [$a['day'], $id, (string) $a['first_name'], (string) $a['last_name'], (int) $a['family_id']]
+        );
+        $out['dupes'][] = ['ops' => $a, 'crm_copies' => array_map(fn($r) => campfix_booking((int) $r['id']), $cands)];
+    }
+    foreach (CAMPFIX_CANCEL as $id) {
+        $out['cancel'][] = campfix_booking($id);
+    }
+    $db = camp_db();
+    $out['sebastian']['players'] = $db->query("SELECT idx, firstname, lastname, guardian, dob FROM players WHERE firstname LIKE 'Seb%' AND lastname LIKE '%Fowler%'")->fetchAll();
+    $out['sebastian']['customers'] = $db->query("SELECT idx, name, email, mobile FROM customers WHERE name LIKE '%Bishop%' OR name LIKE '%Fowler%'")->fetchAll();
+    $out['sebastian']['sample_bookings'] = $db->query("SELECT * FROM camps_bookings ORDER BY idx DESC LIMIT 2")->fetchAll();
+    $out['grayson'] = Db::all("SELECT b.id, b.legacy_id, b.day, b.child_id, b.family_id, b.cancelled, c.first_name, c.last_name, c.date_of_birth, f.name AS fam, f.legacy_id AS cs FROM camp_bookings b LEFT JOIN children c ON c.id = b.child_id LEFT JOIN families f ON f.id = b.family_id WHERE b.legacy_id = 54936 OR (b.day = '2026-10-29' AND (c.first_name LIKE 'Gray%' OR f.name LIKE '%Brown%'))");
+    $out['grayson_kids'] = Db::all("SELECT c.id, c.first_name, c.last_name, c.date_of_birth, c.family_id, f.name, f.legacy_id AS cs, (SELECT COUNT(*) FROM enrolments e WHERE e.child_id = c.id) AS enr FROM children c LEFT JOIN families f ON f.id = c.family_id WHERE c.first_name LIKE 'Grayson%' AND c.last_name LIKE 'Rhoden%'");
+    $out['seb_ops'] = Db::all("SELECT c.id, c.first_name, c.last_name, c.date_of_birth, c.family_id, f.name FROM children c LEFT JOIN families f ON f.id = c.family_id WHERE c.first_name LIKE 'Seb%' AND c.last_name LIKE 'Fowler%'");
+    $out['grayson_map'] = Db::all('SELECT * FROM camp_player_map WHERE child_id IN (SELECT id FROM children WHERE first_name LIKE \'Grayson%\')');
+    $pl = camp_db()->query('SELECT b.player, p.firstname, p.lastname, p.guardian, p.dob, c.name, c.email, c.mobile FROM camps_bookings b JOIN players p ON p.idx = b.player LEFT JOIN customers c ON c.idx = p.guardian WHERE b.idx = 54936')->fetch();
+    $out['g_crm'] = $pl;
+    $out['g_pmap'] = Db::all('SELECT * FROM camp_player_map WHERE legacy_id = ?', [(int) $pl['player']]);
+    $out['g_cmap'] = Db::all('SELECT * FROM camp_customer_map WHERE legacy_id = ?', [(int) $pl['guardian']]);
+    $out['g_fams'] = Db::all('SELECT id, name, email, email2, phone, phone2, legacy_id, membership_status, created_at FROM families WHERE id IN (8999, 13688)');
+    $out['g_kids'] = Db::all('SELECT id, first_name, last_name, date_of_birth, family_id FROM children WHERE family_id IN (8999, 13688)');
+    $out['g_jay_bookings'] = Db::all('SELECT b.id, b.legacy_id, b.day, b.cancelled FROM camp_bookings b WHERE b.child_id = 2843 ORDER BY b.day DESC LIMIT 15');
+    $out['g_jay_maps'] = Db::all('SELECT * FROM camp_player_map WHERE child_id = 2843');
+    api_json($out);
+}
+
+/** POST /admin/camp-fix — do the clean-up. Returns JSON of what was done. */
+function admin_camp_fix_run(): void
+{
+    Auth::requireAdmin();
+    $done = ['grayson' => [], 'deleted' => [], 'skipped' => [], 'cancelled' => []];
+    $me = (string) Db::value('SELECT name FROM users WHERE id = ?', [Auth::id()]) ?: 'Ops';
+    $crmLedger = array_map('intval', camp_db()->query('SELECT idx FROM ledger WHERE customer = 3815')->fetchAll(PDO::FETCH_COLUMN));
+    $pdo = Db::pdo();
+    $pdo->beginTransaction();
+    try {
+        // Grayson Rhoden: the Camp CRM's Sarah Brown / Grayson had been linked to Sarah McNulty / Jay McNulty. Point them at the right records.
+        $n = Db::run('UPDATE camp_bookings SET child_id = 14985, family_id = 13688, updated_at = NOW() WHERE id = 57315 AND legacy_id = 54936')->rowCount();
+        Db::run("UPDATE camp_player_map SET child_id = 14985, matched_by = 'manual' WHERE legacy_id = 5231");
+        Db::run("UPDATE camp_customer_map SET family_id = 13688, matched_by = 'manual' WHERE legacy_id = 3815");
+        $l = $crmLedger ? Db::run('UPDATE camp_ledger SET family_id = 13688 WHERE legacy_id IN (' . implode(',', $crmLedger) . ')')->rowCount() : 0;
+        $done['grayson'] = ['booking_moved' => $n, 'ledger_moved' => $l];
+
+        // Ops-made bookings that are now in twice (the Camp CRM copy brought the same child and day across)
+        foreach (CAMPFIX_DUPES as $id) {
+            $a = Db::one('SELECT * FROM camp_bookings WHERE id = ?', [$id]);
+            $twin = $a ? Db::value('SELECT id FROM camp_bookings WHERE child_id = ? AND day = ? AND legacy_id IS NOT NULL AND cancelled = 0 AND id <> ?', [$a['child_id'], $a['day'], $id]) : null;
+            $ledger = (int) Db::value('SELECT COUNT(*) FROM camp_ledger WHERE booking_id = ?', [$id]);
+            if (!$a || $a['legacy_id'] || (float) $a['paid'] > 0 || $ledger || !$twin) {
+                $done['skipped'][] = $id;
+                continue;
+            }
+            Db::run('DELETE FROM camp_bookings WHERE id = ?', [$id]);
+            $done['deleted'][] = ['id' => $id, 'kept' => (int) $twin, 'day' => $a['day'], 'child' => (int) $a['child_id']];
+            if ($a['family_id']) {
+                Db::insert('notes', ['related_type' => 'family', 'related_id' => (int) $a['family_id'], 'user_id' => Auth::id(),
+                    'body' => 'Camp ' . fdate($a['day'], 'D j M') . ": duplicate booking removed (it was in Ops twice after the Camp CRM copy; kept booking #$twin). Done by $me."]);
+            }
+        }
+
+        // Cancelled (deleted) in the Camp CRM but still live in Ops
+        foreach (CAMPFIX_CANCEL as $id) {
+            $b = Db::one('SELECT * FROM camp_bookings WHERE id = ? AND legacy_id IS NOT NULL AND cancelled = 0', [$id]);
+            if (!$b || (float) $b['paid'] > 0) {
+                $done['skipped'][] = $id;
+                continue;
+            }
+            Db::run('UPDATE camp_bookings SET cancelled = 1, updated_at = NOW() WHERE id = ?', [$id]);
+            $done['cancelled'][] = ['id' => $id, 'day' => $b['day'], 'child' => (int) $b['child_id']];
+            if ($b['family_id']) {
+                Db::insert('notes', ['related_type' => 'family', 'related_id' => (int) $b['family_id'], 'user_id' => Auth::id(),
+                    'body' => 'Camp ' . fdate($b['day'], 'D j M') . ": booking cancelled in Ops to match the Camp CRM, where it had been cancelled. Done by $me."]);
+            }
+        }
+        $pdo->commit();
+    } catch (Throwable $ex) {
+        $pdo->rollBack();
+        api_json(['ok' => false, 'error' => $ex->getMessage()]);
+    }
+    audit('camp_fix_oct26', null, null, ['deleted' => count($done['deleted']), 'cancelled' => count($done['cancelled']), 'skipped' => $done['skipped']]);
+    api_json(['ok' => true] + $done);
+}

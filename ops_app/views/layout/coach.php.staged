@@ -1,0 +1,25 @@
+<?php $v = fn($f) => @filemtime(($_SERVER['DOCUMENT_ROOT'] ?? '') . $f) ?: 1; $f = flash(); ?>
+<!doctype html>
+<html lang="en-GB">
+<head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0d1219">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Coaching Lab">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/catalan-icon-180.png?v=2">
+<link rel="icon" type="image/png" sizes="512x512" href="/assets/catalan-icon-512.png">
+<link rel="manifest" href="/manifest.json">
+<title><?= e($title ?? 'Coaching Lab') ?> · Catalan Coaching Lab</title>
+<link rel="stylesheet" href="/assets/coach.css?v=<?= $v('/assets/coach.css') ?>">
+<script src="/assets/pitch.js?v=<?= $v('/assets/pitch.js') ?>" defer></script>
+<script src="/assets/coach.js?v=<?= $v('/assets/coach.js') ?>" defer></script>
+<script src="/assets/coachpush.js?v=<?= $v('/assets/coachpush.js') ?>" defer></script>
+</head>
+<body class="cl">
+<?php if ($f): ?><div class="cl-flash <?= e($f['type']) ?>"><?= e($f['message']) ?></div><?php endif; ?><?php if (!empty($coachTab)): ?><nav class="cl-tabs" aria-label="Coach area"><a href="/coach" class="<?= in_array($coachTab, ['sessions', 'technique'], true) ? 'on' : '' ?>">Sessions</a><a href="/coach/registers" class="<?= $coachTab === 'registers' ? 'on' : '' ?>">Registers</a><a href="/coach/rota" class="<?= in_array($coachTab, ['rota', 'me'], true) ? 'on' : '' ?>">Rota</a><?php if (function_exists('paris_coach_allowed') && paris_coach_allowed()): ?><a href="/coach/paris" class="<?= $coachTab === 'paris' ? 'on' : '' ?>">Paris 2027</a><?php endif; ?></nav><?php if (in_array($coachTab, ['sessions', 'technique'], true)): ?><nav class="cl-subtabs" aria-label="Sessions"><a href="/coach" class="<?= $coachTab === 'sessions' ? 'on' : '' ?>">Session plans</a><a href="/coach/technique" class="<?= $coachTab === 'technique' ? 'on' : '' ?>">Technique guides</a></nav><?php endif; ?><?php endif; ?>
+<?= $content ?>
+</body>
+</html>

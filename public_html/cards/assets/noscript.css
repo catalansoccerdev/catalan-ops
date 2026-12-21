@@ -1,0 +1,12 @@
+/* Catalan Dream Team: loaded only when JavaScript is off (inside <noscript>, 24 Nov 2026).
+   The walkout and pack pages arrive 'armed' so nothing shows before reveal.js / pack.js run;
+   without JavaScript nothing would run, so this shows the finished card or the opened pack straight away. */
+.walkout.armed *, .packout.armed * { animation: none !important; }
+.walkout.armed .walk-skip, .packout.armed .walk-skip { display: none !important; }
+.walkout.armed .walk-video { opacity: .32 !important; }
+.walkout.armed .flip-front, .packout.armed .flip-front { visibility: visible !important; }
+.walkout.armed .flip-back, .packout.armed .flip-back { visibility: hidden !important; }
+.packout.armed .pack, .packout.armed .pack-hint { display: none !important; }
+.packout.armed .pack-card, .packout.armed .pc-tag, .packout.armed .walk-after { opacity: 1 !important; }
+.packout.armed .walk-rays { opacity: .7 !important; }
+.packout.armed .pack-card .flip-inner { transform: none !important; }

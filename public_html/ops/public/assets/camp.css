@@ -1,0 +1,362 @@
+/* Catalan Camps look for the Ops camp screens (5 Nov 2026). Source of truth: the "Catalan Camps" design system
+   (tokens.json + components/bundle.css); tokens here are prefixed --cc- and scoped to .cc so they never touch the rest of Ops.
+   Dark follows Ops' own switch: html[data-mode=dark], or data-mode=auto on a dark device. Fonts are self-hosted (OFL, via Fontsource 5.2.7). */
+@font-face { font-family: "Baloo 2"; font-style: normal; font-weight: 600; font-display: swap; src: url("fonts/baloo-2-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Baloo 2"; font-style: normal; font-weight: 700; font-display: swap; src: url("fonts/baloo-2-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Baloo 2"; font-style: normal; font-weight: 800; font-display: swap; src: url("fonts/baloo-2-latin-800-normal.woff2") format("woff2"); }
+@font-face { font-family: "Nunito"; font-style: normal; font-weight: 500; font-display: swap; src: url("fonts/nunito-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Nunito"; font-style: normal; font-weight: 600; font-display: swap; src: url("fonts/nunito-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Nunito"; font-style: normal; font-weight: 700; font-display: swap; src: url("fonts/nunito-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Nunito"; font-style: normal; font-weight: 800; font-display: swap; src: url("fonts/nunito-latin-800-normal.woff2") format("woff2"); }
+
+.cc { --cc-ground: #f4f8fb; --cc-raised: #ffffff; --cc-line: #dbe4ec; --cc-ink: #14202e; --cc-ink-muted: #52606f; --cc-red: #d7262e; --cc-on-red: #ffffff; --cc-red-text: #c41f27; --cc-red-soft: #ffe3e4; --cc-red-ink: #a61b22; --cc-sun: #ffc72c; --cc-sun-on: #14202e; --cc-sun-soft: #fff1bf; --cc-sun-ink: #6b4a00; --cc-pitch: #15803d; --cc-on-pitch: #ffffff; --cc-pitch-soft: #dcfce7; --cc-pitch-ink: #166534; --cc-sky: #1f6fd1; --cc-on-sky: #ffffff; --cc-sky-soft: #e0edff; --cc-sky-ink: #1d4f9c; --cc-tangerine-soft: #ffedd5; --cc-tangerine-ink: #9a3412; --cc-focus: #1f6fd1; --cc-shadow-pop: 0 4px 0 rgba(20, 32, 46, 0.12); --cc-shadow-press: 0 2px 0 rgba(20, 32, 46, 0.18); --cc-space-1: 4px; --cc-space-2: 8px; --cc-space-3: 12px; --cc-space-4: 16px; --cc-space-5: 24px; --cc-space-6: 32px; --cc-radius-sm: 8px; --cc-radius-md: 14px; --cc-radius-lg: 22px; --cc-radius-pill: 999px; --cc-font-display: "Baloo 2", "Arial Rounded MT Bold", system-ui, sans-serif; --cc-font-body: "Nunito", "Segoe UI", system-ui, sans-serif; }
+html[data-mode="dark"] .cc { --cc-ground: #10161f; --cc-raised: #18212d; --cc-line: #2a3747; --cc-ink: #eef3f8; --cc-ink-muted: #a3b2c2; --cc-red: #ff6b70; --cc-on-red: #1b0a0b; --cc-red-text: #ff8a8e; --cc-red-soft: #3a1416; --cc-red-ink: #ffa3a6; --cc-sun: #ffcf4d; --cc-sun-on: #14202e; --cc-sun-soft: #33290a; --cc-sun-ink: #ffd96b; --cc-pitch: #4ade80; --cc-on-pitch: #06210f; --cc-pitch-soft: #0f2e1c; --cc-pitch-ink: #86efac; --cc-sky: #6aa9ff; --cc-on-sky: #06162e; --cc-sky-soft: #0f2340; --cc-sky-ink: #9cc6ff; --cc-tangerine-soft: #3a1d0a; --cc-tangerine-ink: #fdba74; --cc-focus: #9cc6ff; --cc-shadow-pop: 0 4px 0 rgba(0, 0, 0, 0.45); --cc-shadow-press: 0 2px 0 rgba(0, 0, 0, 0.5); color-scheme: dark; }
+@media (prefers-color-scheme: dark) { html[data-mode="auto"] .cc { --cc-ground: #10161f; --cc-raised: #18212d; --cc-line: #2a3747; --cc-ink: #eef3f8; --cc-ink-muted: #a3b2c2; --cc-red: #ff6b70; --cc-on-red: #1b0a0b; --cc-red-text: #ff8a8e; --cc-red-soft: #3a1416; --cc-red-ink: #ffa3a6; --cc-sun: #ffcf4d; --cc-sun-on: #14202e; --cc-sun-soft: #33290a; --cc-sun-ink: #ffd96b; --cc-pitch: #4ade80; --cc-on-pitch: #06210f; --cc-pitch-soft: #0f2e1c; --cc-pitch-ink: #86efac; --cc-sky: #6aa9ff; --cc-on-sky: #06162e; --cc-sky-soft: #0f2340; --cc-sky-ink: #9cc6ff; --cc-tangerine-soft: #3a1d0a; --cc-tangerine-ink: #fdba74; --cc-focus: #9cc6ff; --cc-shadow-pop: 0 4px 0 rgba(0, 0, 0, 0.45); --cc-shadow-press: 0 2px 0 rgba(0, 0, 0, 0.5); color-scheme: dark; } }
+
+/* Catalan Camps UI — component styles. Every value comes from tokens.css (tokens.json). Classes are prefixed cc-. */
+
+.cc { font-family: var(--cc-font-body); font-size: 15px; line-height: 22px; font-weight: 500; color: var(--cc-ink); background: var(--cc-ground); }
+.cc *, .cc *::before, .cc *::after { box-sizing: border-box; }
+.cc :focus-visible { outline: 3px solid var(--cc-focus); outline-offset: 2px; }
+
+/* Button: chunky, pressable */
+.cc-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--cc-space-2); min-height: 44px; padding: 0 var(--cc-space-4);
+  font: 800 15px/1 var(--cc-font-body); color: var(--cc-ink); background: var(--cc-raised); border: 2px solid var(--cc-line); border-radius: var(--cc-radius-md);
+  box-shadow: var(--cc-shadow-pop); cursor: pointer; text-decoration: none; transition: transform .08s ease, box-shadow .08s ease; }
+.cc-btn:hover { border-color: var(--cc-ink-muted); }
+.cc-btn:active { transform: translateY(2px); box-shadow: var(--cc-shadow-press); }
+.cc-btn.primary { background: var(--cc-red); border-color: var(--cc-red); color: var(--cc-on-red); }
+.cc-btn.go { background: var(--cc-pitch); border-color: var(--cc-pitch); color: var(--cc-on-pitch); }
+.cc-btn.ghost { background: transparent; border-color: transparent; box-shadow: none; }
+.cc-btn.small { min-height: 34px; padding: 0 var(--cc-space-3); font-size: 13px; border-radius: var(--cc-radius-sm); }
+.cc-btn[disabled] { opacity: .5; cursor: not-allowed; transform: none; }
+
+/* Chip: status and extras */
+.cc-chip { display: inline-flex; align-items: center; gap: var(--cc-space-1); padding: 3px 10px; border-radius: var(--cc-radius-pill);
+  font: 800 12.5px/16px var(--cc-font-body); background: var(--cc-line); color: var(--cc-ink); white-space: nowrap; }
+.cc-chip.member { background: var(--cc-sun-soft); color: var(--cc-sun-ink); }
+.cc-chip.first { background: var(--cc-sun); color: var(--cc-sun-on); }
+.cc-chip.early { background: var(--cc-sky-soft); color: var(--cc-sky-ink); }
+.cc-chip.late { background: var(--cc-tangerine-soft); color: var(--cc-tangerine-ink); }
+.cc-chip.paid, .cc-chip.arrived { background: var(--cc-pitch-soft); color: var(--cc-pitch-ink); }
+.cc-chip.owes, .cc-chip.cancelled { background: var(--cc-red-soft); color: var(--cc-red-ink); }
+.cc-chip.medical { background: var(--cc-tangerine-soft); color: var(--cc-tangerine-ink); }
+.cc-chips { display: flex; flex-wrap: wrap; gap: var(--cc-space-1); }
+
+/* Stat tiles */
+.cc-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: var(--cc-space-3); }
+.cc-stat { background: var(--cc-raised); border: 2px solid var(--cc-line); border-radius: var(--cc-radius-lg); padding: var(--cc-space-3) var(--cc-space-4); box-shadow: var(--cc-shadow-pop); }
+.cc-stat b { display: block; font: 800 36px/36px var(--cc-font-display); font-variant-numeric: tabular-nums; }
+.cc-stat span { display: block; margin-top: var(--cc-space-1); font: 800 12px/16px var(--cc-font-body); letter-spacing: .06em; text-transform: uppercase; color: var(--cc-ink-muted); }
+.cc-stat.go b { color: var(--cc-pitch); }
+.cc-stat.owe b { color: var(--cc-red-text); }
+.cc-stat.sun { background: var(--cc-sun); border-color: var(--cc-sun); }
+.cc-stat.sun b, .cc-stat.sun span { color: var(--cc-sun-on); }
+
+/* Day nav: prev · day · next */
+.cc-daynav { display: inline-flex; align-items: center; gap: var(--cc-space-1); padding: var(--cc-space-1); background: var(--cc-raised); border: 2px solid var(--cc-line); border-radius: var(--cc-radius-pill); box-shadow: var(--cc-shadow-pop); }
+.cc-daynav a, .cc-daynav button { display: inline-flex; align-items: center; min-height: 36px; padding: 0 var(--cc-space-3); border: 0; border-radius: var(--cc-radius-pill); background: transparent;
+  font: 800 13px/1 var(--cc-font-body); color: var(--cc-ink-muted); text-decoration: none; cursor: pointer; }
+.cc-daynav a:hover, .cc-daynav button:hover { color: var(--cc-ink); background: var(--cc-ground); }
+.cc-daynav .now { background: var(--cc-red); color: var(--cc-on-red); font: 800 20px/22px var(--cc-font-display); padding: 0 var(--cc-space-4); }
+.cc-daynav .now:hover { background: var(--cc-red); color: var(--cc-on-red); }
+
+/* Register row: one child on one camp day */
+.cc-reg { display: grid; grid-template-columns: 1fr auto; gap: var(--cc-space-2) var(--cc-space-3); align-items: center; padding: var(--cc-space-3) var(--cc-space-4);
+  background: var(--cc-raised); border: 2px solid var(--cc-line); border-radius: var(--cc-radius-md); }
+.cc-reg + .cc-reg { margin-top: var(--cc-space-2); }
+.cc-reg .who { min-width: 0; }
+.cc-reg .name { font-weight: 800; }
+.cc-reg .age { color: var(--cc-ink-muted); font-weight: 600; font-size: 13px; }
+.cc-reg .meta { color: var(--cc-ink-muted); font-size: 13px; line-height: 18px; font-weight: 600; margin-top: 2px; }
+.cc-reg .chips { margin-top: var(--cc-space-2); }
+.cc-reg .act { display: flex; flex-direction: column; align-items: flex-end; gap: var(--cc-space-1); }
+.cc-reg .owed { font-weight: 800; color: var(--cc-red-text); font-variant-numeric: tabular-nums; }
+.cc-reg.arrived { background: var(--cc-pitch-soft); border-color: var(--cc-pitch-soft); }
+.cc-reg.cancelled { opacity: .6; }
+.cc-reg.cancelled .name { text-decoration: line-through; }
+@media (max-width: 520px) { .cc-reg { grid-template-columns: 1fr; } .cc-reg .act { flex-direction: row; align-items: center; justify-content: space-between; } }
+
+/* Day picker: choose camp days when booking */
+.cc-days { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--cc-space-2); }
+@media (max-width: 520px) { .cc-days { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.cc-day { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: var(--cc-space-3) var(--cc-space-2);
+  background: var(--cc-raised); border: 2px solid var(--cc-line); border-radius: var(--cc-radius-md); box-shadow: var(--cc-shadow-pop); cursor: pointer; text-align: center; }
+.cc-day input { position: absolute; opacity: 0; pointer-events: none; }
+.cc-day .d { font: 800 20px/22px var(--cc-font-display); }
+.cc-day .m { font-size: 12px; line-height: 16px; font-weight: 700; color: var(--cc-ink-muted); }
+.cc-day .p { margin-top: var(--cc-space-1); font-weight: 800; font-size: 13px; font-variant-numeric: tabular-nums; }
+.cc-day.on { background: var(--cc-red); border-color: var(--cc-red); color: var(--cc-on-red); }
+.cc-day.on .m { color: var(--cc-on-red); }
+.cc-day.on::after { content: "Booked"; position: absolute; top: -9px; padding: 1px 8px; border-radius: var(--cc-radius-pill); background: var(--cc-sun); color: var(--cc-sun-on); font: 800 11px/14px var(--cc-font-body); }
+.cc-day.off { background: var(--cc-ground); box-shadow: none; color: var(--cc-ink-muted); cursor: not-allowed; border-style: dashed; }
+.cc-day.full .p { color: var(--cc-red-text); }
+.cc-day:focus-within { outline: 3px solid var(--cc-focus); outline-offset: 2px; }
+
+/* Camp card: one camp on the camps list */
+.cc-camp { display: grid; gap: var(--cc-space-3); padding: var(--cc-space-4); background: var(--cc-raised); border: 2px solid var(--cc-line); border-radius: var(--cc-radius-lg); box-shadow: var(--cc-shadow-pop); }
+.cc-camp .top { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--cc-space-2); }
+.cc-camp h3 { margin: 0; font: 700 22px/28px var(--cc-font-display); }
+.cc-camp .when { color: var(--cc-ink-muted); font-weight: 700; font-size: 13px; }
+.cc-camp .bar { height: 12px; border-radius: var(--cc-radius-pill); background: var(--cc-ground); border: 2px solid var(--cc-line); overflow: hidden; }
+.cc-camp .bar i { display: block; height: 100%; background: var(--cc-pitch); border-radius: var(--cc-radius-pill); }
+.cc-camp .nums { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; color: var(--cc-ink-muted); font-variant-numeric: tabular-nums; }
+.cc-camp .nums b { color: var(--cc-ink); }
+
+/* Staff slot: one person on a camp day */
+.cc-staff { display: flex; align-items: center; gap: var(--cc-space-3); padding: var(--cc-space-2) var(--cc-space-3); background: var(--cc-raised); border: 2px solid var(--cc-line); border-radius: var(--cc-radius-md); }
+.cc-staff + .cc-staff { margin-top: var(--cc-space-2); }
+.cc-staff .role { flex: none; min-width: 92px; text-align: center; padding: 4px 10px; border-radius: var(--cc-radius-pill); font: 800 12.5px/16px var(--cc-font-body); background: var(--cc-line); color: var(--cc-ink); }
+.cc-staff .role.lead { background: var(--cc-red); color: var(--cc-on-red); }
+.cc-staff .role.coach { background: var(--cc-sky); color: var(--cc-on-sky); }
+.cc-staff .name { font-weight: 800; flex: 1; min-width: 0; }
+.cc-staff .hrs { color: var(--cc-ink-muted); font-weight: 700; font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) { .cc-btn { transition: none; } .cc-btn:active { transform: none; } }
+
+/* ---- Page pieces used by the Ops camp screens ---- */
+.cc-page { padding: var(--cc-space-4); border-radius: var(--cc-radius-lg); display: grid; gap: var(--cc-space-4); }
+.cc a { color: inherit; }
+.cc-crumbs { margin: 0; font-size: 13px; font-weight: 700; color: var(--cc-ink-muted); }
+.cc-crumbs a { color: var(--cc-ink-muted); }
+.cc-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--cc-space-3); }
+.cc-head-actions { display: flex; flex-wrap: wrap; gap: var(--cc-space-2); align-items: center; }
+.cc-title { margin: 0; font: 800 34px/38px var(--cc-font-display); color: var(--cc-ink); display: flex; align-items: center; gap: var(--cc-space-2); }
+.cc-filter { display: flex; flex-wrap: wrap; gap: var(--cc-space-2); align-items: center; }
+.cc input[type=search], .cc input:not([type]), .cc input[type=text], .cc input[inputmode] { font: 600 15px/20px var(--cc-font-body); color: var(--cc-ink); background: var(--cc-raised); border: 2px solid var(--cc-line); border-radius: var(--cc-radius-sm); padding: 8px 12px; min-height: 40px; }
+.cc-filter input[type=search] { flex: 1 1 220px; }
+.cc-check { display: inline-flex; align-items: center; gap: var(--cc-space-2); font-weight: 700; font-size: 14px; }
+.cc-check input { width: 18px; height: 18px; accent-color: var(--cc-red); }
+.cc-list { display: grid; gap: var(--cc-space-2); }
+.cc-list .cc-reg + .cc-reg { margin-top: 0; }
+.cc-reg { box-shadow: var(--cc-shadow-pop); align-items: start; }
+.cc-reg .name { color: var(--cc-ink); text-decoration: none; font-size: 17px; }
+.cc-reg .name:hover { text-decoration: underline; }
+.cc-reg .meta a { color: var(--cc-ink-muted); }
+.cc-reg.absent { background: var(--cc-ground); box-shadow: none; }
+.cc-reg .act { gap: var(--cc-space-2); }
+.cc-actrow { display: flex; gap: var(--cc-space-2); align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.cc-reg form { margin: 0; }
+.cc-btn.owe { background: var(--cc-red-soft); border-color: var(--cc-red-soft); color: var(--cc-red-ink); }
+.cc-btn.danger { background: var(--cc-red); border-color: var(--cc-red); color: var(--cc-on-red); }
+.cc-btn.lunch-on { background: var(--cc-pitch-soft); border-color: var(--cc-pitch-soft); color: var(--cc-pitch-ink); }
+a.cc-chip { text-decoration: none; }
+.cc-flag, .cc-notes { margin-top: var(--cc-space-2); font-size: 13px; line-height: 18px; }
+.cc-flag summary, .cc-notes summary { cursor: pointer; list-style: none; }
+.cc-flag summary::-webkit-details-marker, .cc-notes summary::-webkit-details-marker { display: none; }
+.cc-flag > div { margin-top: var(--cc-space-2); padding: var(--cc-space-2) var(--cc-space-3); border-radius: var(--cc-radius-sm); background: var(--cc-tangerine-soft); color: var(--cc-tangerine-ink); font-weight: 700; }
+.cc-notes summary { font-weight: 800; color: var(--cc-ink-muted); }
+.cc-notes { color: var(--cc-ink-muted); }
+.cc-week { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cc-space-1); margin-top: var(--cc-space-2); }
+.cc-week .wk { display: inline-grid; place-items: center; width: 28px; height: 24px; border-radius: var(--cc-radius-pill); font: 800 11px/1 var(--cc-font-body); background: var(--cc-ground); color: var(--cc-ink-muted); border: 2px solid var(--cc-line); }
+.cc-week .wk.on { background: var(--cc-red); border-color: var(--cc-red); color: var(--cc-on-red); }
+.cc-week .wk.shut { border-style: dashed; opacity: .6; }
+.cc-week .wk.here { outline: 2px solid var(--cc-sun); outline-offset: 1px; }
+.cc-adddays summary, .cc-change summary { cursor: pointer; list-style: none; }
+.cc-adddays summary { font-weight: 800; font-size: 13px; color: var(--cc-sky-ink); background: var(--cc-sky-soft); border-radius: var(--cc-radius-pill); padding: 2px 10px; }
+.cc-adddays summary::-webkit-details-marker, .cc-change summary::-webkit-details-marker { display: none; }
+.cc-form { display: grid; gap: var(--cc-space-2); margin-top: var(--cc-space-2); padding: var(--cc-space-3); background: var(--cc-ground); border: 2px solid var(--cc-line); border-radius: var(--cc-radius-md); }
+.cc-form label { display: grid; gap: 4px; font-size: 13px; font-weight: 700; }
+.cc-form .cc-check { display: inline-flex; }
+.cc-addgrid { border-collapse: collapse; font-size: 13px; }
+.cc-addgrid th, .cc-addgrid td { padding: 4px 8px; text-align: center; }
+.cc-addgrid th { font: 800 11px/14px var(--cc-font-body); letter-spacing: .06em; text-transform: uppercase; color: var(--cc-ink-muted); }
+.cc-hint { margin: 0; font-size: 12px; color: var(--cc-ink-muted); }
+.cc-change { position: relative; }
+.cc-pop { position: absolute; right: 0; z-index: 5; width: min(320px, 85vw); display: grid; gap: var(--cc-space-2); margin-top: var(--cc-space-2); }
+.cc-pop .cc-form { background: var(--cc-raised); box-shadow: var(--cc-shadow-pop); margin: 0; }
+.cc-empty { padding: var(--cc-space-5); text-align: center; font-weight: 700; color: var(--cc-ink-muted); background: var(--cc-raised); border: 2px dashed var(--cc-line); border-radius: var(--cc-radius-lg); }
+@media (max-width: 520px) { .cc-reg .act { flex-direction: column; align-items: stretch; } .cc-actrow { justify-content: flex-start; } .cc-pop { position: static; width: auto; } .cc-title { font-size: 28px; line-height: 32px; } }
+
+.cc .cc-title { border: 0; padding-left: 0; }
+
+/* ---- Camp-screen skin (5 Nov 2026): restyles the standard Ops pieces inside <div class="cc cc-page cc-skin"> ---- */
+.cc.cc-skin h1 { margin: 0; font: 800 34px/38px var(--cc-font-display); color: var(--cc-ink); border: 0; padding-left: 0; text-wrap: balance; }
+.cc.cc-skin h2 { margin: 0 0 var(--cc-space-3); font: 700 22px/28px var(--cc-font-display); color: var(--cc-ink); border: 0; padding-left: 0; }
+.cc.cc-skin h3 { margin: 0 0 var(--cc-space-2); font: 700 18px/24px var(--cc-font-display); color: var(--cc-ink); }
+.cc.cc-skin .crumbs { margin: 0; font-size: 13px; font-weight: 700; color: var(--cc-ink-muted); }
+.cc.cc-skin .crumbs a { color: var(--cc-ink-muted); }
+.cc.cc-skin .card-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--cc-space-3); }
+.cc.cc-skin .card-head h1, .cc.cc-skin .card-head h2 { margin: 0; }
+.cc.cc-skin .card, .cc.cc-skin section.card { background: var(--cc-raised); border: 2px solid var(--cc-line); border-radius: var(--cc-radius-lg); box-shadow: var(--cc-shadow-pop); padding: var(--cc-space-4); margin: 0; color: var(--cc-ink); }
+.cc.cc-skin .row { display: flex; flex-wrap: wrap; gap: var(--cc-space-2); align-items: center; }
+.cc.cc-skin .muted { color: var(--cc-ink-muted); }
+.cc.cc-skin .small { font-size: 13px; line-height: 18px; }
+.cc.cc-skin .good-text { color: var(--cc-pitch-ink); font-weight: 800; }
+.cc.cc-skin .bad-text { color: var(--cc-red-text); font-weight: 800; }
+.cc.cc-skin .warn-text { color: var(--cc-tangerine-ink); font-weight: 800; }
+.cc.cc-skin a { color: var(--cc-ink); }
+
+/* Buttons */
+.cc.cc-skin button, .cc.cc-skin .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--cc-space-2); min-height: 40px; padding: 0 var(--cc-space-4);
+  font: 800 14px/1 var(--cc-font-body); color: var(--cc-ink); background: var(--cc-raised); border: 2px solid var(--cc-line); border-radius: var(--cc-radius-md);
+  box-shadow: var(--cc-shadow-pop); cursor: pointer; text-decoration: none; transition: transform .08s ease, box-shadow .08s ease; }
+.cc.cc-skin button:hover, .cc.cc-skin .btn:hover { border-color: var(--cc-ink-muted); filter: none; }
+.cc.cc-skin button:active, .cc.cc-skin .btn:active { transform: translateY(2px); box-shadow: var(--cc-shadow-press); }
+.cc.cc-skin button.primary, .cc.cc-skin .btn.primary { background: var(--cc-red); border-color: var(--cc-red); color: var(--cc-on-red); }
+.cc.cc-skin button.danger, .cc.cc-skin .btn.danger { background: var(--cc-red-soft); border-color: var(--cc-red-soft); color: var(--cc-red-ink); }
+.cc.cc-skin button.small, .cc.cc-skin .btn.small { min-height: 32px; padding: 0 var(--cc-space-3); font-size: 13px; border-radius: var(--cc-radius-sm); }
+.cc.cc-skin button.link { background: none; border: 0; box-shadow: none; min-height: 0; padding: 0; color: var(--cc-ink); text-decoration: underline; }
+.cc.cc-skin .actions { display: flex; flex-wrap: wrap; gap: var(--cc-space-2); align-items: center; }
+
+/* Badges become chips */
+.cc.cc-skin .badge { display: inline-flex; align-items: center; gap: var(--cc-space-1); padding: 3px 10px; border: 0; border-radius: var(--cc-radius-pill); font: 800 12.5px/16px var(--cc-font-body); background: var(--cc-line); color: var(--cc-ink); white-space: nowrap; }
+.cc.cc-skin .badge.good { background: var(--cc-pitch-soft); color: var(--cc-pitch-ink); }
+.cc.cc-skin .badge.warn { background: var(--cc-sun-soft); color: var(--cc-sun-ink); }
+.cc.cc-skin .badge.bad { background: var(--cc-red-soft); color: var(--cc-red-ink); }
+
+/* Tables: rounded raised panels with tracked labels */
+.cc.cc-skin .table-wrap { background: var(--cc-raised); border: 2px solid var(--cc-line); border-radius: var(--cc-radius-lg); box-shadow: var(--cc-shadow-pop); overflow-x: auto; }
+.cc.cc-skin table.list { width: 100%; border-collapse: collapse; background: transparent; border: 0; color: var(--cc-ink); }
+.cc.cc-skin .card table.list { background: transparent; }
+.cc.cc-skin table.list th { font: 800 11.5px/16px var(--cc-font-body); letter-spacing: .06em; text-transform: uppercase; color: var(--cc-ink-muted); background: transparent; border-bottom: 2px solid var(--cc-line); padding: 10px 12px; text-align: left; }
+.cc.cc-skin table.list td { padding: 10px 12px; border-bottom: 1px solid var(--cc-line); vertical-align: middle; background: transparent; }
+.cc.cc-skin table.list tr:last-child td { border-bottom: 0; }
+.cc.cc-skin table.list tbody tr:hover td { background: var(--cc-ground); }
+.cc.cc-skin table.list .num, .cc.cc-skin .num { text-align: right; font-variant-numeric: tabular-nums; }
+.cc.cc-skin tr.faded td { opacity: .55; }
+
+/* Forms */
+.cc.cc-skin input:not([type=checkbox]):not([type=radio]):not([type=hidden]), .cc.cc-skin select, .cc.cc-skin textarea {
+  font: 600 15px/20px var(--cc-font-body); color: var(--cc-ink); background: var(--cc-raised); border: 2px solid var(--cc-line); border-radius: var(--cc-radius-sm); padding: 8px 12px; min-height: 40px; }
+.cc.cc-skin input:focus-visible, .cc.cc-skin select:focus-visible, .cc.cc-skin textarea:focus-visible { outline: 3px solid var(--cc-focus); outline-offset: 2px; }
+.cc.cc-skin input[type=checkbox], .cc.cc-skin input[type=radio] { accent-color: var(--cc-red); width: 18px; height: 18px; }
+.cc.cc-skin label { font-weight: 700; }
+.cc.cc-skin .stack { display: grid; gap: var(--cc-space-2); }
+.cc.cc-skin details > summary { cursor: pointer; font-weight: 800; }
+.cc.cc-skin details.confirm[open] { background: var(--cc-ground); border-radius: var(--cc-radius-md); padding: var(--cc-space-2); }
+
+/* Figures strips become stat tiles */
+.cc.cc-skin .dash-figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: var(--cc-space-3); background: transparent; border: 0; box-shadow: none; padding: 0; }
+.cc.cc-skin .dash-figures > div { background: var(--cc-raised); border: 2px solid var(--cc-line); border-radius: var(--cc-radius-lg); padding: var(--cc-space-3) var(--cc-space-4); box-shadow: var(--cc-shadow-pop); }
+.cc.cc-skin .dash-figures b { display: block; font: 800 32px/34px var(--cc-font-display); font-variant-numeric: tabular-nums; color: var(--cc-ink); }
+.cc.cc-skin .dash-figures span { display: block; margin-top: var(--cc-space-1); font: 800 12px/16px var(--cc-font-body); letter-spacing: .06em; text-transform: uppercase; color: var(--cc-ink-muted); }
+.cc.cc-skin .dash-figures b.bad-text { color: var(--cc-red-text); }
+.cc.cc-skin .dash-figures b.good-text { color: var(--cc-pitch); }
+
+/* Pill filters */
+.cc.cc-skin .audiences { display: flex; flex-wrap: wrap; gap: var(--cc-space-2); margin: 0; }
+.cc.cc-skin .audiences a { --c: var(--cc-ink); --c-bg: var(--cc-raised); display: inline-flex; align-items: center; gap: var(--cc-space-2); min-height: 38px; padding: 0 var(--cc-space-4); border: 2px solid var(--cc-line); border-radius: var(--cc-radius-pill); background: var(--cc-raised); color: var(--cc-ink); font: 800 14px/1 var(--cc-font-body); text-decoration: none; box-shadow: var(--cc-shadow-pop); }
+.cc.cc-skin .audiences a::before { display: none; }
+.cc.cc-skin .audiences a.active { background: var(--cc-red); border-color: var(--cc-red); color: var(--cc-on-red); }
+
+/* Camp week grids on the booking screens */
+/* Week grids: fixed columns so every week lines up, day columns centred, row labels left */
+.cc.cc-skin table.list.camp-week { table-layout: fixed; min-width: 560px; }
+.cc.cc-skin table.list.camp-week th, .cc.cc-skin table.list.camp-week td { text-align: center; }
+.cc.cc-skin table.list.camp-week th:first-child, .cc.cc-skin table.list.camp-week td:first-child { text-align: left; width: 20%; font-weight: 800; }
+.cc.cc-skin table.list.camp-week th:last-child, .cc.cc-skin table.list.camp-week td:last-child { width: 14%; }
+.cc.cc-skin table.list.camp-week th .small { font: 800 15px/18px var(--cc-font-display); letter-spacing: 0; text-transform: none; color: var(--cc-ink); }
+.cc.cc-skin table.list.camp-week td { height: 48px; }
+.cc.cc-skin .camp-child .table-wrap { box-shadow: none; }
+.cc.cc-skin .camp-child .table-wrap + .table-wrap { margin-top: var(--cc-space-3); }
+.cc.cc-skin .camp-total p:not(.small), .cc.cc-skin .camp-subtotal { font: 800 22px/28px var(--cc-font-display); }
+.cc.cc-skin .camp-child { background: var(--cc-raised); border: 2px solid var(--cc-line); border-radius: var(--cc-radius-lg); box-shadow: var(--cc-shadow-pop); padding: var(--cc-space-4); }
+
+/* Camp list cards */
+.cc-camps { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--cc-space-3); }
+.cc-camp.past { opacity: .6; }
+.cc-camp h3 a { color: var(--cc-ink); text-decoration: none; }
+.cc-camp h3 a:hover { text-decoration: underline; }
+.cc-camp .big { font: 800 32px/32px var(--cc-font-display); font-variant-numeric: tabular-nums; }
+.cc-camp .foot { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--cc-space-2); }
+.cc-today { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--cc-space-3); background: var(--cc-sun); color: var(--cc-sun-on); border-radius: var(--cc-radius-lg); padding: var(--cc-space-3) var(--cc-space-4); box-shadow: var(--cc-shadow-pop); font-weight: 800; }
+.cc-today a { color: var(--cc-sun-on); }
+@media (prefers-reduced-motion: reduce) { .cc.cc-skin button, .cc.cc-skin .btn { transition: none; } }
+
+/* Ops' own .top header class and per-user club themes (html[data-theme]) must not leak in */
+.cc .cc-camp .top { background: transparent; color: inherit; min-height: 0; padding: 0; border: 0; flex-wrap: nowrap; }
+.cc.cc-skin h1, .cc.cc-skin h2, .cc .cc-title { border: 0; padding-left: 0; }
+
+/* Grid children may shrink: wide tables scroll inside their own panel instead of widening the page */
+.cc-page > *, .cc.cc-skin .card, .cc.cc-skin section { min-width: 0; }
+.cc.cc-skin .card .table-wrap { max-width: 100%; }
+
+/* Paris 2027 (6 Nov 2026) */
+.cc.paris .paris-teams { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: var(--space-3, .75rem); }
+.cc.paris .cc-stats { margin: var(--space-4, 1rem) 0; }
+.cc.paris .cc-staff { flex-wrap: wrap; }
+.cc.paris .cc-staff details { flex-basis: 100%; }
+.cc.paris .cc-staff details:not([open]) { flex-basis: auto; }
+.cc.paris .paris-users { gap: .5rem 1.25rem; flex-wrap: wrap; }
+.cc.paris td details[open] { min-width: 300px; }
+
+.cc.paris .paris-checks { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin-top: .25rem; font-weight: 600; }
+
+/* Quick camp-day editor (8 Dec 2026): views/camps/_bk.php */
+.cc .cc-bk { display: grid; gap: 4px; min-width: 0; }
+.cc .cc-bk-head { font-size: 13px; }
+.cc .cc-bk-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.cc .cc-bk-tools form { margin: 0; }
+.cc .cc-tog { min-height: 32px; padding: 0 10px; border-radius: var(--cc-radius-pill); border: 2px solid var(--cc-line); background: var(--cc-raised); color: var(--cc-ink-muted); font: 800 12.5px/1 var(--cc-font-body); cursor: pointer; white-space: nowrap; }
+.cc .cc-tog:hover { border-color: var(--cc-ink-muted); color: var(--cc-ink); }
+.cc .cc-tog.on { background: var(--cc-sky-soft); border-color: var(--cc-sky-ink); color: var(--cc-sky-ink); }
+.cc .cc-icowrap { position: relative; }
+.cc .cc-icowrap summary { list-style: none; }
+.cc .cc-icowrap summary::-webkit-details-marker { display: none; }
+.cc .cc-ico { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--cc-line); background: var(--cc-raised); color: var(--cc-ink); font: 800 16px/1 var(--cc-font-body); cursor: pointer; }
+.cc .cc-ico:hover { border-color: var(--cc-ink-muted); }
+.cc .cc-ico.on { background: var(--cc-sun-soft); border-color: var(--cc-sun-ink); color: var(--cc-sun-ink); }
+.cc .cc-ico.danger { color: var(--cc-red); font-size: 20px; }
+.cc .cc-icowrap .cc-pop { left: 0; right: auto; }
+.cc .cc-bk-money { font-size: 13px; color: var(--cc-ink-muted); display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
+.cc .cc-bk-money b { color: var(--cc-ink); font-size: 14px; }
+.cc .cc-bk-money .owes { color: var(--cc-red); font-weight: 800; }
+.cc .cc-bk-money .paid { color: var(--cc-sky-ink); font-weight: 800; }
+.cc .cc-bk-why { background: var(--cc-sun-soft); color: var(--cc-sun-ink); border-radius: var(--cc-radius-pill); padding: 1px 8px; font-weight: 800; font-size: 12px; }
+.cc .cc-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.cc .cc-row form, .cc .cc-inline { display: inline; margin: 0; }
+.cc .cc-wkd { position: relative; display: inline-block; }
+.cc .cc-wkd summary { list-style: none; cursor: pointer; }
+.cc .cc-wkd summary::-webkit-details-marker { display: none; }
+.cc .cc-week .wk.owes { box-shadow: 0 0 0 2px var(--cc-sun) inset; }
+.cc .cc-week .wk.add { cursor: pointer; border-style: dashed; }
+.cc .cc-week .wk.add:hover { border-color: var(--cc-red); color: var(--cc-red); }
+.cc .cc-wkadd { display: inline; margin: 0; }
+.cc .cc-wkd .cc-pop { left: 0; right: auto; }
+.cc .cc-reg .act { display: grid; gap: 6px; justify-items: end; }
+@media (max-width: 520px) { .cc .cc-reg .act { justify-items: start; } }
+
+/* compact stats on phones (8 Dec 2026) */
+@media (max-width: 760px) { .cc .cc-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .cc .cc-stat { padding: 8px 10px; min-height: 0; } .cc .cc-stat b { font-size: 20px; line-height: 1.1; } .cc .cc-stat span { font-size: 10.5px; letter-spacing: .02em; } }
+/* the register row already shows paid / to pay, so the editor's money line is only shown in pop-ups and the camp account */
+.cc .cc-reg .act > .cc-bk > .cc-bk-money { display: none; }
+
+/* Register filter chips (21 Dec 2026) */
+.cc-chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:.2rem 0 .9rem}
+.cc-chipf{display:inline-flex;align-items:center;gap:.35rem;padding:.3rem .7rem;border:1px solid rgba(127,127,127,.35);border-radius:999px;font-size:.88rem;text-decoration:none;color:inherit;background:transparent}
+.cc-chipf span{font-weight:700;opacity:.75}
+.cc-chipf.on{background:#d7262e;border-color:#d7262e;color:#fff}
+.cc-chipf.on span{opacity:1}
+
+/* 21 Dec 2026: the Arrived button is yellow, like the other camp buttons (green looked like they'd already arrived) */
+.cc-btn.sun { background: var(--cc-sun); border-color: var(--cc-sun); color: var(--cc-sun-on); }
+
+/* Camp price box: change several days at once (21 Dec 2026) */
+.cc-also { border: 0; padding: 0; margin: 0; display: grid; gap: 4px; max-height: 200px; overflow: auto; }
+.cc-also legend { font-weight: 800; font-size: 13px; margin-bottom: 4px; }
+.cc-mode { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+
+/* 21 Dec 2026: tighter register rows (actions on one line) and the filter chips no longer clash with each row's chips */
+.cc-chips{margin:0}
+nav.cc-chips{margin:.2rem 0 .9rem}
+.cc .cc-reg .chips{margin-top:4px}
+.cc .cc-week{margin-top:4px}
+@media (min-width: 761px) {
+  .cc .cc-reg { display: flex; padding: 8px 12px; gap: 4px 12px; align-items: center; }
+  .cc .cc-reg .who { flex: 1 1 260px; }
+  .cc .cc-list .cc-reg + .cc-reg { margin-top: 6px; }
+  .cc .cc-reg .act { display: flex; flex-direction: row; flex: 0 1 auto; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; }
+  .cc .cc-reg .act .cc-actrow { flex-wrap: nowrap; gap: 6px; }
+  .cc .cc-reg .act .cc-btn { min-height: 32px; padding: 0 10px; font-size: 13px; border-radius: var(--cc-radius-sm); white-space: nowrap; }
+  .cc .cc-reg .act > .cc-bk { display: flex; }
+  .cc .cc-reg .act .cc-bk-tools { flex-wrap: nowrap; }
+}
+
+/* 21 Dec 2026 (later): right-hand buttons in two tight rows: arrival and payment on top, day options underneath */
+@media (min-width: 761px) {
+  .cc .cc-reg .act { row-gap: 4px; max-width: 52%; }
+  .cc .cc-reg .act > .cc-bk { flex-basis: 100%; justify-content: flex-end; }
+  .cc .cc-reg .act > .cc-bk .cc-bk-tools { justify-content: flex-end; }
+  .cc .cc-reg .act .cc-tog, .cc .cc-reg .act .cc-ico { min-height: 30px; }
+}
