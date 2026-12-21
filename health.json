@@ -1,0 +1,23 @@
+{
+    "at": "2026-12-21 14:37:07",
+    "subject": "Ops nightly check: all clear",
+    "problems": [],
+    "errors": 0,
+    "serious": 0,
+    "error_groups": [],
+    "data": {
+        "ddref": 109,
+        "ddlive": 0,
+        "sales": 27,
+        "campover": 4,
+        "campacct": 5,
+        "twoclass": 1,
+        "invoices": 500,
+        "contact": 3
+    },
+    "deploys": {
+        "deployed": 4,
+        "failed": []
+    },
+    "text": "Ops nightly check, Mon 21 Dec 2026 14:37\n\nTO LOOK AT\nNothing.\n\nERRORS\nFirst check: the error logs are watched from now on, so tomorrow shows what's new.\n\nSCHEDULED JOBS\n  Mail sync                no report yet\n  Coach push reminders     no report yet\n  Autopilot                no report yet\n  DD confirmation emails   no report yet\n  GitHub autosave          no report yet\n  Payment reminders        no report yet\n  Sales closedown          no report yet\n  Dashboard history        no report yet\n  Deploys from GitHub      ok, just now\n\nDEPLOYS (last 24 hours)\n4 deployed, 0 refused or rolled back.\n\nDATA CHECK\nhttps://ops.catalansoccer.com/reports/data-check\n  DD reference doesn't match the CS number             109\n  Paying by Direct Debit but not marked Live DD        0\n  Duplicate sales                                      27\n  Camp days paid more than they cost                   4\n  Camp days paid from the account but recorded as cash 5\n  Children in two classes at the same time             1\n  Invoices that don't add up                           500\n  Members with no phone or no email                    3\n\n(Sent by ops_app/cron/health.php each morning. Errors are counted since the previous check.)\n"
+}
