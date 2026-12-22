@@ -199,3 +199,94 @@
   });
   window.addEventListener('resize', () => { if (!box.hidden && field) place(); });
 })();
+// Ops Mail (22 Dec 2026): "✨ Draft a reply". Ops writes a suggested reply; it goes above the signature and the
+// quoted email, staff check it and press Send themselves. Nothing is sent from here.
+(() => {
+  const box = document.getElementById('mx-ai');
+  const form = document.getElementById('mx-compose');
+  const body = document.getElementById('mx-body');
+  if (!box || !form || !body) return;
+  const go = document.getElementById('mx-ai-go');
+  const steer = document.getElementById('mx-ai-steer');
+  const status = document.getElementById('mx-ai-status');
+  const notesBox = document.getElementById('mx-ai-notes');
+  const idInput = document.getElementById('mx-ai-id');
+  const csrf = form.querySelector('input[name="_csrf"]');
+  // What the box starts with (the signature and the quoted email): the draft goes above it
+  const tail = body.value.replace(/^\s+/, '');
+  let lastDraft = '';
+  let busy = false;
+  const say = (text, bad) => {
+    status.hidden = !text;
+    status.textContent = text || '';
+    status.classList.toggle('bad', !!bad);
+  };
+  const typedAbove = () => {
+    const v = body.value;
+    const head = v.endsWith(tail) ? v.slice(0, v.length - tail.length) : v;
+    return head.trim();
+  };
+  const run = async () => {
+    if (busy) return;
+    const mine = typedAbove();
+    if (mine && mine !== lastDraft.trim() && !window.confirm('Replace what you\'ve written with the draft?')) return;
+    busy = true;
+    go.disabled = true;
+    const started = Date.now();
+    say('Writing a draft… this usually takes 10 to 30 seconds.');
+    const tick = setInterval(() => say('Writing a draft… ' + Math.round((Date.now() - started) / 1000) + 's'), 1000);
+    try {
+      const fd = new FormData();
+      fd.append('_csrf', csrf ? csrf.value : '');
+      fd.append('steer', steer ? steer.value : '');
+      const res = await fetch('/mail/m/' + box.dataset.msg + '/draft', { method: 'POST', body: fd, headers: { Accept: 'application/json' }, credentials: 'same-origin' });
+      let data = null;
+      try { data = await res.json(); } catch (e) { data = null; }
+      clearInterval(tick);
+      if (!data || !data.ok) {
+        say((data && data.error) || (res.status === 419 ? 'Your session expired: refresh the page and try again.' : 'The draft didn\'t work. Try again, or write the reply yourself.'), true);
+        return;
+      }
+      lastDraft = data.draft;
+      const rest = body.value.endsWith(tail) ? tail : body.value.replace(/^\s+/, '');
+      body.value = data.draft + '\n\n' + rest;
+      idInput.value = String(data.id || '');
+      body.focus();
+      body.setSelectionRange(0, 0);
+      body.scrollTop = 0;
+      say(data.gaps ? 'Draft added. It has ' + data.gaps + ' [gap' + (data.gaps === 1 ? '' : 's') + '] for you to fill in. Check it all before you press Send.'
+        : 'Draft added. Check it before you press Send.');
+      notesBox.replaceChildren();
+      if (data.notes && data.notes.length) {
+        const h = document.createElement('b');
+        h.textContent = data.practice ? 'Practice draft (test copy):' : 'Things to check:';
+        const ul = document.createElement('ul');
+        data.notes.forEach((n) => { const li = document.createElement('li'); li.textContent = n; ul.appendChild(li); });
+        notesBox.append(h, ul);
+        notesBox.hidden = false;
+      } else {
+        notesBox.hidden = true;
+      }
+      go.textContent = '↻ Draft again';
+    } catch (e) {
+      clearInterval(tick);
+      say('Couldn\'t reach Ops. Check your connection and try again.', true);
+    } finally {
+      busy = false;
+      go.disabled = false;
+    }
+  };
+  go.addEventListener('click', run);
+  if (steer) steer.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); run(); } });
+  // A draft with [gaps] still in it gets one check before it goes
+  form.addEventListener('submit', (ev) => {
+    if (!idInput.value) return;
+    const head = typedAbove();
+    const gaps = head.match(/\[[^\]\n]{2,200}\]/g);
+    if (gaps && !window.confirm('The email still has ' + gaps.length + ' bit' + (gaps.length === 1 ? '' : 's') + ' in [square brackets] to fill in, e.g. ' + gaps[0] + '. Send it anyway?')) {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+    }
+  }, true);
+  if (box.dataset.auto === '1') run();
+})();

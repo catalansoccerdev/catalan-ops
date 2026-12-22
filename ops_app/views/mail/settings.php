@@ -67,3 +67,30 @@
     </form>
   </details>
 </section>
+
+<?php if (!empty($ai)): $admin = Auth::isAdmin(); ?>
+<section class="card" id="ai-drafts">
+  <div class="card-head"><h2>AI reply drafts</h2></div>
+  <p class="hint">On a reply, “✨ Draft a reply” writes a suggested answer from the emails, the customer's account (classes, invoices, payments, Direct Debit, camps, 1-1s, recent notes and calls), our terms and the notes below. Staff read it, fill in any [gaps] and press Send themselves: nothing is sent on its own. Addresses, phone numbers, dates of birth, medical details, card and bank numbers aren't given to the AI.</p>
+  <ul class="mx-ai-facts">
+    <li><?= $ai['on'] ? '<span class="badge good">On</span>' : '<span class="badge">Off</span>' ?>
+      <?= $ai['has_key'] ? 'Uses the AI key from AI writing on the Player reports page.' : '<b>No AI key yet:</b> an admin adds it under AI writing on <a href="/player-reports#ai">Player reports</a> (the drafts use the same one).' ?></li>
+    <li>Last 30 days: <?= (int) $ai['made'] ?> draft<?= $ai['made'] === 1 ? '' : 's' ?> written, <?= (int) $ai['used'] ?> used in an email that was sent<?= $ai['failed'] ? ', ' . (int) $ai['failed'] . ' didn\'t work' : '' ?>.</li>
+    <li>Terms: <?php if ($ai['terms']['text'] !== ''): ?>read from <a href="<?= e(MDRAFT_TERMS_URL) ?>" target="_blank" rel="noopener">www.catalansoccer.com/terms</a> on <?= e(fdate($ai['terms']['at'], 'j M Y \a\t H:i')) ?> (<?= number_format(str_word_count($ai['terms']['text'])) ?> words). They're read again every 7 days.<?php else: ?><b>not read yet</b><?= $ai['terms']['error'] ? ': ' . e($ai['terms']['error']) : '' ?><?php endif; ?></li>
+  </ul>
+  <?php if ($ai['terms']['text'] !== ''): ?>
+    <details class="mx-boxset"><summary>See the terms text the drafts use</summary><pre class="mx-ai-terms"><?= e($ai['terms']['text']) ?></pre></details>
+  <?php endif; ?>
+  <form method="post" action="/mail/ai/terms" class="inline-form"><?= csrf_field() ?><button class="small">Read the terms again now</button></form>
+  <?php if ($admin): ?>
+    <form method="post" action="/mail/ai/settings" class="stack mx-ai-set"><?= csrf_field() ?>
+      <label class="inline"><input type="checkbox" name="on" value="1" <?= $ai['on'] ? 'checked' : '' ?>> Show “✨ Draft reply” in Ops Mail</label>
+      <label>Other things the drafts should know <span class="hint">(facts and house rules that aren't on the terms page, one per line<?= $ai['notes_default'] ? '; this is the starting text' : '' ?>)</span>
+        <textarea name="notes" rows="9"><?= e($ai['notes']) ?></textarea></label>
+      <button class="small primary">Save</button>
+    </form>
+  <?php else: ?>
+    <details class="mx-boxset"><summary>Other things the drafts know</summary><pre class="mx-ai-terms"><?= e($ai['notes']) ?></pre><p class="hint">An admin can change these.</p></details>
+  <?php endif; ?>
+</section>
+<?php endif; ?>

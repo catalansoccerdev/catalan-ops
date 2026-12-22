@@ -413,6 +413,7 @@ function mail_compose(): void
         'title' => $replyId ? 'Reply' : ($fwdId ? 'Forward' : 'New email'), 'boxes' => $boxes, 'box' => $box,
         'to' => $to, 'cc' => $cc, 'bcc' => $bcc ?? '', 'subject' => $subject, 'body' => $body, 'replyId' => $replyId, 'fwdId' => $fwdId,
         'fwdAtts' => $fwdAtts, 'family' => $family, 'parent' => $parent, 'child' => $child,
+        'aiOn' => $replyId && function_exists('mdraft_on') && mdraft_on(), 'aiAuto' => (int) input('ai', 0) === 1,
         'templates' => Db::all('SELECT id, name, subject, body FROM mail_templates ORDER BY sort, name'),
     ]);
 }
@@ -527,7 +528,10 @@ function mail_send(): void
             'body' => mb_substr('Email sent from ' . mx_box_address($box) . ' to ' . $toLine . ': "' . $subject . '"'
                 . (function_exists('mail_note_text') ? mail_note_text($text, $sentId) : ''), 0, 5000)]);
     }
-    audit('mail_sent', $familyId ? 'family' : null, $familyId ? (int) $familyId : null, ['from' => mx_box_address($box), 'to' => $toLine]);
+    if (($draftId = (int) input('ai_draft_id', 0)) && function_exists('mdraft_mark_used')) {
+        mdraft_mark_used($draftId, $sentId ?: null);
+    }
+    audit('mail_sent', $familyId ? 'family' : null, $familyId ? (int) $familyId : null, ['from' => mx_box_address($box), 'to' => $toLine] + ($draftId ? ['ai_draft' => $draftId] : []));
     flash('Email sent to ' . $toLine . '.');
     $after = (string) input('after', '');
     redirect($after !== '' && str_starts_with($after, '/') && !str_starts_with($after, '//') ? $after : ($reply ? '/mail/m/' . (int) $reply['id'] : '/mail?b=' . (int) $box['id']));
@@ -548,7 +552,8 @@ function mail_settings(): void
     }
     unset($b);
     render('mail/settings', ['title' => 'Mail settings', 'boxes' => $boxes, 'staff' => mail_staff(),
-        'templates' => Db::all('SELECT * FROM mail_templates ORDER BY sort, name')]);
+        'templates' => Db::all('SELECT * FROM mail_templates ORDER BY sort, name'),
+        'ai' => function_exists('mdraft_settings_data') ? mdraft_settings_data() : null]);
 }
 
 /** POST /mail/settings/box/{id} — admins change anything; a personal box's owner can change its name and signature. */

@@ -471,6 +471,10 @@ $router->post('/mail/bulk', 'mail_bulk');
 $router->post('/mail/undo', 'mail_undo');
 $router->post('/mail/read-all', 'mail_read_all');
 $router->get('/mail/lookup', 'mail_lookup');
+// AI reply drafts (22 Dec 2026, controllers/maildraft.php): staff edit and send them; nothing is sent on its own
+$router->post('/mail/m/{id}/draft', 'mail_ai_draft');
+$router->post('/mail/ai/settings', 'mail_ai_settings_save');
+$router->post('/mail/ai/terms', 'mail_ai_terms_refresh');
 // Dream Team cards: card catalogue, print batches and codes (controllers/dtcards.php, 14 Nov 2026)
 $router->get('/cards', 'dreamteam_index');
 $router->get('/cards/new', 'dreamteam_design_new');

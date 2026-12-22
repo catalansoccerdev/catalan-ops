@@ -22,6 +22,9 @@ $listUrl = url('/mail', ['b' => $box['id'], 'f' => $m['folder_id']]);
 
 <div class="mx-actions">
   <a class="btn primary" href="/mail/compose?reply=<?= (int) $latest['id'] ?>">↩ Reply</a>
+  <?php if (function_exists('mdraft_on') && mdraft_on()): ?>
+    <a class="btn mx-ai-btn" href="/mail/compose?reply=<?= (int) $latest['id'] ?>&amp;ai=1" title="Opens the reply with a suggested answer written from <?= $family ? 'the account, ' : '' ?>our terms and the emails. You check it and send it.">✨ Draft reply</a>
+  <?php endif; ?>
   <a class="btn" href="/mail/compose?reply=<?= (int) $latest['id'] ?>&amp;all=1">↩↩ Reply all</a>
   <a class="btn" href="/mail/compose?fwd=<?= (int) $latest['id'] ?>">↪ Forward</a>
   <?php if (!$done): ?>

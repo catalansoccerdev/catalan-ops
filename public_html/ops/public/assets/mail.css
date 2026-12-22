@@ -125,3 +125,17 @@
 .mx-ac-name { font-weight: 600; }
 .mx-ac-sub { color: var(--muted); font-size: .85rem; }
 .mx-ac-none { padding: .45rem .6rem; color: var(--muted); font-size: .9rem; }
+/* AI reply drafts (22 Dec 2026) */
+.mx-ai { border: 1px solid #e3d9ff; background: #faf7ff; border-radius: 8px; padding: .6rem .75rem; }
+.mx-ai-row { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+.mx-ai-row input { flex: 1 1 18rem; min-width: 12rem; }
+.mx-ai .hint { margin: .35rem 0 0; }
+.mx-ai-warn { color: #8a5a00; }
+.mx-ai-status { font-weight: 600; }
+.mx-ai-status.bad { color: #b3261e; }
+.mx-ai-notes { margin-top: .4rem; background: #fff8e1; border: 1px solid #f1d98a; border-radius: 6px; padding: .45rem .65rem; font-size: .9em; }
+.mx-ai-notes ul { margin: .25rem 0 0 1.1rem; padding: 0; }
+.mx-ai-btn { border-color: #b9a4f5; }
+.mx-ai-terms { white-space: pre-wrap; max-height: 24rem; overflow: auto; font-size: .85em; background: #f7f7f9; padding: .6rem; border-radius: 6px; }
+.mx-ai-facts { margin: .3rem 0 .6rem 1.1rem; padding: 0; }
+.mx-ai-set { margin-top: .75rem; }
