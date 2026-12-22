@@ -1,23 +1,57 @@
 {
-    "result": "up_to_date",
-    "head": "aba1ec8905684f0ca40e688913dfec9048f671ed",
-    "origin": "aba1ec8905684f0ca40e688913dfec9048f671ed",
+    "result": "deployed",
+    "head": "4ebf4ae150270c3354a5e152743ea1ff15a7eb50",
+    "origin": "4ebf4ae150270c3354a5e152743ea1ff15a7eb50",
+    "files": [
+        "ops_app/controllers/stripecheck.php",
+        "ops_app/cron/health.php",
+        "ops_app/routes.php",
+        "ops_app/views/reports/_tabs.php",
+        "ops_app/views/reports/reconcile.php",
+        "ops_app/views/reports/stripe.php",
+        "public_html/ops/public/assets/app.css"
+    ],
+    "pages": {
+        "ops /": "ok",
+        "ops /families": "ok",
+        "ops /families/{id}": "ok",
+        "ops /classes": "ok",
+        "ops /classes/{id}": "ok",
+        "ops /invoices": "ok",
+        "ops /camps": "ok",
+        "account /account": "ok",
+        "cards /cards": "ok",
+        "ops /reports/stripe": "ok",
+        "ops /reports/unpaid": "ok",
+        "ops /reports/attendance": "ok",
+        "ops /reports/failed-dd": "ok",
+        "ops /reports/lapsed": "ok",
+        "ops /reports/lapses": "ok",
+        "ops /reports/class-check": "ok",
+        "ops /reports/data-check": "ok",
+        "ops /reports/sales-closedown": "ok",
+        "ops /reports/payment-reminders": "ok",
+        "ops /reports/autopilot": "ok",
+        "ops /reports/at-risk": "ok",
+        "ops /reports/reconcile": "ok",
+        "ops /reports/forecast": "ok"
+    },
+    "warnings": [],
     "last_deploy": {
-        "at": "2026-12-22 14:23:15",
-        "origin": "aba1ec8905684f0ca40e688913dfec9048f671ed",
-        "head": "aba1ec8905684f0ca40e688913dfec9048f671ed",
+        "at": "2026-12-22 15:24:48",
+        "origin": "4ebf4ae150270c3354a5e152743ea1ff15a7eb50",
+        "head": "4ebf4ae150270c3354a5e152743ea1ff15a7eb50",
         "files": [
-            "ops_app/controllers/mail.php",
-            "ops_app/controllers/maildraft.php",
+            "ops_app/controllers/stripecheck.php",
+            "ops_app/cron/health.php",
             "ops_app/routes.php",
-            "ops_app/views/mail/compose.php",
-            "ops_app/views/mail/settings.php",
-            "ops_app/views/mail/show.php",
-            "public_html/ops/public/assets/mail.css",
-            "public_html/ops/public/assets/mail.js"
+            "ops_app/views/reports/_tabs.php",
+            "ops_app/views/reports/reconcile.php",
+            "ops_app/views/reports/stripe.php",
+            "public_html/ops/public/assets/app.css"
         ],
-        "backup": "20261222-142304-aba1ec8"
+        "backup": "20261222-152405-4ebf4ae"
     },
     "last_failure": null,
-    "published_at": "2026-12-22 14:24:04"
+    "published_at": "2026-12-22 15:24:48"
 }
