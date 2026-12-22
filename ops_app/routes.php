@@ -222,6 +222,11 @@ $router->get('/reports/autopilot', 'report_autopilot');
 $router->post('/reports/autopilot', 'report_autopilot_post');
 $router->get('/reports/at-risk', 'report_at_risk');
 $router->get('/reports/reconcile', 'report_reconcile');
+// Stripe reconciliation (22 Dec 2026, controllers/stripecheck.php): read only, nothing changes in Stripe
+$router->get('/reports/stripe', 'report_stripe');
+$router->get('/reports/stripe/csv', 'report_stripe_csv');
+$router->post('/reports/stripe/sync', 'report_stripe_sync');
+$router->post('/reports/stripe/sort', 'report_stripe_sort');
 $router->post('/reports/reconcile', 'report_reconcile_save');
 $router->get('/reports/forecast', 'report_forecast');
 $router->post('/reports/forecast', 'report_forecast_save');

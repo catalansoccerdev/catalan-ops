@@ -12,5 +12,6 @@
   <a href="/reports/autopilot" class="<?= $p === '/reports/autopilot' ? 'active' : '' ?>">Autopilot</a>
   <a href="/reports/at-risk" class="<?= $p === '/reports/at-risk' ? 'active' : '' ?>">At risk</a>
   <?php if (Auth::canSeeFinance()): ?><a href="/reports/reconcile" class="<?= $p === '/reports/reconcile' ? 'active' : '' ?>">Reconciliation</a>
+  <a href="/reports/stripe" class="<?= $p === '/reports/stripe' ? 'active' : '' ?>">Stripe</a>
   <a href="/reports/forecast" class="<?= $p === '/reports/forecast' ? 'active' : '' ?>">Forecast</a><?php endif; ?>
 </nav>

@@ -269,6 +269,41 @@ if (function_exists('sd_to_sort_count')) {
     }
 }
 
+/* ---- Stripe (controllers/stripecheck.php): check with Stripe, then what's still to sort ---- */
+if (function_exists('strc_sync') && function_exists('ops_is_test') && !ops_is_test()) {
+    $lines = [];
+    try {
+        if (strc_accounts()) {
+            $sync = strc_sync();
+            if (!$sync['ok']) {
+                $lines[] = '  Couldn\'t check Stripe: ' . ($sync['error'] ?? '');
+                $problems[] = 'the Stripe check couldn\'t run';
+            }
+            $day = (array) Db::one("SELECT COUNT(*) n, COALESCE(SUM(captured_amount), 0) t FROM stripe_txn WHERE status = 'succeeded' AND captured = 1 AND created_at >= NOW() - INTERVAL 1 DAY");
+            $lines[] = '  Taken through Stripe in the last day: ' . (int) ($day['n'] ?? 0) . ' (' . money((float) ($day['t'] ?? 0)) . ').';
+            $open = strc_to_sort();
+            if ($open) {
+                $lines[] = '  To sort: ' . count($open) . ' (Reports > Stripe)';
+                foreach (array_slice($open, 0, 8) as $t) {
+                    // No names here: this report is also kept on GitHub (deploy-status, health.json)
+                    $lines[] = '    ' . fdate((string) $t['created_at'], 'j M') . ' ' . money((float) ($t['captured'] ? $t['captured_amount'] : $t['amount'])) . ' '
+                        . (STRC_KINDS[$t['kind']] ?? $t['kind']) . ($t['family_id'] ? ' (CS' . (int) $t['legacy_id'] . ')' : '') . ': ' . (STRC_PROBLEMS[$t['state']] ?? $t['state']);
+                }
+                $serious = array_filter($open, fn ($t) => in_array($t['state'], ['dispute', 'unknown', 'missing'], true));
+                if ($serious) {
+                    $problems[] = count($serious) . ' Stripe payment' . (count($serious) === 1 ? '' : 's') . ' to sort';
+                }
+            }
+        }
+    } catch (Throwable $e) {
+        $lines[] = '  The Stripe check couldn\'t run: ' . $e->getMessage();
+    }
+    if ($lines) {
+        array_unshift($lines, 'https://ops.catalansoccer.com/reports/stripe');
+        $sections['STRIPE'] = $lines;
+    }
+}
+
 /* ---- Parent account payments (controllers/portalpay.php): switch, what would show, paid in the last day ---- */
 if (function_exists('portal_pay_preview')) {
     try {

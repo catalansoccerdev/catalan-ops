@@ -59,6 +59,20 @@ $diff = function (?float $a, float $b): string {
   <?php else: ?><p class="small muted">No Smart Debit uploads this month.</p><?php endif; ?>
 </section>
 </div>
+<?php if (function_exists('strc_month_summary')): $st = strc_month_summary($r['month']); ?>
+<section class="card">
+  <h2>Stripe (card online)</h2>
+  <table class="list">
+    <tr><td>Taken through Stripe (<?= (int) ($st['n'] ?? 0) ?> payments)</td><td class="num"><?= money((float) ($st['gross'] ?? 0)) ?></td></tr>
+    <tr><td>Stripe fees</td><td class="num"><?= money((float) ($st['fee'] ?? 0)) ?></td></tr>
+    <tr><td>Refunded</td><td class="num"><?= money((float) ($st['refunded'] ?? 0)) ?></td></tr>
+    <tr><td>Paid into the bank this month</td><td class="num"><?= money((float) ($st['paid_out'] ?? 0)) ?></td></tr>
+    <tr><td>Recorded on invoices in Ops from Stripe</td><td class="num"><?= money($r['ops_stripe']) ?></td></tr>
+    <tr><td><b>To sort</b></td><td class="num"><?= $st['to_sort'] ? '<span class="badge bad">' . (int) $st['to_sort'] . '</span>' : '<span class="badge good">None</span>' ?></td></tr>
+  </table>
+  <p class="small muted">Every Stripe payment matched to Ops, payouts and the CSV are on <a href="/reports/stripe?month=<?= e($r['month']) ?>">Reports → Stripe</a><?= !empty($st['checked_at']) ? ' (last checked ' . e(fdate((string) $st['checked_at'], 'j M H:i')) . ')' : '' ?>.</p>
+</section>
+<?php endif; ?>
 <section class="card">
   <h2>Statement totals for <?= e(date('F Y', strtotime($r['from']))) ?></h2>
   <form method="post" action="/reports/reconcile" class="inline-form"><?= csrf_field() ?><input type="hidden" name="month" value="<?= e($r['month']) ?>">
