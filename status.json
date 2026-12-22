@@ -1,22 +1,7 @@
 {
-    "result": "deployed",
+    "result": "up_to_date",
     "head": "5863679d51801beefe265316896371b0f737f7ae",
     "origin": "5863679d51801beefe265316896371b0f737f7ae",
-    "files": [
-        "ops_app/cron/testcopy.php"
-    ],
-    "pages": {
-        "ops /": "ok",
-        "ops /families": "ok",
-        "ops /families/{id}": "ok",
-        "ops /classes": "ok",
-        "ops /classes/{id}": "ok",
-        "ops /invoices": "ok",
-        "ops /camps": "ok",
-        "account /account": "ok",
-        "cards /cards": "ok"
-    },
-    "warnings": [],
     "last_deploy": {
         "at": "2026-12-22 13:53:14",
         "origin": "5863679d51801beefe265316896371b0f737f7ae",
@@ -27,5 +12,5 @@
         "backup": "20261222-135304-5863679"
     },
     "last_failure": null,
-    "published_at": "2026-12-22 13:53:14"
+    "published_at": "2026-12-22 13:54:04"
 }
