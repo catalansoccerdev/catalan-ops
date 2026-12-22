@@ -1,16 +1,33 @@
 {
-    "result": "up_to_date",
-    "head": "5863679d51801beefe265316896371b0f737f7ae",
-    "origin": "5863679d51801beefe265316896371b0f737f7ae",
+    "result": "deployed",
+    "head": "47133c5c989f2e66b77a956be2d3ea4d897590c1",
+    "origin": "47133c5c989f2e66b77a956be2d3ea4d897590c1",
+    "files": [
+        "ops_app/cron/testcopy.php",
+        "public_html/ops/public/.htaccess"
+    ],
+    "pages": {
+        "ops /": "ok",
+        "ops /families": "ok",
+        "ops /families/{id}": "ok",
+        "ops /classes": "ok",
+        "ops /classes/{id}": "ok",
+        "ops /invoices": "ok",
+        "ops /camps": "ok",
+        "account /account": "ok",
+        "cards /cards": "ok"
+    },
+    "warnings": [],
     "last_deploy": {
-        "at": "2026-12-22 13:53:44",
-        "origin": "5863679d51801beefe265316896371b0f737f7ae",
-        "head": "5863679d51801beefe265316896371b0f737f7ae",
+        "at": "2026-12-22 14:00:28",
+        "origin": "47133c5c989f2e66b77a956be2d3ea4d897590c1",
+        "head": "47133c5c989f2e66b77a956be2d3ea4d897590c1",
         "files": [
-            "ops_app/cron/testcopy.php"
+            "ops_app/cron/testcopy.php",
+            "public_html/ops/public/.htaccess"
         ],
-        "backup": "20261222-135341-5863679"
+        "backup": "20261222-140008-47133c5"
     },
     "last_failure": null,
-    "published_at": "2026-12-22 13:54:03"
+    "published_at": "2026-12-22 14:00:28"
 }
