@@ -1,8 +1,40 @@
 {
-    "result": "up_to_date",
-    "head": "0cd90e0ede7a8729566d602209bc083963c08efd",
-    "origin": "0cd90e0ede7a8729566d602209bc083963c08efd",
-    "last_deploy": null,
+    "result": "deployed",
+    "head": "5863679d51801beefe265316896371b0f737f7ae",
+    "origin": "5863679d51801beefe265316896371b0f737f7ae",
+    "files": [
+        "ops_app/cron/testcopy.php"
+    ],
+    "pages": {
+        "ops /": "PDOException: SQLSTATE[42S02]: Base table or view not found: 1146 Table 'catalans_opstest.users' doesn't exist @Db.php:35",
+        "ops /families": "PDOException: SQLSTATE[42S02]: Base table or view not found: 1146 Table 'catalans_opstest.users' doesn't exist @Db.php:35",
+        "ops /families/{id}": "PDOException: SQLSTATE[42S02]: Base table or view not found: 1146 Table 'catalans_opstest.users' doesn't exist @Db.php:35",
+        "ops /classes": "PDOException: SQLSTATE[42S02]: Base table or view not found: 1146 Table 'catalans_opstest.users' doesn't exist @Db.php:35",
+        "ops /classes/{id}": "PDOException: SQLSTATE[42S02]: Base table or view not found: 1146 Table 'catalans_opstest.users' doesn't exist @Db.php:35",
+        "ops /invoices": "PDOException: SQLSTATE[42S02]: Base table or view not found: 1146 Table 'catalans_opstest.users' doesn't exist @Db.php:35",
+        "ops /camps": "PDOException: SQLSTATE[42S02]: Base table or view not found: 1146 Table 'catalans_opstest.users' doesn't exist @Db.php:35",
+        "account /account": "ok",
+        "cards /cards": "HTTP 500"
+    },
+    "warnings": [
+        "ops / was already failing before this deploy: PDOException: SQLSTATE[42S02]: Base table or view not found: 1146 Table 'catalans_opstest.users' doesn't exist @Db.php:35",
+        "ops /families was already failing before this deploy: PDOException: SQLSTATE[42S02]: Base table or view not found: 1146 Table 'catalans_opstest.users' doesn't exist @Db.php:35",
+        "ops /families/{id} was already failing before this deploy: PDOException: SQLSTATE[42S02]: Base table or view not found: 1146 Table 'catalans_opstest.users' doesn't exist @Db.php:35",
+        "ops /classes was already failing before this deploy: PDOException: SQLSTATE[42S02]: Base table or view not found: 1146 Table 'catalans_opstest.users' doesn't exist @Db.php:35",
+        "ops /classes/{id} was already failing before this deploy: PDOException: SQLSTATE[42S02]: Base table or view not found: 1146 Table 'catalans_opstest.users' doesn't exist @Db.php:35",
+        "ops /invoices was already failing before this deploy: PDOException: SQLSTATE[42S02]: Base table or view not found: 1146 Table 'catalans_opstest.users' doesn't exist @Db.php:35",
+        "ops /camps was already failing before this deploy: PDOException: SQLSTATE[42S02]: Base table or view not found: 1146 Table 'catalans_opstest.users' doesn't exist @Db.php:35",
+        "cards /cards was already failing before this deploy: HTTP 500"
+    ],
+    "last_deploy": {
+        "at": "2026-12-22 13:53:44",
+        "origin": "5863679d51801beefe265316896371b0f737f7ae",
+        "head": "5863679d51801beefe265316896371b0f737f7ae",
+        "files": [
+            "ops_app/cron/testcopy.php"
+        ],
+        "backup": "20261222-135341-5863679"
+    },
     "last_failure": null,
-    "published_at": "2026-12-22 13:51:03"
+    "published_at": "2026-12-22 13:53:44"
 }
