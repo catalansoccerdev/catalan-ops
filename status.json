@@ -1,32 +1,7 @@
 {
-    "result": "deployed",
+    "result": "up_to_date",
     "head": "aba1ec8905684f0ca40e688913dfec9048f671ed",
     "origin": "aba1ec8905684f0ca40e688913dfec9048f671ed",
-    "files": [
-        "ops_app/controllers/mail.php",
-        "ops_app/controllers/maildraft.php",
-        "ops_app/routes.php",
-        "ops_app/views/mail/compose.php",
-        "ops_app/views/mail/settings.php",
-        "ops_app/views/mail/show.php",
-        "public_html/ops/public/assets/mail.css",
-        "public_html/ops/public/assets/mail.js"
-    ],
-    "pages": {
-        "ops /": "ok",
-        "ops /families": "ok",
-        "ops /families/{id}": "ok",
-        "ops /classes": "ok",
-        "ops /classes/{id}": "ok",
-        "ops /invoices": "ok",
-        "ops /camps": "ok",
-        "account /account": "ok",
-        "cards /cards": "ok",
-        "ops /mail": "ok",
-        "ops /mail/compose": "ok",
-        "ops /mail/settings": "ok"
-    },
-    "warnings": [],
     "last_deploy": {
         "at": "2026-12-22 14:23:15",
         "origin": "aba1ec8905684f0ca40e688913dfec9048f671ed",
@@ -44,5 +19,5 @@
         "backup": "20261222-142304-aba1ec8"
     },
     "last_failure": null,
-    "published_at": "2026-12-22 14:23:15"
+    "published_at": "2026-12-22 14:24:04"
 }
