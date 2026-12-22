@@ -122,7 +122,7 @@ $amount = fn (array $t): string => money((float) ($t['captured'] ? $t['captured_
       <details class="mx-boxset">
         <summary><b><?= money((float) $p['amount']) ?></b> on <?= e(fdate((string) $p['arrival_date'], 'D j M')) ?>
           <?= $p['status'] !== 'paid' ? '<span class="badge warn">' . e(str_replace('_', ' ', (string) $p['status'])) . '</span>' : '' ?>
-          <span class="muted small"><?= (int) count($p['lines']) ?> payment<?= count($p['lines']) === 1 ? '' : 's' ?>, <?= money((float) $p['gross']) ?> taken, <?= money((float) $p['fees']) ?> fees<?= (float) $p['refunds'] != 0 ? ', ' . money(abs((float) $p['refunds'])) . ' refunded' : '' ?><?= (float) $p['other'] != 0 ? ', ' . money((float) $p['other']) . ' other' : '' ?></span></summary>
+          <span class="muted small"><?= (int) count($p['lines']) ?> payment<?= count($p['lines']) === 1 ? '' : 's' ?>, <?= money((float) $p['gross']) ?> taken, <?= money((float) $p['fees']) ?> fees<?= (float) $p['refunds'] != 0 ? ', ' . money(abs((float) $p['refunds'])) . ' refunded' : '' ?><?= (float) $p['other'] != 0 ? ', ' . money(abs((float) $p['other'])) . ((float) $p['other'] < 0 ? ' other Stripe charges' : ' other') : '' ?></span></summary>
         <table class="list small">
           <?php foreach ($p['lines'] as $t): ?>
             <tr><td><?= e(fdate((string) $t['created_at'], 'j M')) ?></td><td><?= $t['family_id'] ? '<a href="/families/' . (int) $t['family_id'] . '">' . e((string) $t['family']) . '</a>' : e((string) ($t['name'] ?: $t['email'])) ?></td>
