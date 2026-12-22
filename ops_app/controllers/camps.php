@@ -249,6 +249,15 @@ function camps_register(): void
     if ($q !== '') {
         $rows = array_values(array_filter($rows, fn($r) => stripos($r['first_name'] . ' ' . $r['last_name'] . ' ' . $r['parent'], $q) !== false));
     }
+    // 22 Dec 2026 (Matt): sort the register. The choice is remembered for this login until changed.
+    $sort = (string) input('sort', '');
+    if (isset(CAMP_REGISTER_SORTS[$sort])) {
+        $_SESSION['camp_register_sort'] = $sort;
+    } else {
+        $sort = (string) ($_SESSION['camp_register_sort'] ?? 'surname');
+        $sort = isset(CAMP_REGISTER_SORTS[$sort]) ? $sort : 'surname';
+    }
+    $rows = camp_register_sort($rows, $sort);
     $closed = (bool) Db::value('SELECT 1 FROM camp_closed_dates WHERE day = ?', [$day]);
     $prev = date('Y-m-d', strtotime($day . (date('N', strtotime($day)) == 1 ? ' -3 days' : ' -1 day')));
     $next = date('Y-m-d', strtotime($day . (date('N', strtotime($day)) == 5 ? ' +3 days' : ' +1 day')));
@@ -268,7 +277,43 @@ function camps_register(): void
             $weekBk[(int) $wb['child_id']][$wb['day']] = function_exists('camp_bk_prep') ? camp_bk_prep($wb) : $wb; // 8 Dec 2026: tap a day on the strip to edit it
         }
     }
-    render('camps/register', compact('day', 'camp', 'rows', 'sum', 'showCancelled', 'q', 'closed', 'prev', 'next', 'week', 'weekClosed', 'weekBooked', 'weekBk') + ['title' => 'Camp register · ' . fdate($day, 'D j M')]);
+    render('camps/register', compact('day', 'camp', 'rows', 'sum', 'showCancelled', 'q', 'closed', 'prev', 'next', 'week', 'weekClosed', 'weekBooked', 'weekBk', 'sort') + ['title' => 'Camp register · ' . fdate($day, 'D j M')]);
+}
+
+/** Register sort orders (22 Dec 2026). Cancelled days always go last. */
+const CAMP_REGISTER_SORTS = [
+    'surname' => 'Surname', 'first' => 'First name', 'arrived' => 'Arrived, earliest first', 'arrived_late' => 'Arrived, latest first',
+    'age' => 'Age, youngest first', 'owes' => 'Still to pay first',
+];
+
+function camp_register_sort(array $rows, string $sort): array
+{
+    $name = fn (array $r) => [mb_strtolower(trim((string) $r['last_name'])), mb_strtolower(trim((string) $r['first_name']))];
+    $first = fn (array $r) => [mb_strtolower(trim((string) $r['first_name'])), mb_strtolower(trim((string) $r['last_name']))];
+    usort($rows, function (array $a, array $b) use ($sort, $name, $first) {
+        $key = function (array $r) use ($sort, $name, $first) {
+            $k = [(int) $r['cancelled']];
+            switch ($sort) {
+                case 'first':
+                    return array_merge($k, $first($r));
+                case 'arrived':
+                case 'arrived_late':
+                    // Arrived (by time), then not arrived yet, then absent
+                    $state = !empty($r['arrived_at']) ? 0 : (empty($r['absent']) ? 1 : 2);
+                    $t = !empty($r['arrived_at']) ? strtotime((string) $r['arrived_at']) : 0;
+                    return array_merge($k, [$state, $sort === 'arrived_late' ? -$t : $t], $name($r));
+                case 'age':
+                    $dob = !empty($r['date_of_birth']) && $r['date_of_birth'] !== '0000-00-00' ? (int) str_replace('-', '', (string) $r['date_of_birth']) : 0;
+                    return array_merge($k, [$dob ? 0 : 1, -$dob], $name($r)); // youngest (latest birthday) first, unknown age last
+                case 'owes':
+                    return array_merge($k, [-(float) ($r['owed'] ?? 0)], $name($r));
+                default:
+                    return array_merge($k, $name($r));
+            }
+        };
+        return $key($a) <=> $key($b);
+    });
+    return $rows;
 }
 
 function camp_booking_or_404(int $id): array

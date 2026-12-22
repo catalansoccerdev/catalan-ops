@@ -368,3 +368,7 @@ nav.cc-chips{margin:.2rem 0 .9rem}
 .cc .cu-result { font-weight: 600; min-height: 1.2em; }
 .cc .cu-result.good-text { color: #1a7f37; }
 .cc .cu-result.bad-text { color: #b42318; }
+
+/* Register sort chips (22 Dec 2026) */
+.cc-sort{align-items:center;margin-top:-.4rem}
+.cc-sort .cc-sort-label{font-size:.82rem;opacity:.7;margin-right:.1rem}

@@ -26,6 +26,11 @@ if ($ccShow !== '') {
     $rows = array_values(array_filter($ccLive, $ccTests[$ccShow][1]));
 }
 $ccUrl = fn (string $k) => '/camps/register?' . http_build_query(array_filter(['day' => $day, 'q' => $q, 'cancelled' => $showCancelled ? '1' : '', 'show' => $k], fn ($x) => $x !== ''));
+// 22 Dec 2026 (Matt): sort by arrived time, first name, surname … (controllers/camps.php CAMP_REGISTER_SORTS; remembered for this login)
+$sort = $sort ?? 'surname';
+$ccSortUrl = fn (string $k) => '/camps/register?' . http_build_query(array_filter(['day' => $day, 'q' => $q, 'cancelled' => $showCancelled ? '1' : '', 'show' => $ccShow, 'sort' => $k], fn ($x) => $x !== ''));
+$ccSorts = ['surname' => 'Surname', 'first' => 'First name', 'arrived' => $sort === 'arrived' ? 'Arrived ↑' : ($sort === 'arrived_late' ? 'Arrived ↓' : 'Arrived'),
+    'age' => 'Youngest', 'owes' => 'To pay'];
 ?>
 <?php
 /* Camp day register (Catalan Camps look, 5 Nov 2026: assets/camp.css). Same data and forms as before, laid out as cards. */
@@ -70,6 +75,13 @@ $hid = fn(array $r) => csrf_field() . '<input type="hidden" name="back" value="'
 <nav class="cc-chips" aria-label="Show">
   <?php foreach ($ccShows as $k => [$label, $n]): ?>
     <a class="cc-chipf<?= $ccShow === $k ? ' on' : '' ?>" href="<?= e($ccUrl($k)) ?>"><?= e($label) ?> <span><?= (int) $n ?></span></a>
+  <?php endforeach; ?>
+</nav>
+<nav class="cc-chips cc-sort" aria-label="Sort by">
+  <span class="cc-sort-label">Sort</span>
+  <?php foreach ($ccSorts as $k => $label): $on = $sort === $k || ($k === 'arrived' && $sort === 'arrived_late');
+      $to = $k === 'arrived' && $sort === 'arrived' ? 'arrived_late' : $k; // tap Arrived again for latest first ?>
+    <a class="cc-chipf<?= $on ? ' on' : '' ?>" href="<?= e($ccSortUrl($to)) ?>"<?= $on ? ' aria-current="true"' : '' ?> title="<?= e(CAMP_REGISTER_SORTS[$to] ?? $label) ?>"><?= e($label) ?></a>
   <?php endforeach; ?>
 </nav>
 <?php if ($ccShow !== '' && !$rows): ?><p class="muted">Nobody here for "<?= e($ccShows[$ccShow][0] ?? '') ?>". <a href="<?= e($ccUrl('')) ?>">Show everyone</a></p><?php endif; ?>
