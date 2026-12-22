@@ -29,3 +29,4 @@
 2026-12-22 14:23:15 deployed aba1ec8 (8 files): ops_app/controllers/mail.php, ops_app/controllers/maildraft.php, ops_app/routes.php, ops_app/views/mail/compose.php, ops_app/views/mail/settings.php, ops_app/views/mail/show.php, public_html/ops/public/assets/mail.css, public_html/ops/public/assets/mail.js; pages ok: 12/12
 2026-12-22 15:24:48 deployed 4ebf4ae (7 files): ops_app/controllers/stripecheck.php, ops_app/cron/health.php, ops_app/routes.php, ops_app/views/reports/_tabs.php, ops_app/views/reports/reconcile.php, ops_app/views/reports/stripe.php, public_html/ops/public/assets/app.css; pages ok: 23/23
 2026-12-22 15:25:17 extra health check (asked for in a commit): done
+2026-12-22 15:27:18 deployed fc94742 (1 file): ops_app/views/reports/stripe.php; pages ok: 10/10
