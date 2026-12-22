@@ -1,4 +1,5 @@
 {
+    "checked_at": "2026-12-22 11:12:24",
     "result": "deployed",
     "head": "41abcba433146cbedf12e063d2d9d6ddd7d3b444",
     "origin": "41abcba433146cbedf12e063d2d9d6ddd7d3b444",
@@ -39,5 +40,5 @@
         "backup": "20261222-111206-41abcba"
     },
     "last_failure": null,
-    "published_at": "2026-12-22 11:12:24"
+    "published_at": "2026-12-22 11:12:39"
 }

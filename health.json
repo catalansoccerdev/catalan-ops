@@ -1,7 +1,7 @@
 {
-    "at": "2026-12-22 07:00:21",
-    "dry": false,
-    "subject": "Ops nightly check: all clear, 5 new data items",
+    "at": "2026-12-22 11:12:39",
+    "dry": true,
+    "subject": "Ops nightly check: all clear",
     "problems": [],
     "errors": 0,
     "serious": 0,
@@ -82,8 +82,8 @@
         }
     },
     "deploys": {
-        "deployed": 13,
+        "deployed": 17,
         "failed": []
     },
-    "text": "Ops nightly check, Tue 22 Dec 2026 07:00\n\nTO LOOK AT\nNothing.\n\nERRORS\nNo new errors.\n\nSCHEDULED JOBS\n  Mail sync                ok, 2 min ago\n  Coach push reminders     ok, 5 min ago\n  Autopilot                ok, 5 min ago\n  DD confirmation emails   ok, 15 min ago\n  GitHub autosave          ok, 15 min ago\n  Payment reminders        ok, 55 min ago\n  Sales closedown          ok, just now\n  Dashboard history        ok, 7 hours ago\n  Deploys from GitHub      ok, just now\n\nDEPLOYS (last 24 hours)\n13 deployed, 0 refused or rolled back.\nGitHub autosave: 1 push to main failed (normal for a minute or two while a GitHub change waits to deploy).\n\nDATA CHECK\nhttps://ops.catalansoccer.com/reports/data-check\n  DD reference doesn't match the CS number             14 (-95 since the last check)\n  Paying by Direct Debit but not marked Live DD        5 (+5 since the last check)\n  Duplicate sales                                      27\n  Camp days paid more than they cost                   0 (-4 since the last check)\n  Camp days paid from the account but recorded as cash 5\n  Children in two classes at the same time             1\n  Invoices that don't add up                           15 (-485 since the last check)\n  Members with no phone or no email                    3\n\nSMART DEBIT\nhttps://ops.catalansoccer.com/invoices/smart-debit/run\n  Still owing after the 13 Nov run: 2 families, \u00a3370.00 (2 not in the Smart Debit file)\n\nPARENT ACCOUNT PAYMENTS\n  Switch: test. Payable now: 4 families, \u00a3495.00 (0 can see it). Paid in the last day: 0 (\u00a30.00).\n\n(Sent by ops_app/cron/health.php each morning. Errors are counted since the previous check.)\n"
+    "text": "Ops nightly check, Tue 22 Dec 2026 11:12\n\nTO LOOK AT\nNothing.\n\nERRORS\nNo new errors.\n\nSCHEDULED JOBS\n  Mail sync                ok, just now\n  Coach push reminders     ok, 2 min ago\n  Autopilot                ok, 2 min ago\n  DD confirmation emails   ok, 12 min ago\n  GitHub autosave          ok, just now\n  Payment reminders        ok, 7 min ago\n  Sales closedown          ok, 12 min ago\n  Dashboard history        ok, 11 hours ago\n  Deploys from GitHub      ok, just now\n\nDEPLOYS (last 24 hours)\n17 deployed, 0 refused or rolled back.\nGitHub autosave: 1 push to main failed (normal for a minute or two while a GitHub change waits to deploy).\n\nDATA CHECK\nhttps://ops.catalansoccer.com/reports/data-check\n  DD reference doesn't match the CS number             14\n  Paying by Direct Debit but not marked Live DD        5\n  Duplicate sales                                      27\n  Camp days paid more than they cost                   0\n  Camp days paid from the account but recorded as cash 5\n  Children in two classes at the same time             1\n  Invoices that don't add up                           15\n  Members with no phone or no email                    3\n\nSMART DEBIT\nhttps://ops.catalansoccer.com/invoices/smart-debit/run\n  Still owing after the 13 Nov run: 2 families, \u00a3370.00 (2 not in the Smart Debit file)\n\nPARENT ACCOUNT PAYMENTS\n  Switch: test. Payable now: 4 families, \u00a3495.00 (0 can see it). Paid in the last day: 0 (\u00a30.00).\n\n(Sent by ops_app/cron/health.php each morning. Errors are counted since the previous check.)\n"
 }
