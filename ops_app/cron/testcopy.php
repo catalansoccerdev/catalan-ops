@@ -261,23 +261,43 @@ function tc_copy_db(array $tc, array $db, PDO $test, callable $step): array
 function tc_scrub(PDO $test, callable $step): array
 {
     $n = ['emails' => 0, 'phones' => 0, 'settings' => 0, 'push' => 0];
-    $cols = $test->query("SELECT table_name AS t, column_name AS c, data_type AS ty FROM information_schema.columns
+    $cols = $test->query("SELECT table_name AS t, column_name AS c, data_type AS ty, character_maximum_length AS len, extra FROM information_schema.columns
         WHERE table_schema = DATABASE() AND table_name NOT IN ('users', 'settings', 'audit_log', 'migrations')
           AND data_type IN ('varchar', 'char', 'text', 'tinytext', 'mediumtext')
           AND (column_name REGEXP 'e_?mail|phone|mobile|msisdn|(^|_)tel($|_)|(^|_)to_addr|(^|_)from_addr|recipient')")->fetchAll();
     $tables = array_column($test->query("SELECT table_name AS t FROM information_schema.tables WHERE table_schema = DATABASE() AND table_type = 'BASE TABLE'")->fetchAll(), 't');
+    $failed = [];
     foreach ($cols as $col) {
-        if (!in_array($col['t'], $tables, true)) {
-            continue; // a view
+        if (!in_array($col['t'], $tables, true) || stripos((string) $col['extra'], 'generated') !== false) {
+            continue; // a view, or a column worked out from another (it follows the scrubbed one)
         }
         $t = '`' . str_replace('`', '', $col['t']) . '`';
         $c = '`' . str_replace('`', '', $col['c']) . '`';
-        if (preg_match('/phone|mobile|msisdn|tel/i', $col['c'])) {
-            $n['phones'] += $test->exec("UPDATE $t SET $c = '07700 900000' WHERE $c REGEXP '[0-9]{6}'");
-        } else {
-            // Any address in the value becomes a made-up one (keeps a list's shape: "a@x.com, b@y.com")
-            $n['emails'] += $test->exec("UPDATE $t SET $c = REGEXP_REPLACE($c, '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\\\.[A-Za-z]{2,}', 'someone@test.invalid') WHERE $c LIKE '%@%'");
+        $len = (int) ($col['len'] ?: 65535);
+        try {
+            if (preg_match('/phone|mobile|msisdn|tel/i', $col['c'])) {
+                // 07700 900000 is a made-up UK range; short columns (e.g. the last 10 digits) get the end of it
+                $fake = $len >= 12 ? "'07700 900000'" : "RIGHT('07700900000', $len)";
+                $n['phones'] += $test->exec("UPDATE $t SET $c = $fake WHERE $c REGEXP '[0-9]{6}'");
+            } else {
+                // Any address in the value becomes a made-up one (keeps a list's shape: "a@x.com, b@y.com")
+                $n['emails'] += $test->exec("UPDATE $t SET $c = LEFT(REGEXP_REPLACE($c, '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\\\.[A-Za-z]{2,}', 'someone@test.invalid'), $len) WHERE $c LIKE '%@%'");
+            }
+        } catch (Throwable $e) {
+            // Can't be changed like that: empty it instead, so no real contact detail is left
+            try {
+                $test->exec("UPDATE $t SET $c = NULL WHERE $c IS NOT NULL");
+            } catch (Throwable $e2) {
+                try {
+                    $test->exec("UPDATE $t SET $c = '' WHERE $c <> ''");
+                } catch (Throwable $e3) {
+                    $failed[] = $col['t'] . '.' . $col['c'] . ': ' . mb_substr($e3->getMessage(), 0, 120);
+                }
+            }
         }
+    }
+    if ($failed) {
+        throw new RuntimeException('some contact details couldn\'t be scrubbed: ' . implode('; ', array_slice($failed, 0, 5)));
     }
     $n['settings'] = $test->exec("UPDATE settings SET v = '' WHERE v <> '' AND (k REGEXP 'secret|token|pass|api_?key|_key$|vapid|private|esendex|webhook' )");
     try {
