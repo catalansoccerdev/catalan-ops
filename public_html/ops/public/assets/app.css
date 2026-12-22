@@ -1085,3 +1085,6 @@ button.status-save.unsaved { box-shadow: 0 0 0 3px rgba(215, 38, 46, .35); anima
 /* Close button on pop-up boxes (21 Dec 2026) */
 .pop-x{display:block;justify-self:end;align-self:start;margin:0 0 -.4rem auto;width:1.9rem;height:1.9rem;border:0;border-radius:50%;background:rgba(127,127,127,.15);color:inherit;font-size:1.25rem;line-height:1;cursor:pointer;padding:0;flex:none}
 .pop-x:hover{background:rgba(127,127,127,.3)}
+
+/* Test copy banner (22 Dec 2026, src/helpers.php ops_is_test) */
+.test-copy-banner{position:sticky;top:0;z-index:9999;background:#b42318;color:#fff;font-weight:700;text-align:center;padding:.45rem .8rem;font-size:.92rem;letter-spacing:.01em}

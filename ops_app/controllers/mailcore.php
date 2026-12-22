@@ -16,7 +16,8 @@ declare(strict_types=1);
  * UI: controllers/mail.php. Views: views/mail/*.
  */
 
-const MX_ROOT = '/home/catalans/mail/catalansoccer.com';
+// The test copy (config env=test) never reads or changes the live mailboxes: it gets an empty folder of its own
+define('MX_ROOT', function_exists('ops_is_test') && ops_is_test() ? APP_ROOT . '/storage/test-mail' : '/home/catalans/mail/catalansoccer.com');
 const MX_DOMAIN = 'catalansoccer.com';
 const MX_DAYS = 365;            // how far back the sync indexes
 const MX_HEAD_BYTES = 98304;    // bytes read per email when indexing (enough for headers + a preview)
@@ -1070,7 +1071,7 @@ function mx_send(array $box, array $to, array $cc, array $bcc, string $subject, 
     $headers[] = 'Content-Type: ' . $ctype;
     $headers[] = 'X-Mailer: Catalan Ops';
     $encSubject = mx_hdr_encode($subject);
-    $ok = @mail($toLine !== '' ? $toLine : 'undisclosed-recipients:;', $encSubject, $body, implode("\r\n", $headers), '-f' . $addr);
+    $ok = ops_mail($toLine !== '' ? $toLine : 'undisclosed-recipients:;', $encSubject, $body, implode("\r\n", $headers), '-f' . $addr);
     if (!$ok) {
         error_log("ops mail: send from $addr to $toLine failed");
         return [false, 'The server would not send the email.', null, null];

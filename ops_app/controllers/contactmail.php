@@ -66,7 +66,7 @@ function contact_email_send(string $to, string $subject, string $body): bool
     $headers = "From: Catalan Soccer <$from>\r\nReply-To: Catalan Soccer <$reply>\r\nMIME-Version: 1.0\r\n"
         . "Content-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64";
     $text = $body . "\n\n--\nCatalan Soccer\nRedcote Lane, Kirkstall, Leeds LS4 2AW\n07378 342588 · inbox@catalansoccer.com\n";
-    $ok = @mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', chunk_split(base64_encode($text)), $headers, '-f' . $from);
+    $ok = ops_mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', chunk_split(base64_encode($text)), $headers, '-f' . $from);
     if (!$ok) {
         error_log("contact email: mail to $to failed");
     }

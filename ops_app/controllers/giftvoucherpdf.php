@@ -321,7 +321,7 @@ function gvp_send(string $to, string $name, array $v, string $pdf, string $messa
         . 'Content-Disposition: attachment; filename="' . $file . "\"\r\n\r\n"
         . chunk_split(base64_encode($pdf)) . '--' . $boundary . "--\r\n";
     $subject = 'Your Catalan Soccer gift voucher: one free camp day';
-    $ok = @mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $msg, $headers, '-f' . $from);
+    $ok = ops_mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $msg, $headers, '-f' . $from);
     if (!$ok) {
         error_log("gift voucher email: mail to $to failed");
     }

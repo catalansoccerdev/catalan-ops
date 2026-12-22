@@ -91,6 +91,10 @@ function wp_vapid_header(string $endpoint, string $privPem, string $pubRaw, stri
 
 // Send one push. Returns [httpCode, responseBody]. 404/410 = subscription gone.
 function wp_send(array $sub, string $payload, array $vapid, int $ttl = 3600): array {
+    if (function_exists('ops_is_test') && ops_is_test()) { // the test copy never notifies coaches
+        ops_test_outbox('push', (string) ($sub['endpoint'] ?? ''), mb_substr($payload, 0, 120));
+        return [201, ''];
+    }
     $body = wp_encrypt($payload, wp_b64u_dec($sub['p256dh']), wp_b64u_dec($sub['auth']));
     $ch = curl_init($sub['endpoint']);
     curl_setopt_array($ch, [

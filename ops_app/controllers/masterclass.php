@@ -972,7 +972,7 @@ function mc_mail(array $box, string $toEmail, string $toName, string $subject, s
     $headers = ['From: ' . mx_addr_encode($addr, $fromName), 'Date: ' . date('r'), 'Message-ID: <' . $msgid . '>',
         'MIME-Version: 1.0', "Content-Type: multipart/alternative; boundary=\"$alt\"", 'X-Mailer: Catalan Ops'];
     $encSubject = mx_hdr_encode($subject);
-    $ok = @mail($toLine, $encSubject, $body, implode("\r\n", $headers), '-f' . $addr);
+    $ok = ops_mail($toLine, $encSubject, $body, implode("\r\n", $headers), '-f' . $addr);
     if (!$ok) {
         error_log("ops masterclass: send from $addr to $toEmail failed");
         return [false, 'The server would not send the email.', null];

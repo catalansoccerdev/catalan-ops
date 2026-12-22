@@ -235,3 +235,40 @@ function link_unreffed_child(int $ref, ?int $familyId, ?string $firstName): ?int
     Db::run('UPDATE children SET legacy_id = ? WHERE id = ? AND legacy_id IS NULL', [$ref, $id]);
     return (int) $id;
 }
+
+
+/*
+ * The test copy (22 Dec 2026): test.ops.catalansoccer.com runs the `test` branch on a copy of the live database, with
+ * config.php 'env' => 'test'. There nothing goes out: emails, texts, coach notifications, card payments, Meta and AI
+ * calls are refused or written to storage/test_outbox.log instead, and every page shows a TEST COPY banner.
+ * Set up and refreshed by cron/testcopy.php.
+ */
+function ops_is_test(): bool
+{
+    return config('env') === 'test';
+}
+
+/** On the test copy, what would have been sent goes here instead. */
+function ops_test_outbox(string $kind, string $to, string $subject, string $body = ''): void
+{
+    @file_put_contents(APP_ROOT . '/storage/test_outbox.log', date('Y-m-d H:i:s') . " [$kind] to: $to | " . $subject . "\n"
+        . ($body !== '' ? mb_substr($body, 0, 4000) . "\n" : '') . "----\n", FILE_APPEND);
+}
+
+/** mail(), except on the test copy, where it's only written to the test outbox. */
+function ops_mail(string $to, string $subject, string $message, array|string $headers = '', string $params = ''): bool
+{
+    if (ops_is_test()) {
+        $sub = $subject;
+        if (preg_match('/^=\?UTF-8\?B\?(.*)\?=$/', $subject, $m)) {
+            $sub = (string) base64_decode($m[1]);
+        }
+        $plain = $message;
+        if (preg_match('#^[A-Za-z0-9+/=\r\n]{16,}$#', trim($message)) && ($d = base64_decode(preg_replace('/\s+/', '', $message), true)) !== false && mb_check_encoding($d, 'UTF-8')) {
+            $plain = $d; // most Ops emails send their body base64-encoded
+        }
+        ops_test_outbox('email', $to, $sub, $plain);
+        return true;
+    }
+    return @mail($to, $subject, $message, $headers, $params);
+}

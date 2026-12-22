@@ -38,7 +38,7 @@ function mail_with_pdf(string $to, string $subject, string $body, string $filena
         . "--$b\r\nContent-Type: application/pdf; name=\"$filename\"\r\nContent-Transfer-Encoding: base64\r\nContent-Disposition: attachment; filename=\"$filename\"\r\n\r\n"
         . chunk_split(base64_encode($pdf))
         . "--$b--\r\n";
-    $ok = @mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $msg, $headers, '-f' . $from);
+    $ok = ops_mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $msg, $headers, '-f' . $from);
     if (!$ok) {
         error_log("proof of payment: mail to $to failed ($subject)");
     }

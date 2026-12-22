@@ -212,6 +212,9 @@ function bk_class_title(array $c): string
 
 function stripe_api(string $method, string $path, array $params = []): array
 {
+    if (ops_is_test()) {
+        throw new RuntimeException('Card payments are switched off on the test copy.');
+    }
     $key = bk_get('stripe_secret');
     if ($key === '') {
         throw new RuntimeException('Stripe is not set up yet (Admin → Online booking).');
@@ -413,7 +416,7 @@ function bk_mail(string $to, string $subject, string $body): bool
     }
     $from = bk_get('booking_from', 'bookings@catalansoccer.com');
     $headers = "From: Catalan Soccer <$from>\r\nReply-To: $from\r\nContent-Type: text/plain; charset=UTF-8\r\nMIME-Version: 1.0";
-    $ok = @mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $body . "\n\nCatalan Soccer\nKirkstall, Leeds\n", $headers, '-f' . $from);
+    $ok = ops_mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $body . "\n\nCatalan Soccer\nKirkstall, Leeds\n", $headers, '-f' . $from);
     if (!$ok) {
         error_log("online booking: mail to $to failed ($subject)");
     }

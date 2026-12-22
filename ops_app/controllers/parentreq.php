@@ -206,7 +206,7 @@ function preq_mail(string $to, string $subject, string $body): bool
 {
     $from = setting('dt_mail_from', 'inbox@catalansoccer.com');
     $headers = "From: Catalan Soccer <$from>\r\nReply-To: $from\r\nContent-Type: text/plain; charset=UTF-8\r\nMIME-Version: 1.0";
-    $ok = @mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $body, $headers, '-f' . $from);
+    $ok = ops_mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $body, $headers, '-f' . $from);
     if (!$ok) {
         error_log("parent requests: mail to $to failed ($subject)");
     }

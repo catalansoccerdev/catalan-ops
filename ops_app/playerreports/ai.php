@@ -258,6 +258,9 @@ function rp_ai_call(string $key, string $model, array $prompt, ?callable $send =
     if (trim($key) === '') {
         return [null, 'No AI key has been added yet (Player reports > AI settings).'];
     }
+    if (function_exists('ops_is_test') && ops_is_test() && !$send) {
+        return [null, 'AI drafting is switched off on the test copy.'];
+    }
     $body = json_encode([
         'model' => $model !== '' ? $model : RP_AI_DEFAULT_MODEL,
         'max_tokens' => 4000,

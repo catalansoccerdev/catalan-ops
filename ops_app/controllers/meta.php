@@ -34,6 +34,9 @@ function meta_callback_url(): string
 /** Call the Graph API. $path is relative ("123/leads") or a full paging URL. */
 function meta_api(string $method, string $path, array $params = [], ?string $token = null): array
 {
+    if (ops_is_test()) {
+        throw new RuntimeException('Meta is switched off on the test copy.');
+    }
     $token ??= bk_get('meta_page_token');
     if ($token === '') {
         throw new RuntimeException('Meta is not connected yet (Admin → Meta leads).');

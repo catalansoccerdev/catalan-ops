@@ -38,3 +38,14 @@ The report is also on the deploy-status branch as health.json. By hand: `php cro
 
 ## Files the deploy will never write
 config.php, storage/, *.key, *.pem, *.bak*, anything with "secret" in its name, and everything in .ops-git/info/exclude.
+
+## The test copy (22 Dec 2026)
+
+- **Where:** https://test.ops.catalansoccer.com, the GitHub branch `test`, checked out in /home/catalans/opstest (git dir /home/catalans/.ops-test-git) on the database catalans_opstest, with its own config.php (`'env' => 'test'`).
+- **Nothing goes out from it.** src/helpers.php ops_is_test() makes emails (ops_mail, contact_email_send), texts (sms_send), coach notifications (wp_send), Stripe (stripe_api, pcamp_stripe), Meta and AI calls do nothing. What would have been sent is written to its storage/test_outbox.log instead. Ops Mail there uses an empty folder, not the live mailboxes. Every page shows a red TEST COPY banner, and titles start "TEST ·".
+- **Its data** is a copy of live, scrubbed by cron/testcopy.php:
+  - every email address and phone number becomes a made-up one, except staff logins (users), so staff sign in with their usual details;
+  - keys, tokens and passwords in settings are blanked;
+  - coach push subscriptions are removed.
+- **To try a change on test first:** push to `test`. Its own deploy cron runs live's cron/deploy.php with OPS_DEPLOY_HOME=/home/catalans/opstest, OPS_DEPLOY_GIT_DIR=/home/catalans/.ops-test-git, OPS_DEPLOY_BRANCH=test, OPS_DEPLOY_STATUS_BRANCH=deploy-status-test, OPS_DEPLOY_SERVER_BRANCH=server-test, OPS_DEPLOY_NO_MAIL=1 and OPS_DEPLOY_NO_HEALTH=1. Check results with `git fetch origin deploy-status-test && git show FETCH_HEAD:status.json`. When it's right, merge into `main` for live.
+- **Fresh data from live:** put `[test-refresh]` in a commit message on main. Live's deploy then runs cron/testcopy.php --refresh, and the result is in testcopy.json on the deploy-status branch. `[test-setup]` makes or rebuilds the checkout and config too.

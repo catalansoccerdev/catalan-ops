@@ -510,6 +510,9 @@ if (!function_exists('pcamp_rates')) {
 
     function pcamp_stripe(PDO $db, string $method, string $path, array $params = []): array
     {
+        if (function_exists('ops_is_test') && ops_is_test()) {
+            throw new RuntimeException('Card payments are switched off on the test copy.');
+        }
         $key = pcamp_setting($db, 'stripe_secret');
         if ($key === '') {
             throw new RuntimeException('Stripe is not set up');

@@ -13,7 +13,7 @@ declare(strict_types=1);
  * Admin → DD set-up emails (/admin/dd-emails) shows what was done and has a "Check the inbox now" button.
  */
 
-const DDMAIL_DIR = '/home/catalans/mail/catalansoccer.com/inbox';
+define('DDMAIL_DIR', function_exists('ops_is_test') && ops_is_test() ? APP_ROOT . '/storage/test-mail/inbox' : '/home/catalans/mail/catalansoccer.com/inbox'); // never the live inbox on the test copy
 const DDMAIL_BOARD = 'Direct Debits';
 
 function ddmail_table(): void

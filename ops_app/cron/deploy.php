@@ -43,6 +43,9 @@ const DEP_PAGE_TIMEOUT = 90;
 $D = ['home' => rtrim(getenv('OPS_DEPLOY_HOME') ?: '/home/catalans', '/')];
 $D['git'] = getenv('OPS_DEPLOY_GIT_DIR') ?: $D['home'] . '/.ops-git';
 $D['branch'] = getenv('OPS_DEPLOY_BRANCH') ?: 'main';
+// The test copy (cron/testcopy.php) runs this with its own home, git dir and branch, and these two (22 Dec 2026)
+$D['status_branch'] = getenv('OPS_DEPLOY_STATUS_BRANCH') ?: 'deploy-status';
+$D['server_branch'] = getenv('OPS_DEPLOY_SERVER_BRANCH') ?: 'server';
 $D['app'] = $D['home'] . '/ops_app';
 $D['storage'] = $D['app'] . '/storage';
 putenv('HOME=' . $D['home']);
@@ -57,6 +60,9 @@ if ($mode === '--smoke') {
     dep_smoke_child((string) ($argv[2] ?? 'ops'), (string) ($argv[3] ?? '/'));
     exit(0);
 }
+if (!is_dir($D['git'])) { // the test copy's cron line can run before cron/testcopy.php has made its checkout
+    exit(0);
+}
 if ($mode === '--check') {
     $r = dep_check();
     echo json_encode($r, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n";
@@ -64,6 +70,7 @@ if ($mode === '--check') {
 }
 $depCode = dep_main();
 dep_daily_health();
+dep_testcopy_requests();
 exit($depCode);
 
 // ------------------------------------------------------------------------------------------------------------------
@@ -293,6 +300,9 @@ function dep_publish(?array $status = null): bool
     if (is_file($D['storage'] . '/health_last.json')) {
         $files['health.json'] = (string) file_get_contents($D['storage'] . '/health_last.json');
     }
+    if (is_file($D['storage'] . '/testcopy.json')) {
+        $files['testcopy.json'] = (string) file_get_contents($D['storage'] . '/testcopy.json');
+    }
     $entries = '';
     foreach ($files as $name => $content) {
         [$c, $sha] = dep_git(['hash-object', '-w', '--no-filters', '--stdin'], $content);
@@ -306,7 +316,8 @@ function dep_publish(?array $status = null): bool
         return false;
     }
     $args = ['commit-tree', trim($tree), '-m', 'Deploy status ' . date('j M Y H:i') . ': ' . ($status['result'] ?? '?')];
-    [$c, $parent] = dep_git(['rev-parse', '-q', '--verify', 'refs/heads/deploy-status']);
+    $sb = 'refs/heads/' . $D['status_branch'];
+    [$c, $parent] = dep_git(['rev-parse', '-q', '--verify', $sb]);
     if ($c === 0 && trim($parent) !== '') {
         array_push($args, '-p', trim($parent));
     }
@@ -314,8 +325,8 @@ function dep_publish(?array $status = null): bool
     if ($c !== 0) {
         return false;
     }
-    dep_git(['update-ref', 'refs/heads/deploy-status', trim($commit)]);
-    [$c] = dep_git(['push', '-q', '-f', 'origin', 'refs/heads/deploy-status:refs/heads/deploy-status'], null, 60);
+    dep_git(['update-ref', $sb, trim($commit)]);
+    [$c] = dep_git(['push', '-q', '-f', 'origin', $sb . ':' . $sb], null, 60);
     return $c === 0;
 }
 
@@ -349,6 +360,29 @@ function dep_daily_health(): void
         dep_alert('Ops nightly check did not run', "cron/health.php stopped with exit code $c.\n\n" . dep_short($e . "\n" . $o, 1500));
     }
     dep_publish();
+}
+
+/**
+ * Test copy requests ([test-setup] / [test-refresh] in a commit message, or a storage/testcopy_*.request file): runs
+ * cron/testcopy.php after the deploy lock is released, then publishes storage/testcopy.json to the status branch.
+ * Only on live (the test copy's own deploy runs with OPS_DEPLOY_NO_HEALTH).
+ */
+function dep_testcopy_requests(): void
+{
+    global $D;
+    if (getenv('OPS_DEPLOY_NO_HEALTH') || !is_file($D['app'] . '/cron/testcopy.php')) {
+        return;
+    }
+    foreach (['setup', 'refresh'] as $tk) {
+        $req = $D['storage'] . '/testcopy_' . $tk . '.request';
+        if (!is_file($req)) {
+            continue;
+        }
+        @unlink($req);
+        dep_run([(string) dep_php('83'), $D['app'] . '/cron/testcopy.php', '--' . $tk], null, 1800);
+        dep_publish();
+        return; // one a run
+    }
 }
 
 /** The lock shared with git_autosave.php, so a commit never lands while files are being copied. */
@@ -496,6 +530,12 @@ function dep_once(array &$state): array
     if (strpos($msgs, '[ops-health]') !== false) {
         @file_put_contents($D['storage'] . '/health_now.request', 'commit ' . substr($R, 0, 7));
     }
+    // The test copy (cron/testcopy.php): [test-setup] makes it, [test-refresh] copies live data into it again
+    foreach (['setup', 'refresh'] as $tk) {
+        if (strpos($msgs, '[test-' . $tk . ']') !== false) {
+            @file_put_contents($D['storage'] . '/testcopy_' . $tk . '.request', 'commit ' . substr($R, 0, 7));
+        }
+    }
     unset($state['failed'], $state['last_error_key']);
     dep_state($state);
     dep_prune();
@@ -510,7 +550,7 @@ function dep_failed(array &$state, string $L, string $R, string $kind, string $r
     $what = $kind === 'refused' ? 'NOT deployed (nothing on the server was changed)' : 'deployed, but failed its checks and was ROLLED BACK';
     dep_log('FAILED ' . substr($R, 0, 7) . ' ' . $what . ': ' . $reason);
     // GitHub can't take the server's own commits on main while main is ahead, so publish them on 'server' to merge.
-    [$pc] = dep_git(['push', '-q', '-f', 'origin', 'HEAD:refs/heads/server'], null, 90);
+    [$pc] = dep_git(['push', '-q', '-f', 'origin', 'HEAD:refs/heads/' . $D['server_branch']], null, 90);
     $subj = $kind === 'refused' ? 'Ops deploy refused: ' : 'Ops deploy rolled back: ';
     [, $msg] = dep_git(['log', '-1', '--format=%s (%an)', $R]);
     dep_alert($subj . dep_short($msg, 60),

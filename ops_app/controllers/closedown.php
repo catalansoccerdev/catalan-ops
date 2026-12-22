@@ -137,7 +137,7 @@ function closedown_send(string $day, bool $auto = false): bool
     $from = closedown_setting('booking_from', 'bookings@catalansoccer.com');
     $subject = 'Sales Closedown - ' . date('D j M Y', strtotime($day));
     $headers = "From: Catalan Ops <$from>\r\nReply-To: $from\r\nContent-Type: text/plain; charset=UTF-8\r\nMIME-Version: 1.0";
-    $ok = @mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', closedown_text(closedown_data($day)), $headers, '-f' . $from);
+    $ok = ops_mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', closedown_text(closedown_data($day)), $headers, '-f' . $from);
     if ($ok) {
         closedown_setting_set('closedown_last_sent', $day);
         if ($auto) {

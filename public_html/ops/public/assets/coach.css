@@ -574,3 +574,6 @@ body.cl-noscroll { overflow: hidden; }
 .cl-o2o-opt{display:flex!important;gap:.6rem;align-items:center;padding:.5rem .2rem;border-bottom:1px solid rgba(127,127,127,.2);font-weight:400}
 .cl-o2o-opt input{width:auto!important;margin:0;flex:none}
 .cl-o2o-typed{margin:.4rem 0 .8rem}
+
+/* Test copy banner (22 Dec 2026) */
+.test-copy-banner{position:sticky;top:0;z-index:9999;background:#b42318;color:#fff;font-weight:700;text-align:center;padding:.45rem .8rem;font-size:.92rem}

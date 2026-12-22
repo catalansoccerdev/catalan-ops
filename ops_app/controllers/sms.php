@@ -47,6 +47,12 @@ function sms_parts(string $body): int
  */
 function sms_send(array $messages): array
 {
+    if (ops_is_test()) { // the test copy never texts anyone (src/helpers.php)
+        foreach ($messages as $m) {
+            ops_test_outbox('sms', (string) ($m['to'] ?? ''), mb_substr((string) ($m['body'] ?? ''), 0, 60), (string) ($m['body'] ?? ''));
+        }
+        return ['ok' => true, 'sent' => count($messages), 'error' => '', 'test' => true];
+    }
     if (!sms_ready()) {
         return ['ok' => false, 'error' => 'Esendex is not set up yet (Admin → SMS).', 'sent' => 0];
     }

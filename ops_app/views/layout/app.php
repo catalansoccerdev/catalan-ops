@@ -5,7 +5,7 @@
 <head><meta charset="utf-8">
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title><?= e($title ?? '') ?> · Ops</title>
+<title><?= function_exists('ops_is_test') && ops_is_test() ? 'TEST · ' : '' ?><?= e($title ?? '') ?> · Ops</title>
 <?php $v = fn($f) => @filemtime(($_SERVER['DOCUMENT_ROOT'] ?? '') . $f) ?: 1; ?>
 <link rel="stylesheet" href="/assets/app.css?v=<?= $v('/assets/app.css') ?>">
 <link rel="stylesheet" href="/assets/themes.css?v=<?= $v('/assets/themes.css') ?>">
@@ -15,6 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Catalan Ops">
 </head>
 <body>
+<?php if (function_exists('ops_is_test') && ops_is_test()): ?><div class="test-copy-banner" role="status">TEST COPY: practice here freely. Nothing is sent: no emails, texts, coach notifications or card payments. Live Ops is ops.catalansoccer.com</div><?php endif; ?>
 <header class="top">
   <a class="brand" href="/">Catalan Soccer <span>Ops</span></a>
   <nav>
