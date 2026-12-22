@@ -1,26 +1,7 @@
 {
-    "result": "deployed",
+    "result": "up_to_date",
     "head": "90d3ade72a8dda3c42d71e062a04acd157c16429",
     "origin": "90d3ade72a8dda3c42d71e062a04acd157c16429",
-    "files": [
-        "ops_app/controllers/camps.php",
-        "ops_app/views/camps/register.php",
-        "public_html/ops/public/assets/camp.css"
-    ],
-    "pages": {
-        "ops /": "ok",
-        "ops /families": "ok",
-        "ops /families/{id}": "ok",
-        "ops /classes": "ok",
-        "ops /classes/{id}": "ok",
-        "ops /invoices": "ok",
-        "ops /camps": "ok",
-        "account /account": "ok",
-        "cards /cards": "ok",
-        "ops /camps/{id}": "ok",
-        "ops /camps/register": "ok"
-    },
-    "warnings": [],
     "last_deploy": {
         "at": "2026-12-22 10:50:20",
         "origin": "90d3ade72a8dda3c42d71e062a04acd157c16429",
@@ -33,5 +14,5 @@
         "backup": "20261222-105007-90d3ade"
     },
     "last_failure": null,
-    "published_at": "2026-12-22 10:50:20"
+    "published_at": "2026-12-22 10:51:04"
 }
