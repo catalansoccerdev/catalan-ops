@@ -1,0 +1,20 @@
+{
+    "action": "setup",
+    "started": "2026-12-22 13:50:10",
+    "ok": false,
+    "steps": [
+        "13:50:10 test database catalans_opstest reachable",
+        "13:50:16 checkout of test at 0cd90e0 in /home/catalans/opstest",
+        "13:50:16 config.php written (env test, database catalans_opstest)",
+        "13:51:26 database copied: 170 tables, 11671 families, 322 MB, 70s",
+        "13:51:26 FAILED: SQLSTATE[22001]: String data, right truncated: 1406 Data too long for column 'phone10' at row 1"
+    ],
+    "copy": {
+        "tables": 170,
+        "families": 11671,
+        "live_mb": 321.69999999999998863131622783839702606201171875,
+        "seconds": 70
+    },
+    "error": "SQLSTATE[22001]: String data, right truncated: 1406 Data too long for column 'phone10' at row 1",
+    "finished": "2026-12-22 13:51:26"
+}
