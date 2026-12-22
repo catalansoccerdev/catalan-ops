@@ -1,23 +1,7 @@
 {
-    "result": "deployed",
+    "result": "up_to_date",
     "head": "fc94742a4b61dddbec587e6653a165ddbdace04c",
     "origin": "fc94742a4b61dddbec587e6653a165ddbdace04c",
-    "files": [
-        "ops_app/views/reports/stripe.php"
-    ],
-    "pages": {
-        "ops /": "ok",
-        "ops /families": "ok",
-        "ops /families/{id}": "ok",
-        "ops /classes": "ok",
-        "ops /classes/{id}": "ok",
-        "ops /invoices": "ok",
-        "ops /camps": "ok",
-        "account /account": "ok",
-        "cards /cards": "ok",
-        "ops /reports/stripe": "ok"
-    },
-    "warnings": [],
     "last_deploy": {
         "at": "2026-12-22 15:27:17",
         "origin": "fc94742a4b61dddbec587e6653a165ddbdace04c",
@@ -28,5 +12,5 @@
         "backup": "20261222-152705-fc94742"
     },
     "last_failure": null,
-    "published_at": "2026-12-22 15:27:17"
+    "published_at": "2026-12-22 15:28:04"
 }
