@@ -88,7 +88,7 @@
 
 <?php require APP_ROOT . '/views/families/_campreceipts.php'; ?>
 
-<section class="card">
+<section class="card" id="receipts">
   <h2>Account &amp; receipts</h2>
   <details class="confirm"><summary class="small">Add to / take from their camp account…</summary>
     <form method="post" action="/families/<?= (int) $family['id'] ?>/camp-credit" class="row small"><?= csrf_field() ?>
@@ -109,6 +109,19 @@
             <form method="post" action="/families/<?= (int) $family['id'] ?>/camp-ledger/<?= (int) $l['id'] ?>/method" class="inline-form"><?= csrf_field() ?>
               <select name="method" aria-label="Paid by"><?php foreach (['cash' => 'Cash', 'card' => 'Card', 'ccv' => 'Childcare voucher'] as $mk => $ml): ?><option value="<?= $mk ?>"<?= $mk === $l['method'] ? ' selected' : '' ?>><?= $ml ?></option><?php endforeach; ?></select>
               <button class="small">Save</button></form></details>
+          <?php if (!empty($fixDays[(int) $l['id']])): /* 22 Dec 2026: correct the amount taken */ ?>
+          <details class="inline-edit"><summary class="small">Correct amount</summary>
+            <form method="post" action="/families/<?= (int) $family['id'] ?>/camp-ledger/<?= (int) $l['id'] ?>/amount" class="stack small"><?= csrf_field() ?>
+              <input type="hidden" name="back" value="/families/<?= (int) $family['id'] ?>/camps#receipts">
+              <span class="muted">What was really paid for each day:</span>
+              <?php foreach ($fixDays[(int) $l['id']] as $fd): ?>
+                <label class="inline"><?= e((string) $fd['first_name']) ?> · <?= e(fdate($fd['day'], 'D j M')) ?><?= $fd['addon_am'] ? ' +Early KO' : '' ?><?= $fd['addon_pm'] ? ' +Extra Time' : '' ?>
+                  £<input name="paid[<?= (int) $fd['id'] ?>]" value="<?= e(number_format((float) $fd['paid'], 2, '.', '')) ?>" inputmode="decimal" size="6" aria-label="Paid for <?= e((string) $fd['first_name']) ?> on <?= e(fdate($fd['day'], 'j M')) ?>"></label>
+              <?php endforeach; ?>
+              <label class="inline"><input type="checkbox" name="set_price" value="1" checked> Make that the day's price, if it's less (so it doesn't show as owing)</label>
+              <input name="reason" maxlength="200" placeholder="Why? e.g. card machine took £75" required aria-label="Reason">
+              <button class="small">Save the correction</button></form></details>
+          <?php endif; ?>
         <?php endif; ?></td></tr>
     <?php endforeach; ?>
     <?php if (!$ledger): ?><tr><td colspan="4" class="muted">No receipts yet.</td></tr><?php endif; ?>

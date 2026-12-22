@@ -439,7 +439,8 @@ function families_camps(int $id): void
         $backDay = $future ? end($future)['day'] : ($live[0]['day'] ?? '');
     }
     $backCamp = $backDay !== '' ? camp_for_day($backDay) : null;
-    render('camps/family', compact('family', 'bookings', 'owing', 'ledger', 'vouchers', 'children', 'pre', 'upcoming', 'backDay', 'backCamp') + ['title' => 'Camps · ' . $family['name'], 'rates' => camp_rates()]);
+    $fixDays = function_exists('camp_ledger_fixable_days') ? camp_ledger_fixable_days($id, $ledger) : []; // 22 Dec 2026: correct a payment's amount
+    render('camps/family', compact('family', 'bookings', 'owing', 'ledger', 'vouchers', 'children', 'pre', 'upcoming', 'backDay', 'backCamp', 'fixDays') + ['title' => 'Camps · ' . $family['name'], 'rates' => camp_rates()]);
 }
 
 /** POST /families/{id}/camp-pay — pay for chosen days. */

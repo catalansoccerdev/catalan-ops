@@ -634,3 +634,4 @@ $router->post('/invoices/smart-debit/line/{id}/assign', 'sd_line_assign');
 $router->post('/invoices/smart-debit/line/{id}/sorted', 'sd_line_sorted');
 $router->get('/admin/parent-account', 'admin_parent_account'); // parent account payments switch and preview (controllers/portalpay.php)
 $router->post('/admin/parent-account', 'admin_parent_account_save');
+$router->post('/families/{id}/camp-ledger/{lid}/amount', 'families_camp_amount'); // correct a camp payment's amount (controllers/campmethod.php)
