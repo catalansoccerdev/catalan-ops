@@ -1,38 +1,17 @@
 {
-    "result": "up_to_date",
-    "head": "0cd90e0ede7a8729566d602209bc083963c08efd",
-    "origin": "0cd90e0ede7a8729566d602209bc083963c08efd",
+    "result": "deployed",
+    "head": "0aba9fbcdb0e05ba451bd63f393c256ffe716d68",
+    "origin": "0aba9fbcdb0e05ba451bd63f393c256ffe716d68",
+    "files": [],
+    "pages": [],
+    "warnings": [],
     "last_deploy": {
-        "at": "2026-12-22 13:43:30",
-        "origin": "0cd90e0ede7a8729566d602209bc083963c08efd",
-        "head": "0cd90e0ede7a8729566d602209bc083963c08efd",
-        "files": [
-            "ops_app/DEPLOY.md",
-            "ops_app/controllers/booking.php",
-            "ops_app/controllers/closedown.php",
-            "ops_app/controllers/coachpush.php",
-            "ops_app/controllers/contactmail.php",
-            "ops_app/controllers/ddmail.php",
-            "ops_app/controllers/giftvoucherpdf.php",
-            "ops_app/controllers/mailcore.php",
-            "ops_app/controllers/masterclass.php",
-            "ops_app/controllers/meta.php",
-            "ops_app/controllers/parentreq.php",
-            "ops_app/controllers/proofmail.php",
-            "ops_app/controllers/sms.php",
-            "ops_app/cron/deploy.php",
-            "ops_app/cron/testcopy.php",
-            "ops_app/playerreports/ai.php",
-            "ops_app/portal/camps.php",
-            "ops_app/src/helpers.php",
-            "ops_app/views/layout/app.php",
-            "ops_app/views/layout/coach.php",
-            "ops_app/views/layout/plain.php",
-            "public_html/ops/public/assets/app.css",
-            "public_html/ops/public/assets/coach.css"
-        ],
-        "backup": "20261222-134305-0cd90e0"
+        "at": "2026-12-22 13:50:08",
+        "origin": "0aba9fbcdb0e05ba451bd63f393c256ffe716d68",
+        "head": "0aba9fbcdb0e05ba451bd63f393c256ffe716d68",
+        "files": [],
+        "backup": "20261222-135007-0aba9fb"
     },
     "last_failure": null,
-    "published_at": "2026-12-22 13:44:04"
+    "published_at": "2026-12-22 13:50:08"
 }
