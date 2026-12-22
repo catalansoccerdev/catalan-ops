@@ -10,6 +10,27 @@ declare(strict_types=1);
 
 const CAMP_PAY_METHODS = ['cash' => 'Cash', 'card' => 'Card', 'ccv' => 'Childcare voucher', 'account' => 'From account balance'];
 
+/**
+ * 22 Dec 2026 (Matt): camps before December 2026 were paid through the old system, before payments were taken in Ops,
+ * so their days never show as owed: not on the family's camp account / Take payment, the register, the quick editor or
+ * the money breakdown. Setting camp_pay_from (a date) moves it; default 1 Dec 2026.
+ */
+function camp_pay_from(): string
+{
+    static $from = null;
+    if ($from === null) {
+        $s = (string) bk_get('camp_pay_from', '');
+        $from = valid_date($s) ? $s : '2026-12-01';
+    }
+    return $from;
+}
+
+/** Does Ops take payment for this camp day? (No for days before camp_pay_from.) */
+function camp_pay_applies(string $day): bool
+{
+    return $day >= camp_pay_from();
+}
+
 function camp_items(): array
 {
     static $items = null;
@@ -208,7 +229,8 @@ function camps_register(): void
         // Priced the way it was paid (a day paid in cash is charged at the cash rate), otherwise at the card rate.
         $paidCash = (float) $r['paid'] > 0 && ($r['pay_method'] ?? '') === 'cash';
         $rows[$i]['price'] = camp_booking_price($r, $member, $paidCash ? 'cash' : 'card', $r['child_id'] ? camp_full_week((int) $r['child_id'], $r['day']) : false);
-        $rows[$i]['owed'] = max(0, round($rows[$i]['price'] - (float) $r['paid'], 2));
+        $rows[$i]['pre_pay'] = !camp_pay_applies($r['day']);
+        $rows[$i]['owed'] = $rows[$i]['pre_pay'] ? 0.0 : max(0, round($rows[$i]['price'] - (float) $r['paid'], 2));
         $rows[$i]['age'] = camp_age($r['date_of_birth'], $day);
         if ($r['cancelled']) {
             continue;
@@ -349,8 +371,9 @@ function families_camps(int $id): void
         $paidCash = (float) $b['paid'] > 0 && ($b['pay_method'] ?? '') === 'cash';
         $bookings[$i]['price'] = camp_booking_price($b, $memberOf[$cid], $paidCash ? 'cash' : 'card', $fw);
         $bookings[$i]['price_cash'] = camp_booking_price($b, $memberOf[$cid], 'cash', $fw);
-        $bookings[$i]['owed'] = max(0, round($bookings[$i]['price'] - (float) $b['paid'], 2));
-        $bookings[$i]['owed_cash'] = max(0, round($bookings[$i]['price_cash'] - (float) $b['paid'], 2));
+        $bookings[$i]['pre_pay'] = !camp_pay_applies($b['day']); // before Ops took camp payments: never owed
+        $bookings[$i]['owed'] = $bookings[$i]['pre_pay'] ? 0.0 : max(0, round($bookings[$i]['price'] - (float) $b['paid'], 2));
+        $bookings[$i]['owed_cash'] = $bookings[$i]['pre_pay'] ? 0.0 : max(0, round($bookings[$i]['price_cash'] - (float) $b['paid'], 2));
         if ($bookings[$i]['owed'] > 0.004) {
             $owing[] = $bookings[$i];
         }
@@ -394,7 +417,7 @@ function families_camp_pay(int $id): void
     $lines = [];
     foreach ($rows as $i => $b) {
         $member = $b['child_id'] ? camp_is_member(['id' => $b['child_id'], 'camp_member' => $b['camp_member']]) : false;
-        $owed = max(0, round(camp_booking_price($b, $member, $method, $b['child_id'] ? camp_full_week((int) $b['child_id'], $b['day']) : false) - (float) $b['paid'], 2));
+        $owed = !camp_pay_applies($b['day']) ? 0.0 : max(0, round(camp_booking_price($b, $member, $method, $b['child_id'] ? camp_full_week((int) $b['child_id'], $b['day']) : false) - (float) $b['paid'], 2));
         $rows[$i]['owed'] = $owed;
         $due += $owed;
         if ($owed > 0) {

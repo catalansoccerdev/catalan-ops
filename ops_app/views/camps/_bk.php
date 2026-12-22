@@ -56,5 +56,6 @@ $bkHid = csrf_field() . '<input type="hidden" name="back" value="' . e($bkBack) 
   </div>
   <div class="cc-bk-money"><b><?= money($bkPrice) ?></b><?php if ($bkOv): ?> <span class="cc-bk-why"><?= e((string) $bk['price_reason']) ?><?= !empty($bk['price_note']) ? ': ' . e((string) $bk['price_note']) : '' ?></span><?php elseif (!empty($bk['free_gift'])): ?> <span class="cc-bk-why">Free day</span><?php endif; ?>
     <?php if ($bkOwed > 0.004): ?><span class="owes"><?= money($bkOwed) ?> to pay</span><?= $bkPaid > 0 ? ' <span class="muted">' . money($bkPaid) . ' paid</span>' : '' ?>
-    <?php elseif ($bkPaid > 0): ?><span class="paid">&#10003; Paid<?= !empty($bk['pay_method']) ? ' · ' . e((string) $bk['pay_method']) : '' ?></span><?php endif; ?></div>
+    <?php elseif ($bkPaid > 0): ?><span class="paid">&#10003; Paid<?= !empty($bk['pay_method']) ? ' · ' . e((string) $bk['pay_method']) : '' ?></span>
+    <?php elseif (!empty($bk['pre_pay'])): ?><span class="muted" title="Camps before <?= e(fdate(camp_pay_from(), 'j M Y')) ?> were paid through the old system">Paid in the old system</span><?php endif; ?></div>
 </div>

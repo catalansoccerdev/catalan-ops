@@ -43,7 +43,7 @@ function camp_money_data(string $from, string $to): array
         $plain['price_override'] = null;
         $plain['free_gift'] = 0;
         $normal = camp_booking_price($plain, $member, $cashPaid ? 'cash' : 'card', $fw);
-        $owed = max(0, round($price - $paid, 2));
+        $owed = camp_pay_applies((string) $r['day']) ? max(0, round($price - $paid, 2)) : 0.0; // before Ops took camp payments: not owed
         $d = $r['day'];
         $perDay[$d] ??= $blank();
         foreach ([&$tot, &$perDay[$d]] as &$t) {

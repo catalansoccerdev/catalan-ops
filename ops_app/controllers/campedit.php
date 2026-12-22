@@ -13,7 +13,8 @@ function camp_bk_prep(array $b): array
     $paidCash = (float) $b['paid'] > 0 && ($b['pay_method'] ?? '') === 'cash';
     $b['member'] = $member;
     $b['price'] = camp_booking_price($b, $member, $paidCash ? 'cash' : 'card', $fw);
-    $b['owed'] = max(0, round($b['price'] - (float) $b['paid'], 2));
+    $b['pre_pay'] = !camp_pay_applies((string) $b['day']); // before Ops took camp payments (camps.php)
+    $b['owed'] = $b['pre_pay'] ? 0.0 : max(0, round($b['price'] - (float) $b['paid'], 2));
     return $b;
 }
 
