@@ -25,3 +25,4 @@
 2026-12-22 13:50:08 took in 0aba9fb: no files to copy (GitHub and the server now have the same files)
 2026-12-22 13:53:14 deployed 5863679 (1 file): ops_app/cron/testcopy.php; pages ok: 9/9
 2026-12-22 14:00:28 deployed 47133c5 (2 files): ops_app/cron/testcopy.php, public_html/ops/public/.htaccess; pages ok: 9/9
+2026-12-22 14:09:24 deployed 4b9de3f (1 file): ops_app/DEPLOY.md; pages ok: 9/9
