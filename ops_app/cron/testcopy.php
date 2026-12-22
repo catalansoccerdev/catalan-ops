@@ -31,6 +31,8 @@ const TC_GIT = '/home/catalans/.ops-test-git';
 const TC_BRANCH = 'test';
 const TC_DB = 'catalans_opstest';
 const TC_URL = 'https://test.ops.catalansoccer.com';
+// cPanel keeps subdomain folders inside public_html, so the subdomain's folder there is a link to the checkout's
+const TC_DOCROOT = '/home/catalans/public_html/opstest/public_html/ops/public';
 
 $home = rtrim(getenv('TC_LIVE_HOME') ?: TC_LIVE_HOME, '/');
 $tc = [
@@ -82,6 +84,7 @@ try {
     } elseif (!is_file($tc['app'] . '/config.php')) {
         throw new RuntimeException('the test copy isn\'t set up yet: run --setup first');
     }
+    tc_docroot($tc, $step);
     $result['copy'] = tc_copy_db($tc, $live['db'], $test, $step);
     $result['scrub'] = tc_scrub($test, $step);
     $result['head'] = trim((string) tc_git($tc['git'], $tc['home'], ['rev-parse', '--short', 'HEAD'])[1]);
@@ -224,6 +227,41 @@ function tc_config(array $tc, array $live, callable $step): void
     file_put_contents($tc['home'] . '/README-TEST-COPY.txt', "This is the Ops TEST COPY (" . TC_URL . "), branch '" . TC_BRANCH . "'.\n"
         . "Live Ops is " . TC_LIVE_HOME . "/ops_app. Made by " . TC_LIVE_HOME . "/ops_app/cron/testcopy.php.\n");
     $step('config.php written (env test, database ' . $tc['db'] . ')');
+}
+
+/** test.ops.catalansoccer.com's folder (made by cPanel inside public_html) becomes a link to the checkout's web folder. */
+function tc_docroot(array $tc, callable $step): void
+{
+    $doc = getenv('TC_DOCROOT') ?: TC_DOCROOT;
+    $target = $tc['home'] . '/public_html/ops/public';
+    if (is_link($doc)) {
+        if (readlink($doc) === $target) {
+            $step('web folder already linked');
+            return;
+        }
+        unlink($doc);
+    } elseif (is_dir($doc)) {
+        // cPanel's own files there (.well-known for the SSL check, its php.ini) are kept, outside the website
+        $aside = dirname($tc['home']) . '/opstest-cpanel-folder-' . date('Ymd-His');
+        if (!rename($doc, $aside)) {
+            throw new RuntimeException('could not move ' . $doc . ' aside');
+        }
+        if (is_dir($aside . '/.well-known') && !file_exists($target . '/.well-known')) {
+            @rename($aside . '/.well-known', $target . '/.well-known');
+        }
+    } elseif (!is_dir(dirname($doc))) {
+        mkdir(dirname($doc), 0755, true);
+    }
+    if (!symlink($target, $doc)) {
+        throw new RuntimeException('could not link ' . $doc . ' to ' . $target);
+    }
+    // The SSL check's files stay out of git
+    $ex = $tc['git'] . '/info/exclude';
+    if (is_file($ex) && strpos((string) file_get_contents($ex), '.well-known') === false) {
+        file_put_contents($ex, "\n/public_html/ops/public/.well-known/\n", FILE_APPEND);
+    }
+    // www.catalansoccer.com/opstest/... reaches the same files, but Ops' .htaccess refuses any other host name
+    $step('web folder ' . $doc . ' linked to ' . $target);
 }
 
 /** Everything in the live database, copied over whatever the test database has. */

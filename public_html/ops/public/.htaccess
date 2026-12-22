@@ -5,12 +5,12 @@ Options -Indexes
     # Don't pick up the main website's rules (its www-redirect breaks this subdomain)
     RewriteOptions IgnoreInherit
 
-    # www.ops -> ops
-    RewriteCond %{HTTP_HOST} ^www\.ops\.catalansoccer\.com$ [NC]
-    RewriteRule ^ https://ops.catalansoccer.com%{REQUEST_URI} [L,R=301]
+    # www.ops -> ops (and www.test.ops -> test.ops)
+    RewriteCond %{HTTP_HOST} ^www\.((test\.)?ops\.catalansoccer\.com)$ [NC]
+    RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
 
-    # Only answer on ops.catalansoccer.com - block catalansoccer.com/ops/...
-    RewriteCond %{HTTP_HOST} !^ops\.catalansoccer\.com$ [NC]
+    # Only answer on ops.catalansoccer.com and the test copy test.ops.catalansoccer.com - block catalansoccer.com/ops/...
+    RewriteCond %{HTTP_HOST} !^(test\.)?ops\.catalansoccer\.com$ [NC]
     RewriteCond %{HTTP_HOST} !^localhost [NC]
     RewriteCond %{HTTP_HOST} !^127\.0\.0\.1 [NC]
     RewriteRule ^ - [F]
