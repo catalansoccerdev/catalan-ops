@@ -176,8 +176,9 @@ function dc_campacct_ids(): array
 function dc_camp_rows(string $where, array $params = []): array
 {
     return Db::all("SELECT b.*, c.first_name, c.last_name, c.camp_member, f.name AS family,
-            EXISTS (SELECT 1 FROM enrolments e JOIN programmes p ON p.id = e.programme_id
-                    WHERE e.child_id = c.id AND e.status = 'active' AND p.status IN ('live','pending') AND p.type = 'class') AS in_class
+            EXISTS (SELECT 1 FROM enrolments e JOIN programmes p ON p.id = e.programme_id JOIN children cm ON cm.id = e.child_id
+                    WHERE (cm.id = c.id OR cm.family_id = c.family_id) AND e.status = 'active' AND p.status IN ('live','pending') AND p.type = 'class')
+            OR EXISTS (SELECT 1 FROM children cf WHERE cf.family_id = c.family_id AND cf.camp_member = 1) AS in_class
         FROM camp_bookings b LEFT JOIN children c ON c.id = b.child_id LEFT JOIN families f ON f.id = b.family_id
         WHERE $where ORDER BY b.day DESC, c.last_name, c.first_name", $params);
 }

@@ -212,11 +212,17 @@ if (!function_exists('pcamp_rates')) {
     function pcamp_kids(PDO $db, int $familyId): array
     {
         $out = [];
-        foreach (pcamp_rows($db, 'SELECT id, first_name, last_name, camp_member FROM children WHERE family_id = ? ORDER BY first_name, id', [$familyId]) as $k) {
+        $kids = pcamp_rows($db, 'SELECT id, first_name, last_name, camp_member FROM children WHERE family_id = ? ORDER BY first_name, id', [$familyId]);
+        // 22 Dec 2026 (Matt): "if the family is a member they get the member price": one child in a live class, or marked
+        // as a camp member, makes every brother and sister a member too (as Ops' camp_is_member()).
+        $member = (bool) pcamp_row($db,
+            "SELECT 1 AS x FROM enrolments e JOIN programmes p ON p.id = e.programme_id JOIN children c ON c.id = e.child_id
+             WHERE c.family_id = ? AND e.status = 'active' AND p.status IN ('live','pending') AND p.type = 'class' LIMIT 1", [$familyId]);
+        foreach ($kids as $k) {
+            $member = $member || !empty($k['camp_member']);
+        }
+        foreach ($kids as $k) {
             $id = (int) $k['id'];
-            $member = !empty($k['camp_member']) || (bool) pcamp_row($db,
-                "SELECT 1 AS x FROM enrolments e JOIN programmes p ON p.id = e.programme_id
-                 WHERE e.child_id = ? AND e.status = 'active' AND p.status IN ('live','pending') AND p.type = 'class' LIMIT 1", [$id]);
             $out[$id] = ['id' => $id, 'name' => trim((string) $k['first_name']), 'last' => trim((string) $k['last_name']), 'member' => $member];
         }
         return $out;

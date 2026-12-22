@@ -81,14 +81,26 @@ function camp_full_week(int $childId, string $day): bool
 /** Children who count as members: flagged in the camp system or in a class now. */
 function camp_is_member(array $child): bool
 {
+    // 22 Dec 2026 (Matt): "if the family is a member they get the member price". A child counts as a member when
+    // they or any brother or sister is in a live class, or any of them is marked as a camp member.
+    static $byFamily = [];
     if (!empty($child['camp_member'])) {
         return true;
     }
-    return (bool) Db::value(
-        "SELECT 1 FROM enrolments e JOIN programmes p ON p.id = e.programme_id
-         WHERE e.child_id = ? AND e.status = 'active' AND p.status IN ('live','pending') AND p.type = 'class' LIMIT 1",
-        [(int) $child['id']]
-    );
+    $cid = (int) ($child['id'] ?? 0);
+    $fid = (int) (Db::value('SELECT family_id FROM children WHERE id = ?', [$cid]) ?: 0);
+    if ($fid && isset($byFamily[$fid])) {
+        return $byFamily[$fid];
+    }
+    $member = (bool) Db::value(
+        "SELECT 1 FROM enrolments e JOIN programmes p ON p.id = e.programme_id JOIN children cm ON cm.id = e.child_id
+         WHERE (cm.id = ? OR (? > 0 AND cm.family_id = ?)) AND e.status = 'active' AND p.status IN ('live','pending') AND p.type = 'class' LIMIT 1",
+        [$cid, $fid, $fid]
+    ) || ($fid && (bool) Db::value('SELECT 1 FROM children WHERE family_id = ? AND camp_member = 1 LIMIT 1', [$fid]));
+    if ($fid) {
+        $byFamily[$fid] = $member;
+    }
+    return $member;
 }
 
 /**
@@ -215,8 +227,9 @@ function camps_register(): void
             f.id AS fid, f.name AS parent, f.phone, f.phone2, f.camp_credit, f.camp_notes AS family_notes, f.camp_risk, f.medical_consent_at,
             (SELECT COUNT(*) FROM camp_cancel_logs l WHERE l.family_id = f.id) AS cancels,
             (SELECT COUNT(*) FROM camp_bookings b2 WHERE b2.child_id = b.child_id AND b2.cancelled = 0 AND b2.day < b.day) AS days_before,
-            EXISTS (SELECT 1 FROM enrolments e JOIN programmes p ON p.id = e.programme_id
-                    WHERE e.child_id = c.id AND e.status = 'active' AND p.status IN ('live','pending') AND p.type = 'class') AS in_class
+            EXISTS (SELECT 1 FROM enrolments e JOIN programmes p ON p.id = e.programme_id JOIN children cm ON cm.id = e.child_id
+                    WHERE (cm.id = c.id OR cm.family_id = c.family_id) AND e.status = 'active' AND p.status IN ('live','pending') AND p.type = 'class')
+            OR EXISTS (SELECT 1 FROM children cf WHERE cf.family_id = c.family_id AND cf.camp_member = 1) AS in_class
          FROM camp_bookings b LEFT JOIN children c ON c.id = b.child_id LEFT JOIN families f ON f.id = b.family_id
          WHERE b.day = ?" . ($showCancelled ? '' : ' AND b.cancelled = 0') . "
          ORDER BY b.cancelled, c.last_name, c.first_name",

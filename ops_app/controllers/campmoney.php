@@ -20,8 +20,9 @@ function camp_money_data(string $from, string $to): array
 {
     $rows = Db::all(
         "SELECT b.*, c.first_name, c.last_name, c.camp_member,
-            EXISTS (SELECT 1 FROM enrolments e JOIN programmes p ON p.id = e.programme_id
-                    WHERE e.child_id = c.id AND e.status = 'active' AND p.status IN ('live','pending') AND p.type = 'class') AS in_class
+            EXISTS (SELECT 1 FROM enrolments e JOIN programmes p ON p.id = e.programme_id JOIN children cm ON cm.id = e.child_id
+                    WHERE (cm.id = c.id OR cm.family_id = c.family_id) AND e.status = 'active' AND p.status IN ('live','pending') AND p.type = 'class')
+            OR EXISTS (SELECT 1 FROM children cf WHERE cf.family_id = c.family_id AND cf.camp_member = 1) AS in_class
          FROM camp_bookings b LEFT JOIN children c ON c.id = b.child_id
          WHERE b.day BETWEEN ? AND ? AND b.cancelled = 0 ORDER BY b.day",
         [$from, $to]
