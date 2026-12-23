@@ -1,57 +1,17 @@
 {
     "result": "deployed",
-    "head": "6a374e18d289f31822d52ff6c882b18cc45c95e1",
-    "origin": "6a374e18d289f31822d52ff6c882b18cc45c95e1",
-    "files": [
-        "ops_app/controllers/profitloss.php",
-        "ops_app/cron/health.php",
-        "ops_app/routes.php",
-        "ops_app/views/reports/_tabs.php",
-        "ops_app/views/reports/pl.php",
-        "public_html/ops/public/assets/app.css"
-    ],
-    "pages": {
-        "ops /": "ok",
-        "ops /families": "ok",
-        "ops /families/{id}": "ok",
-        "ops /classes": "ok",
-        "ops /classes/{id}": "ok",
-        "ops /invoices": "ok",
-        "ops /camps": "ok",
-        "account /account": "ok",
-        "cards /cards": "ok",
-        "ops /reports/pl": "ok",
-        "ops /reports/unpaid": "ok",
-        "ops /reports/attendance": "ok",
-        "ops /reports/failed-dd": "ok",
-        "ops /reports/lapsed": "ok",
-        "ops /reports/lapses": "ok",
-        "ops /reports/class-check": "ok",
-        "ops /reports/data-check": "ok",
-        "ops /reports/sales-closedown": "ok",
-        "ops /reports/payment-reminders": "ok",
-        "ops /reports/autopilot": "ok",
-        "ops /reports/at-risk": "ok",
-        "ops /reports/reconcile": "ok",
-        "ops /reports/leavers": "ok",
-        "ops /reports/funnel": "ok",
-        "ops /reports/stripe": "ok"
-    },
+    "head": "d089cef2461994d42fa26bd1ae07bed4b685a5d2",
+    "origin": "d089cef2461994d42fa26bd1ae07bed4b685a5d2",
+    "files": [],
+    "pages": [],
     "warnings": [],
     "last_deploy": {
-        "at": "2026-12-23 13:33:36",
-        "origin": "6a374e18d289f31822d52ff6c882b18cc45c95e1",
-        "head": "6a374e18d289f31822d52ff6c882b18cc45c95e1",
-        "files": [
-            "ops_app/controllers/profitloss.php",
-            "ops_app/cron/health.php",
-            "ops_app/routes.php",
-            "ops_app/views/reports/_tabs.php",
-            "ops_app/views/reports/pl.php",
-            "public_html/ops/public/assets/app.css"
-        ],
-        "backup": "20261223-133305-6a374e1"
+        "at": "2026-12-23 13:34:05",
+        "origin": "d089cef2461994d42fa26bd1ae07bed4b685a5d2",
+        "head": "d089cef2461994d42fa26bd1ae07bed4b685a5d2",
+        "files": [],
+        "backup": "20261223-133404-d089cef"
     },
     "last_failure": null,
-    "published_at": "2026-12-23 13:33:36"
+    "published_at": "2026-12-23 13:34:05"
 }
