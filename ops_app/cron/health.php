@@ -316,7 +316,7 @@ try {
         . ', portal_requests_to=' . (setting('portal_requests_to', '') !== '' ? 'set' : 'unset')];
     foreach (Db::all("SELECT c.id, c.title, c.live, MIN(w.week_start) a, MAX(w.week_start) b, COUNT(*) weeks FROM camps c JOIN camp_weeks w ON w.camp_id = c.id
                       GROUP BY c.id, c.title, c.live HAVING b >= CURDATE() - INTERVAL 4 DAY ORDER BY a") as $c) {
-        $lines[] = '  Camp ' . (int) $c['id'] . ' "' . $c['title'] . '" live=' . (int) $c['live'] . ' weeks ' . $c['a'] . ' to ' . $c['b'] . ' (' . (int) $c['weeks'] . '), bookings ' . (int) $v('SELECT COUNT(*) FROM camp_bookings WHERE camp_id = ? AND cancelled = 0', [(int) $c['id']]);
+        $lines[] = '  Camp ' . (int) $c['id'] . ' "' . $c['title'] . '" live=' . (int) $c['live'] . ' weeks ' . $c['a'] . ' to ' . $c['b'] . ' (' . (int) $c['weeks'] . '), days booked ' . (int) $v('SELECT COUNT(*) FROM camp_bookings WHERE cancelled = 0 AND day BETWEEN ? AND ? + INTERVAL 4 DAY', [$c['a'], $c['b']]);
     }
     $lines[] = '  Closed camp days from today: ' . implode(', ', array_column(Db::all('SELECT day FROM camp_closed_dates WHERE day >= CURDATE() ORDER BY day LIMIT 15'), 'day'));
     $lines[] = '  Portal camp orders: ' . implode(', ', array_map(fn ($r) => $r['status'] . ' ' . $r['n'], pl_try(fn () => Db::all('SELECT status, COUNT(*) n FROM portal_camp_orders GROUP BY status'))));
