@@ -1,16 +1,57 @@
 {
-    "result": "up_to_date",
-    "head": "2c040e5a97912c862f0c1fcdedb6d22d972b1a43",
-    "origin": "2c040e5a97912c862f0c1fcdedb6d22d972b1a43",
+    "result": "deployed",
+    "head": "e2ae2e954ec87922540bbecb47c1f317f58b5f9c",
+    "origin": "e2ae2e954ec87922540bbecb47c1f317f58b5f9c",
+    "files": [
+        "ops_app/controllers/autopilot.php",
+        "ops_app/controllers/portallaunch.php",
+        "ops_app/cron/health.php",
+        "ops_app/routes.php",
+        "ops_app/views/admin/_tabs.php",
+        "ops_app/views/admin/parent_launch.php"
+    ],
+    "pages": {
+        "ops /": "ok",
+        "ops /families": "ok",
+        "ops /families/{id}": "ok",
+        "ops /classes": "ok",
+        "ops /classes/{id}": "ok",
+        "ops /invoices": "ok",
+        "ops /camps": "ok",
+        "account /account": "ok",
+        "cards /cards": "ok",
+        "ops /admin/parent-launch": "ok",
+        "ops /admin/aircall": "ok",
+        "ops /admin/camp-import": "ok",
+        "ops /admin/camp-check": "ok",
+        "ops /admin/dd-emails": "ok",
+        "ops /admin/customer-emails": "ok",
+        "ops /admin/camp-audience": "ok",
+        "ops /admin/camp-emails": "ok",
+        "ops /admin/camp-spam": "ok",
+        "ops /admin/web-enquiries": "ok",
+        "ops /admin/users": "ok",
+        "ops /admin/import": "ok",
+        "ops /admin/tag-clean": "ok",
+        "ops /admin/booking": "ok",
+        "ops /admin/cs-numbers": "ok",
+        "ops /admin/meta": "ok"
+    },
+    "warnings": [],
     "last_deploy": {
-        "at": "2026-12-23 17:29:12",
-        "origin": "2c040e5a97912c862f0c1fcdedb6d22d972b1a43",
-        "head": "2c040e5a97912c862f0c1fcdedb6d22d972b1a43",
+        "at": "2026-12-23 17:36:27",
+        "origin": "e2ae2e954ec87922540bbecb47c1f317f58b5f9c",
+        "head": "e2ae2e954ec87922540bbecb47c1f317f58b5f9c",
         "files": [
-            "ops_app/cron/health.php"
+            "ops_app/controllers/autopilot.php",
+            "ops_app/controllers/portallaunch.php",
+            "ops_app/cron/health.php",
+            "ops_app/routes.php",
+            "ops_app/views/admin/_tabs.php",
+            "ops_app/views/admin/parent_launch.php"
         ],
-        "backup": "20261223-172904-2c040e5"
+        "backup": "20261223-173604-e2ae2e9"
     },
     "last_failure": null,
-    "published_at": "2026-12-23 17:31:04"
+    "published_at": "2026-12-23 17:36:27"
 }
