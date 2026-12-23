@@ -183,6 +183,10 @@ function camps_staff_save(int $id): void
 
     if ($act === 'rates') {
         Auth::requireAdmin();
+        if (!Auth::canSeeStaffPay()) {
+            flash('Only Ben, Matt or Shelley can change camp pay.', 'bad'); // 23 Dec 2026
+            redirect($back);
+        }
         foreach (array_keys(CAMP_ROLES) as $r) {
             $v = trim(str_replace(['£', ','], '', (string) input('rate_' . $r, '')));
             camp_setting_put('camp_rate_' . $r, $v === '' ? '' : number_format(max(0, (float) $v), 2, '.', ''));
@@ -209,6 +213,11 @@ function camps_staff_save(int $id): void
         }
         $rateIn = trim(str_replace(['£', ','], '', (string) input('rate', '')));
         $rate = $rateIn === '' ? null : round(max(0, (float) $rateIn), 2);
+        if (!Auth::canSeeStaffPay()) {
+            // 23 Dec 2026: logins without staff pay can't see or set pay, so a day's own rate stays as it was
+            $was = Db::value('SELECT rate FROM camp_shifts WHERE camp_id = ? AND day = ? AND staff_id = ?', [$id, $day, $sid]);
+            $rate = $was === null ? null : (float) $was;
+        }
         $late = input('late') === '1' ? 1 : 0;
         $start = $time(input('start_time')) ?? '08:30:00';
         $end = $time(input('end_time')) ?? '15:30:00';

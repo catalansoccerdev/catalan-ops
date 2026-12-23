@@ -9,10 +9,10 @@ $fmtT = fn($t) => $t ? substr((string) $t, 0, 5) : '';
 <div class="card dash-figures">
   <div><b><?= count($days) ?></b><span>camp days</span></div>
   <div><b><?= $shifts ?></b><span>staff days</span></div>
-  <?php if (Auth::canSeeStaffPay() || Auth::isAdmin()): ?><div><b><?= money($grand) ?></b><span>staff cost<?= $tbc ? ' + ' . $tbc . ' rate TBC' : '' ?></span></div><?php endif; ?>
+  <?php if (Auth::canSeeStaffPay()): ?><div><b><?= money($grand) ?></b><span>staff cost<?= $tbc ? ' + ' . $tbc . ' rate TBC' : '' ?></span></div><?php endif; ?>
 </div>
 
-<?php if (Auth::isAdmin()): ?>
+<?php if (Auth::canSeeStaffPay()): ?>
 <details class="card add">
   <summary>Camp pay settings: 3–5pm adds <?= money($lateExtra) ?> · default day rates <?= e(implode(' · ', array_map(fn($k, $l) => $l . ' ' . ($rates[$k] === null ? 'not set' : money((float) $rates[$k])), array_keys(CAMP_ROLES), CAMP_ROLES))) ?></summary>
   <p class="small muted">Each coach's own <b>Camp day</b> rate (on their staff page) is used first. These defaults are only for anyone without one.</p>
@@ -28,36 +28,36 @@ $fmtT = fn($t) => $t ? substr((string) $t, 0, 5) : '';
 <?php foreach ($days as $d): $day = $d['day']; $list = $byDay[$day] ?? []; $cost = 0.0; foreach ($list as $s) { $cost += (float) ($s['pay'] ?? 0); } ?>
 <section class="card" id="day-<?= e($day) ?>">
   <div class="card-head"><h2><?= e(fdate($day, 'l j F')) ?></h2>
-    <span class="muted small"><?= (int) ($booked[$day] ?? 0) ?> children booked · <?= count($list) ?> staff<?= count($list) && ($booked[$day] ?? 0) ? ' · 1 to ' . (int) ceil(($booked[$day] ?? 0) / count($list)) : '' ?><?= Auth::isAdmin() || Auth::canSeeStaffPay() ? ' · ' . money($cost) : '' ?></span></div>
+    <span class="muted small"><?= (int) ($booked[$day] ?? 0) ?> children booked · <?= count($list) ?> staff<?= count($list) && ($booked[$day] ?? 0) ? ' · 1 to ' . (int) ceil(($booked[$day] ?? 0) / count($list)) : '' ?><?= Auth::canSeeStaffPay() ? ' · ' . money($cost) : '' ?></span></div>
   <div class="table-wrap"><table class="list">
-    <thead><tr><th>Role</th><th>Name</th><th>Hours</th><th class="num">Pay</th><th></th></tr></thead>
+    <?php $seePay = Auth::canSeeStaffPay(); ?><thead><tr><th>Role</th><th>Name</th><th>Hours</th><?php if ($seePay): ?><th class="num">Pay</th><?php endif; ?><th></th></tr></thead>
     <?php foreach ($list as $s): ?>
       <tr>
         <td><span class="badge <?= $s['role'] === 'lead' ? 'camp-lead' : '' ?>"><?= e(CAMP_ROLES[$s['role']] ?? $s['role']) ?></span></td>
         <td><?= $s['staff'] ? '<a href="/staff/' . (int) $s['staff_id'] . '">' . e($s['staff']['name']) . '</a>' : '<span class="muted">Removed staff</span>' ?></td>
         <td class="nowrap"><?= e(camp_hours_label($s['start_time'], $s['end_time'])) ?><?= !empty($s['late']) ? ' <span class="badge good">3–5pm</span>' : '' ?></td>
-        <td class="num nowrap"><?= $s['staff'] && ($s['staff']['pay_type'] ?? '') !== 'freelance' ? '<span class="muted">Salaried</span>' : ($s['pay'] === null ? '<span class="badge warn">Rate TBC</span>' : money($s['pay']) . ' <span class="small muted">' . e(['day' => 'set for this day', 'staff' => 'camp rate', 'role' => 'default'][$s['pay_src']] ?? '') . (!empty($s['late']) ? ' + 3–5pm' : '') . '</span>') ?></td>
+        <?php if ($seePay): ?><td class="num nowrap"><?= $s['staff'] && ($s['staff']['pay_type'] ?? '') !== 'freelance' ? '<span class="muted">Salaried</span>' : ($s['pay'] === null ? '<span class="badge warn">Rate TBC</span>' : money($s['pay']) . ' <span class="small muted">' . e(['day' => 'set for this day', 'staff' => 'camp rate', 'role' => 'default'][$s['pay_src']] ?? '') . (!empty($s['late']) ? ' + 3–5pm' : '') . '</span>') ?></td><?php endif; ?>
         <td class="nowrap">
           <details class="inline-edit"><summary class="small">Change</summary>
             <form method="post" action="/camps/<?= (int) $camp['id'] ?>/staff" class="inline-form"><?= csrf_field() ?><input type="hidden" name="act" value="add"><input type="hidden" name="day" value="<?= e($day) ?>"><input type="hidden" name="staff_id" value="<?= (int) $s['staff_id'] ?>"><input type="hidden" name="was_late" value="<?= (int) !empty($s['late']) ?>">
               <select name="role" aria-label="Role"><?php foreach (CAMP_ROLES as $k => $l): ?><option value="<?= $k ?>" <?= $s['role'] === $k ? 'selected' : '' ?>><?= e($l) ?></option><?php endforeach; ?></select>
               <input type="time" name="start_time" value="<?= e($fmtT($s['start_time'])) ?>" aria-label="Start"> to <input type="time" name="end_time" value="<?= e($fmtT($s['end_time'])) ?>" aria-label="Finish">
-              <input name="rate" inputmode="decimal" size="6" placeholder="£ for this day" value="<?= $s['rate'] !== null ? e(number_format((float) $s['rate'], 2, '.', '')) : '' ?>" aria-label="Pay for this day (blank = role rate)">
+              <?php if ($seePay): ?><input name="rate" inputmode="decimal" size="6" placeholder="£ for this day" value="<?= $s['rate'] !== null ? e(number_format((float) $s['rate'], 2, '.', '')) : '' ?>" aria-label="Pay for this day (blank = role rate)"><?php endif; ?>
               <label class="inline"><input type="checkbox" name="late" value="1" <?= !empty($s['late']) ? 'checked' : '' ?>> 3–5pm</label>
               <button class="small">Save</button></form></details>
           <form method="post" action="/camps/<?= (int) $camp['id'] ?>/staff" class="inline-form"><?= csrf_field() ?><input type="hidden" name="act" value="remove"><input type="hidden" name="shift_id" value="<?= (int) $s['id'] ?>"><button class="small" title="Take off this day">Remove</button></form>
         </td>
       </tr>
     <?php endforeach; ?>
-    <?php if (!$list): ?><tr><td colspan="5" class="muted">Nobody on this day yet.</td></tr><?php endif; ?>
+    <?php if (!$list): ?><tr><td colspan="<?= $seePay ? 5 : 4 ?>" class="muted">Nobody on this day yet.</td></tr><?php endif; ?>
   </table></div>
   <form method="post" action="/camps/<?= (int) $camp['id'] ?>/staff" class="row gap-top"><?= csrf_field() ?><input type="hidden" name="act" value="add"><input type="hidden" name="day" value="<?= e($day) ?>">
     <label>Add<select name="staff_id" required><option value="">Choose…</option><?php $on = array_flip(array_map(fn($s) => (int) $s['staff_id'], $list)); foreach ($active as $st): if (isset($on[(int) $st['id']])) continue; ?><option value="<?= (int) $st['id'] ?>"><?= e($st['name']) ?></option><?php endforeach; ?></select></label>
     <label>Role<select name="role"><?php foreach (CAMP_ROLES as $k => $l): ?><option value="<?= $k ?>" <?= $k === 'coach' ? 'selected' : '' ?>><?= e($l) ?></option><?php endforeach; ?></select></label>
     <label>Start<input type="time" name="start_time" value="08:30"></label>
     <label>Finish<input type="time" name="end_time" value="15:30"></label>
-    <label class="inline"><input type="checkbox" name="late" value="1"> 3–5pm (+<?= money($lateExtra) ?>)</label>
-    <label>Pay for this day (optional)<input name="rate" inputmode="decimal" size="6" placeholder="Camp rate"></label>
+    <label class="inline"><input type="checkbox" name="late" value="1"> 3–5pm<?= Auth::canSeeStaffPay() ? ' (+' . money($lateExtra) . ')' : '' ?></label>
+    <?php if (Auth::canSeeStaffPay()): ?><label>Pay for this day (optional)<input name="rate" inputmode="decimal" size="6" placeholder="Camp rate"></label><?php endif; ?>
     <button class="primary">Add</button>
   </form>
   <?php if ($list && count($days) > 1): ?>

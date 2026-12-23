@@ -13,6 +13,9 @@ const DASH_PRESETS = [
     'full' => 'The full dashboard (everything, as before)',
 ];
 
+/** Panels a day-to-day login (Auth::isDaily) can have: their own work, no overviews or money. */
+const DASH_DAILY_PANELS = ['today', 'my_tasks', 'my_sales', 'new_enquiries', 'hot_leads', 'trialists', 'links_waiting', 'todays_classes', 'registers', 'birthdays', 'kit', 'boards'];
+
 /** Every panel: [title, group, which presets switch it on by default]. */
 const DASH_PANELS = [
     'today' => ['What I\'ve done today', 'Everyone', ['accounts', 'sales', 'overview']],
@@ -77,6 +80,13 @@ function dash_settings(): array
     }
     if (!Auth::canSeeStaffPay()) {
         $panels = array_values(array_diff($panels, ['wages']));
+    }
+    if (Auth::isDaily()) {
+        // 23 Dec 2026: day-to-day logins get their own work, not the bigger picture
+        $panels = array_values(array_intersect($panels, DASH_DAILY_PANELS));
+        if (!$panels) {
+            $panels = DASH_DAILY_PANELS;
+        }
     }
     return [$preset, $panels];
 }

@@ -73,12 +73,12 @@
     <tbody><?php foreach ($extras as $x): ?>
       <tr><td><?= e(fdate($x['paid_for'], 'D j M')) ?></td><td><b><?= e(STAFF_EXTRA_KINDS[$x['kind']] ?? 'Other') ?></b><?= $x['description'] ? ' · ' . e($x['description']) : '' ?></td>
         <?php if ($fin): ?><td class="num"><?= e(money((float) $x['amount'])) ?></td><?php endif; ?>
-        <td class="num"><?php if (Auth::isAdmin()): ?><form method="post" action="/staff/<?= (int) $staff['id'] ?>/extras/<?= (int) $x['id'] ?>/remove" data-confirm="Remove this payment?"><?= csrf_field() ?><button class="link small">Remove</button></form><?php endif; ?></td></tr>
+        <td class="num"><?php if ($fin): ?><form method="post" action="/staff/<?= (int) $staff['id'] ?>/extras/<?= (int) $x['id'] ?>/remove" data-confirm="Remove this payment?"><?= csrf_field() ?><button class="link small">Remove</button></form><?php endif; ?></td></tr>
     <?php endforeach; ?></tbody>
     <?php if ($fin): ?><tfoot><tr><th colspan="2">Total</th><th class="num"><?= e(money($exTotal)) ?></th><th></th></tr></tfoot><?php endif; ?>
   </table>
   <?php else: ?><p class="muted small">None in this period.</p><?php endif; ?>
-  <?php if (Auth::isAdmin() && defined('STAFF_EXTRA_KINDS')): ?>
+  <?php if ($fin && Auth::isAdmin() && defined('STAFF_EXTRA_KINDS')): ?>
   <form method="post" action="/staff/<?= (int) $staff['id'] ?>/extras" class="row extra-form"><?= csrf_field() ?>
     <label>Date<input type="date" name="paid_for" value="<?= e(date('Y-m-d')) ?>" required></label>
     <label>Type<select name="kind"><?php foreach (STAFF_EXTRA_KINDS as $k => $lbl): ?><option value="<?= e($k) ?>"><?= e($lbl) ?></option><?php endforeach; ?></select></label>

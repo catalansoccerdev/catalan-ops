@@ -19,7 +19,9 @@
 <header class="top">
   <a class="brand" href="/">Catalan Soccer <span>Ops</span></a>
   <nav>
-    <?php foreach (['/' => 'Dashboard', '/families' => 'Families', '/classes' => 'Classes', '/plans' => 'Sessions', '/camps' => 'Camps', '/one2one' => '1-1s' . (function_exists('coach_pending') ? coach_nav_count(coach_pending()['o2o'], 'coach 1-1 requests') : ''), '/sales' => 'Sales', '/bookings' => 'Bookings', '/calls' => 'Calls', '/kit' => 'Kit', '/invoices' => 'Invoices', '/tasks' => 'Tasks', '/mail' => 'Mail' . (function_exists('mail_nav_unread') && ($mxU = mail_nav_unread()) > 0 ? ' <span class="mx-navcount">' . $mxU . '</span>' : ''), '/rota' => 'Staffing' . (function_exists('coach_pending') ? coach_nav_count(coach_pending()['leave'] + coach_pending()['cover'], 'holiday requests and cover offers') : ''), '/retention' => 'Retention', '/reports/unpaid' => 'Reports'] as $href => $label):
+    <?php $navHide = Auth::isDaily() ? ['/invoices' => 1, '/retention' => 1, '/reports/unpaid' => 1] : []; // day-to-day logins (23 Dec 2026)
+    foreach (['/' => 'Dashboard', '/families' => 'Families', '/classes' => 'Classes', '/plans' => 'Sessions', '/camps' => 'Camps', '/one2one' => '1-1s' . (function_exists('coach_pending') ? coach_nav_count(coach_pending()['o2o'], 'coach 1-1 requests') : ''), '/sales' => 'Sales', '/bookings' => 'Bookings', '/calls' => 'Calls', '/kit' => 'Kit', '/invoices' => 'Invoices', '/tasks' => 'Tasks', '/mail' => 'Mail' . (function_exists('mail_nav_unread') && ($mxU = mail_nav_unread()) > 0 ? ' <span class="mx-navcount">' . $mxU . '</span>' : ''), '/rota' => 'Staffing' . (function_exists('coach_pending') ? coach_nav_count(coach_pending()['leave'] + coach_pending()['cover'], 'holiday requests and cover offers') : ''), '/retention' => 'Retention', '/reports/unpaid' => 'Reports'] as $href => $label):
+      if (isset($navHide[$href])) { continue; }
       $active = $href === '/' ? $path === '/' : ($href === '/rota' ? (bool) preg_match('#^/(rota|staff|wages)(/|$)#', $path) : ($href === '/families' ? (bool) preg_match('#^/(families|children|tags|credits)(/|$)#', $path) : str_starts_with($path, $href === '/reports/unpaid' ? '/reports' : $href))); ?>
       <a href="<?= $href ?>" class="<?= $active ? 'active' : '' ?>"><?= $label ?></a>
     <?php endforeach; ?>
@@ -42,7 +44,7 @@
     <?php if (function_exists('wa_can') && wa_can()): ?>
       <a href="/whatsapp" class="<?= str_starts_with($path, '/whatsapp') ? 'active' : '' ?>">WhatsApp</a>
     <?php endif; ?>
-    <?php if (Auth::isAdmin()): ?>
+    <?php if (Auth::isAdmin() && !Auth::isDaily()): ?>
       <a href="/admin/users" class="<?= str_starts_with($path, '/admin') ? 'active' : '' ?>">Admin</a>
     <?php endif; ?>
   </nav>

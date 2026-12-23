@@ -90,6 +90,25 @@ function render(string $view, array $data = [], string $layout = 'layout/app'): 
     require APP_ROOT . "/views/$layout.php";
 }
 
+/**
+ * Pages a day-to-day login (Auth::isDaily, e.g. Maki) can't open (23 Dec 2026, Matt: "Maki needs more dailies…
+ * we don't need Maki to be able to see anything bigger picture"): reports, retention, wages, the invoice lists and
+ * money tools, Admin (except website enquiries and Meta leads) and database updates. A family's own invoices still open.
+ */
+function access_blocked(string $path): bool
+{
+    if (!class_exists('Auth', false) || !Auth::user() || !Auth::isDaily()) {
+        return false;
+    }
+    if (preg_match('#^/admin/(web-enquiries|meta)(/|$)#', $path)) {
+        return false;
+    }
+    if ($path === '/invoices' || preg_match('#^/invoices/(dd-export|bulk-pay|smart-debit|batches)(/|$)#', $path)) {
+        return true;
+    }
+    return (bool) preg_match('#^/(reports|retention|wages|admin|setup|paris)(/|$)#', $path);
+}
+
 function not_found(): never
 {
     http_response_code(404);

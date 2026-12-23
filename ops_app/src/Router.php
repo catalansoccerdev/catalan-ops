@@ -28,6 +28,9 @@ final class Router
                 if ($method === 'POST' && !str_starts_with($pattern, '/api/')) {
                     verify_csrf();
                 }
+                if (function_exists('access_blocked') && access_blocked($path)) {
+                    not_found(); // 23 Dec 2026: day-to-day logins don't get reports, overviews or setup pages
+                }
                 $params = array_map('intval', array_filter($match, 'is_string', ARRAY_FILTER_USE_KEY));
                 $handler(...array_values($params));
                 return;

@@ -35,7 +35,7 @@ $m = fn($k) => ($o[$k] ?? '') === '' || $o[$k] === null ? '' : e(number_format((
     </div>
     <div class="row">
       <label>Cost to the parent (£)<input name="price" inputmode="decimal" value="<?= $m('price') ?>" required size="8"></label>
-      <label>Coach is paid (£)<input name="coach_pay" inputmode="decimal" value="<?= $m('coach_pay') ?>" required size="8"></label>
+      <?php if (Auth::canSeeStaffPay()): ?><label>Coach is paid (£)<input name="coach_pay" inputmode="decimal" value="<?= $m('coach_pay') ?>" required size="8"></label><?php endif; ?>
       <?php if (!$editing): ?>
         <label>Repeat
           <select name="repeat"><option value="1">Just this date</option>

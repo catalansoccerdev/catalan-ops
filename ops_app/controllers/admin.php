@@ -1,17 +1,57 @@
 <?php
 declare(strict_types=1);
 
+/** 23 Dec 2026 (Matt): only logins with everything (customer money and staff pay: Ben, Matt, Shelley) can add logins,
+ *  switch them on or off, reset passwords or change anyone's access. Other admins see the list. */
+function users_require_full(): void
+{
+    Auth::requireAdmin();
+    if (!Auth::isFull()) {
+        flash('Only Ben, Matt or Shelley can change logins and access.', 'bad');
+        redirect('/admin/users');
+    }
+}
+
+const USER_ACCESS = [
+    'finance_access' => ['Customer money', 'Invoices, payments, Direct Debits, Stripe, revenue and sales figures, money reports'],
+    'staff_pay_access' => ['Staff pay', 'What each person is paid: rates, wage bill, camp and 1-1 coach pay, extra payments, pay details'],
+    'coach_invoice_access' => ['Coach invoices', 'The coach invoice check under Staffing, on its own (for whoever runs the rota)'],
+    'daily_only' => ['Day-to-day only', 'No reports, overviews, invoice lists or Admin; their own sales; a family\'s own invoices still show'],
+];
+
+/** POST /admin/users/{id}/access: switch one access on or off. */
+function users_access(int $id): void
+{
+    users_require_full();
+    Auth::accessColumns();
+    $field = (string) input('field', '');
+    if (!isset(USER_ACCESS[$field])) {
+        redirect('/admin/users');
+    }
+    $u = Db::one('SELECT * FROM users WHERE id = ?', [$id]) ?? not_found();
+    $on = input('on') === '1' ? 1 : 0;
+    if ($id === Auth::id() && in_array($field, ['finance_access', 'staff_pay_access', 'daily_only'], true)) {
+        flash('You can\'t change your own access. Ask Ben, Matt or Shelley.', 'bad');
+        redirect('/admin/users');
+    }
+    Db::run("UPDATE users SET $field = ? WHERE id = ?", [$on, $id]);
+    audit('access_' . $field . ($on ? '_on' : '_off'), 'user', $id);
+    flash($u['name'] . ': ' . USER_ACCESS[$field][0] . ($on ? ' on.' : ' off.'));
+    redirect('/admin/users');
+}
+
 function users_index(): void
 {
     Auth::requireAdmin();
-    $users = Db::all('SELECT id, name, email, role, active, finance_access, last_login_at FROM users ORDER BY active DESC, name');
+    Auth::accessColumns();
+    $users = Db::all('SELECT id, name, email, role, active, finance_access, staff_pay_access, coach_invoice_access, daily_only, last_login_at FROM users ORDER BY active DESC, name');
     render('users/index', ['users' => $users, 'title' => 'Staff logins', 'errors' => []]);
 }
 
 /** An admin creates a login; the new person sets their own password via a one-time link. */
 function users_create(): void
 {
-    Auth::requireAdmin();
+    users_require_full();
     $name = (string) input('name', '');
     $email = strtolower((string) input('email', ''));
     $role = (string) input('role', 'staff');
@@ -32,7 +72,7 @@ function users_create(): void
         $errors[] = 'Temporary password: ' . $p;
     }
     if ($errors) {
-        $users = Db::all('SELECT id, name, email, role, active, last_login_at FROM users ORDER BY active DESC, name');
+        $users = Db::all('SELECT id, name, email, role, active, finance_access, staff_pay_access, coach_invoice_access, daily_only, last_login_at FROM users ORDER BY active DESC, name');
         render('users/index', ['users' => $users, 'title' => 'Staff logins', 'errors' => $errors]);
         return;
     }
@@ -49,7 +89,7 @@ function users_create(): void
 
 function users_toggle(int $id): void
 {
-    Auth::requireAdmin();
+    users_require_full();
     if ($id === Auth::id()) {
         flash('You can\'t switch off your own login.', 'bad');
         redirect('/admin/users');
@@ -62,12 +102,7 @@ function users_toggle(int $id): void
 /** Switch full financial access on or off for a login. */
 function users_toggle_finance(int $id): void
 {
-    Auth::requireAdmin();
-    // Only someone who already has full finance access can give or remove it.
-    if (!Auth::canSeeFinance()) {
-        flash('Only someone with full finance access can change this.', 'bad');
-        redirect('/admin/users');
-    }
+    users_require_full(); // 23 Dec 2026: only full logins (Ben, Matt, Shelley) change access
     $u = Db::one('SELECT id, name, finance_access FROM users WHERE id = ?', [$id]) ?? not_found();
     $on = input('on') === '1' ? 1 : 0;
     if ($id === Auth::id() && !$on) {
@@ -153,7 +188,7 @@ function csv_import_upload(): void
 /** POST /admin/users/{id}/password — an admin sets a new temporary password (they tell the person in person). */
 function users_reset_password(int $id): void
 {
-    Auth::requireAdmin();
+    users_require_full();
     $u = Db::one('SELECT id, name FROM users WHERE id = ?', [$id]) ?? not_found();
     $password = (string) ($_POST['password'] ?? '');
     if ($p = Auth::passwordProblem($password)) {

@@ -103,6 +103,16 @@ function require_staff_pay(): void
     }
 }
 
+/** Staffing → Coach invoices: staff pay, or the coach invoice check on its own (Ollie2, 23 Dec 2026). */
+function require_coach_invoices(): void
+{
+    Auth::require();
+    if (!Auth::canSeeCoachInvoices()) {
+        http_response_code(403);
+        exit('Only people who check coach invoices can see this.');
+    }
+}
+
 function require_finance(): void
 {
     Auth::require();

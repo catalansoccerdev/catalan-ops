@@ -48,7 +48,13 @@ final class Auth
     public static function user(): ?array
     {
         if (self::$user === null && !empty($_SESSION['user_id'])) {
-            self::$user = Db::one('SELECT id, name, email, role, finance_access, staff_pay_access FROM users WHERE id = ? AND active = 1', [$_SESSION['user_id']]);
+            $sql = 'SELECT id, name, email, role, finance_access, staff_pay_access, coach_invoice_access, daily_only FROM users WHERE id = ? AND active = 1';
+            try {
+                self::$user = Db::one($sql, [$_SESSION['user_id']]);
+            } catch (Throwable $e) {
+                self::accessColumns(); // first request after the 23 Dec 2026 roles change
+                self::$user = Db::one($sql, [$_SESSION['user_id']]);
+            }
             if (!self::$user) {
                 unset($_SESSION['user_id']);
             }
@@ -72,11 +78,53 @@ final class Auth
         return (int) (self::user()['finance_access'] ?? 0) === 1;
     }
 
-    /** Staff pay (5 Nov 2026): coach rates, the wage bill and the coach invoice check. Full finance includes it;
-     *  staff_pay_access gives it on its own (e.g. Ollie, who does coach invoicing and resourcing). */
+    /** Staff pay: coach rates, the wage bill, camp and 1-1 coach pay, extra payments and pay details.
+     *  23 Dec 2026 (Matt): its own switch, no longer part of finance, so managers can see customer money without
+     *  seeing what each person is paid. Ben, Matt and Shelley have it. */
     public static function canSeeStaffPay(): bool
     {
-        return self::canSeeFinance() || (int) (self::user()['staff_pay_access'] ?? 0) === 1;
+        return (int) (self::user()['staff_pay_access'] ?? 0) === 1;
+    }
+
+    /** The coach invoice check (Staffing → Coach invoices): staff pay, or just this page (Ollie2, who runs the rota). */
+    public static function canSeeCoachInvoices(): bool
+    {
+        return self::canSeeStaffPay() || (int) (self::user()['coach_invoice_access'] ?? 0) === 1;
+    }
+
+    /** Everything: customer money and staff pay. Only these logins can change anyone's access or manage logins. */
+    public static function isFull(): bool
+    {
+        return self::canSeeFinance() && self::canSeeStaffPay();
+    }
+
+    /** Day-to-day only (Maki): no reports, overviews, invoice lists or Admin; their own sales; a family's own invoices. */
+    public static function isDaily(): bool
+    {
+        return (int) (self::user()['daily_only'] ?? 0) === 1;
+    }
+
+    /** Adds the access columns, and the first time applies Matt's 23 Dec 2026 roles (matched by id and name). */
+    public static function accessColumns(): void
+    {
+        $cols = array_column(Db::all('SHOW COLUMNS FROM users'), 'Field');
+        $new = !in_array('daily_only', $cols, true);
+        if (!in_array('coach_invoice_access', $cols, true)) {
+            Db::run('ALTER TABLE users ADD COLUMN coach_invoice_access TINYINT(1) NOT NULL DEFAULT 0');
+        }
+        if ($new) {
+            Db::run('ALTER TABLE users ADD COLUMN daily_only TINYINT(1) NOT NULL DEFAULT 0');
+            // [id, first name, finance, staff pay, coach invoices, daily only]
+            foreach ([[1, 'Ben', 1, 1, 0, 0], [5, 'Matt', 1, 1, 0, 0], [7, 'Shelley', 1, 1, 0, 0], [2, 'Olly', 1, 0, 0, 0],
+                         [3, 'Ollie', 1, 0, 1, 0], [4, 'Maki', 0, 0, 0, 1]] as [$id, $name, $fin, $pay, $inv, $daily]) {
+                Db::run('UPDATE users SET finance_access = ?, staff_pay_access = ?, coach_invoice_access = ?, daily_only = ? WHERE id = ? AND name LIKE ?',
+                    [$fin, $pay, $inv, $daily, $id, $name . '%']);
+            }
+            try {
+                Db::insert('audit_log', ['user_id' => null, 'action' => 'access_roles_20261223', 'entity' => 'user', 'entity_id' => null, 'details' => '{}']);
+            } catch (Throwable $e) {
+            }
+        }
     }
 
     public static function require(): void

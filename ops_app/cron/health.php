@@ -316,11 +316,12 @@ try {
         $mc = array_flip(array_map('intval', array_column(Db::all('SELECT user_id FROM mc_access'), 'user_id')));
     } catch (Throwable $e) {
     }
+    Auth::accessColumns();
     $cols = array_column(Db::all('SHOW COLUMNS FROM users'), 'Field');
-    $lines = ['  id name | role | active | finance | staff pay | paris | masterclass | last login'];
+    $lines = ['  id name | role | active | finance | staff pay | coach invoices | daily only | paris | masterclass | last login'];
     foreach (Db::all('SELECT * FROM users ORDER BY id') as $u) {
         $lines[] = '  ' . (int) $u['id'] . ' ' . strtok((string) $u['name'], ' ') . ' | ' . $u['role'] . ' | ' . (int) $u['active'] . ' | ' . (int) ($u['finance_access'] ?? 0)
-            . ' | ' . (int) ($u['staff_pay_access'] ?? 0) . ' | ' . (int) ($u['paris_access'] ?? 0) . ' | ' . (isset($mc[(int) $u['id']]) ? 1 : 0) . ' | ' . substr((string) ($u['last_login_at'] ?? ''), 0, 10);
+            . ' | ' . (int) ($u['staff_pay_access'] ?? 0) . ' | ' . (int) ($u['coach_invoice_access'] ?? 0) . ' | ' . (int) ($u['daily_only'] ?? 0) . ' | ' . (int) ($u['paris_access'] ?? 0) . ' | ' . (isset($mc[(int) $u['id']]) ? 1 : 0) . ' | ' . substr((string) ($u['last_login_at'] ?? ''), 0, 10);
     }
     $lines[] = '  users columns: ' . implode(', ', array_diff($cols, ['password_hash']));
     $sections['ROLES REVIEW (one-off)'] = $lines;

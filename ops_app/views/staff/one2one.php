@@ -138,14 +138,14 @@ foreach ($other as $s0) { if (!$o2oPaid($s0)) { $toPay += max(0, (float) ($s0['i
   <h2>Coaches' regular 1-1 slots</h2>
   <?php if ($allSlots): ?>
   <div class="table-wrap"><table class="list">
-    <thead><tr><th>Coach</th><th>Day</th><th>Time</th><th>Price · coach pay</th><th></th></tr></thead>
+    <thead><tr><th>Coach</th><th>Day</th><th>Time</th><th><?= Auth::canSeeStaffPay() ? 'Price · coach pay' : 'Price' ?></th><th></th></tr></thead>
     <?php foreach ($allSlots as $sl): ?>
       <tr><td><?= e($sl['staff_name']) ?></td><td><?= e(O2O_DAYS[(int) $sl['dow']]) ?></td><td class="nowrap"><?= e(o2o_hours($sl['start_time'], $sl['end_time'])) ?></td>
         <td>
           <form method="post" action="/one2one/slots/<?= (int) $sl['id'] ?>" class="row o2o-slot-edit"><?= csrf_field() ?>
             <label class="small">Ends<input type="time" name="end_time" value="<?= e(substr((string) $sl['end_time'], 0, 5)) ?>"></label>
             <label class="small">£<input name="price" inputmode="decimal" size="6" value="<?= e(number_format((float) $sl['price'], 2, '.', '')) ?>" aria-label="Price"></label>
-            <label class="small">Pay £<input name="coach_pay" inputmode="decimal" size="6" value="<?= $sl['coach_pay'] !== null ? e(number_format((float) $sl['coach_pay'], 2, '.', '')) : '' ?>" aria-label="Coach pay"></label>
+            <?php if (Auth::canSeeStaffPay()): ?><label class="small">Pay £<input name="coach_pay" inputmode="decimal" size="6" value="<?= $sl['coach_pay'] !== null ? e(number_format((float) $sl['coach_pay'], 2, '.', '')) : '' ?>" aria-label="Coach pay"></label><?php endif; ?>
             <button class="small">Save</button></form>
         </td>
         <td><form method="post" action="/one2one/slots/<?= (int) $sl['id'] ?>/remove" data-confirm="Remove this slot? 1-1s already booked in it stay booked."><?= csrf_field() ?><button class="small">Remove</button></form></td></tr>
@@ -160,8 +160,8 @@ foreach ($other as $s0) { if (!$o2oPaid($s0)) { $toPay += max(0, (float) ($s0['i
     <label>Starts<input type="time" name="start_time" required></label>
     <label>Ends<input type="time" name="end_time"></label>
     <label>Price £<input name="price" inputmode="decimal" size="6" value="50.00" required></label>
-    <label>Coach pay £<input name="coach_pay" inputmode="decimal" size="6"></label>
+    <?php if (Auth::canSeeStaffPay()): ?><label>Coach pay £<input name="coach_pay" inputmode="decimal" size="6"></label><?php endif; ?>
     <button class="primary">Add slot</button>
   </form>
-  <p class="muted small">Leave "Ends" blank for an hour. Price and pay here are just the defaults when booking; each 1-1 can have its own.</p>
+  <p class="muted small">Leave "Ends" blank for an hour. Price<?= Auth::canSeeStaffPay() ? ' and pay' : '' ?> here are just the defaults when booking; each 1-1 can have its own.</p>
 </section>

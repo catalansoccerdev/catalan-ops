@@ -362,7 +362,7 @@ function o2o_slot_add(): void
     $start = o2o_time((string) input('start_time', ''));
     $end = o2o_time((string) input('end_time', ''));
     $price = o2o_money_in('price');
-    $pay = o2o_money_in('coach_pay');
+    $pay = Auth::canSeeStaffPay() ? o2o_money_in('coach_pay') : null; // 23 Dec 2026: pay set by Ben, Matt or Shelley
     if (!$staffId || !isset(O2O_DAYS[$dow]) || !$start || $price === null) {
         flash('Choose the coach, day, start time and price for the slot.', 'bad');
         redirect('/one2one#slots');
@@ -391,7 +391,7 @@ function o2o_slot_update(int $id): void
     o2o_ready();
     $sl = Db::one('SELECT * FROM one2one_slots WHERE id = ?', [$id]) ?? not_found();
     $price = o2o_money_in('price');
-    $pay = o2o_money_in('coach_pay');
+    $pay = Auth::canSeeStaffPay() ? o2o_money_in('coach_pay') : ($sl['coach_pay'] !== null ? (float) $sl['coach_pay'] : null); // keep it unless they can see pay
     $end = o2o_time((string) input('end_time', '')) ?: $sl['end_time'];
     if ($price === null) {
         flash('Enter a price.', 'bad');
@@ -495,6 +495,23 @@ function o2o_new(int $familyId): void
         'o' => $o, 'staffList' => o2o_staff_list(), 'slot' => $slot]);
 }
 
+/** Coach pay for a 1-1 booked by someone who can't see pay: the coach's slot at that time, else their last 1-1, else 0. */
+function o2o_default_pay(int $staffId, string $date, string $start): float
+{
+    if (!$staffId) {
+        return 0.0;
+    }
+    $dow = o2o_date_ok($date) ? (int) date('N', strtotime($date)) : 0;
+    $v = $dow && $start !== '' ? Db::value('SELECT coach_pay FROM one2one_slots WHERE staff_id = ? AND dow = ? AND start_time = ? AND active = 1 AND coach_pay IS NOT NULL LIMIT 1', [$staffId, $dow, $start]) : null;
+    if ($v === null) {
+        $v = Db::value("SELECT coach_pay FROM one2one_slots WHERE staff_id = ? AND active = 1 AND coach_pay IS NOT NULL ORDER BY id DESC LIMIT 1", [$staffId]);
+    }
+    if ($v === null) {
+        $v = Db::value("SELECT coach_pay FROM one2one_sessions WHERE staff_id = ? AND status = 'booked' ORDER BY session_date DESC, id DESC LIMIT 1", [$staffId]);
+    }
+    return $v === null ? 0.0 : (float) $v;
+}
+
 /** Read and check the booking form. Returns [data, error]. */
 function o2o_form_input(array $family): array
 {
@@ -504,7 +521,7 @@ function o2o_form_input(array $family): array
     $start = o2o_time((string) input('start_time', ''));
     $end = o2o_time((string) input('end_time', ''));
     $price = o2o_money_in('price');
-    $pay = o2o_money_in('coach_pay');
+    $pay = Auth::canSeeStaffPay() ? o2o_money_in('coach_pay') : o2o_default_pay($staffId, $date, (string) $start); // 23 Dec 2026
     $note = mb_substr(trim((string) input('note', '')), 0, 255);
     if ($childId && !Db::one('SELECT id FROM children WHERE id = ? AND family_id = ?', [$childId, (int) $family['id']])) {
         $childId = 0;

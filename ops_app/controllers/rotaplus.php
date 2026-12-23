@@ -475,7 +475,7 @@ function staff_coach_pin(int $id): void
 /** GET /wages/invoices?m=2026-10 */
 function wages_invoices(): void
 {
-    require_staff_pay();
+    require_coach_invoices();
     rotaplus_tables();
     $month = preg_match('/^\d{4}-\d{2}$/', (string) input('m', '')) ? (string) input('m') : date('Y-m', strtotime('first day of last month'));
     $from = "$month-01";
@@ -520,7 +520,7 @@ function wages_invoices(): void
 /** POST /wages/invoices — record what a coach invoiced for the month. */
 function wages_invoices_save(): void
 {
-    require_staff_pay();
+    require_coach_invoices();
     rotaplus_tables();
     $month = preg_match('/^\d{4}-\d{2}$/', (string) input('m', '')) ? (string) input('m') : date('Y-m');
     $sid = (int) input('staff_id', 0);

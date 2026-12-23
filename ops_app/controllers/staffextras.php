@@ -54,6 +54,7 @@ function staff_extras_totals(string $from, string $to): array
 function staff_extra_add(int $id): void
 {
     Auth::requireAdmin();
+    require_staff_pay(); // 23 Dec 2026: only Ben, Matt and Shelley make or remove payments
     staff_extras_table();
     $s = staff_or_404($id);
     $date = (string) input('paid_for', date('Y-m-d'));
@@ -75,6 +76,7 @@ function staff_extra_add(int $id): void
 function staff_extra_remove(int $id, int $eid): void
 {
     Auth::requireAdmin();
+    require_staff_pay();
     staff_extras_table();
     $x = Db::one('SELECT * FROM staff_extras WHERE id = ? AND staff_id = ?', [$eid, $id]);
     if ($x) {

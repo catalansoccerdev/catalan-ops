@@ -9,7 +9,7 @@
   <p class="small muted">Choose "The full dashboard" to go back to the original page with everything on it.</p>
 
   <h2>Panels to show</h2>
-  <?php $groups = []; foreach (DASH_PANELS as $k => $p) { $groups[$p[1]][$k] = $p; } ?>
+  <?php $groups = []; foreach (DASH_PANELS as $k => $p) { if (Auth::isDaily() && !in_array($k, DASH_DAILY_PANELS, true)) { continue; } $groups[$p[1]][$k] = $p; } ?>
   <div class="dash-choose">
   <?php foreach ($groups as $group => $items): ?>
     <fieldset><legend><?= e($group) ?></legend>

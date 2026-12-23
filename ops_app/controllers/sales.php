@@ -29,6 +29,18 @@ function sales_people(): array
     return array_values(array_filter(array_map('trim', explode(',', setting('sales_people', 'Maki, Olly')))));
 }
 
+/** The salesperson name for the logged-in person: the sales_people entry matching their first name. */
+function sales_seller_for_user(): string
+{
+    $first = strtolower((string) strtok(trim((string) (Auth::user()['name'] ?? '')), ' '));
+    foreach (sales_people() as $p) {
+        if (strtolower((string) strtok($p, ' ')) === $first) {
+            return $p;
+        }
+    }
+    return ucfirst($first);
+}
+
 function sales_monday(string $date): string
 {
     $t = strtotime($date) ?: time();
@@ -82,6 +94,11 @@ function sales_index(): void
     $end = date('Y-m-d', strtotime($week . ' +6 days'));
     $seller = (string) input('seller', '');
     $people = sales_people();
+    if (Auth::isDaily()) {
+        // 23 Dec 2026: day-to-day logins (Maki) see their own sales, not the team's
+        $seller = sales_seller_for_user();
+        $people = [$seller];
+    }
     $sellerSql = $seller !== '' ? ' AND s.seller = ' . Db::pdo()->quote($seller) : '';
 
     $sales = Db::all(

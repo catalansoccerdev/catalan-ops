@@ -248,6 +248,7 @@ $router->get('/admin/users', 'users_index');
 $router->post('/admin/users', 'users_create');
 $router->post('/admin/users/{id}/toggle', 'users_toggle');
 $router->post('/admin/users/{id}/finance', 'users_toggle_finance');
+$router->post('/admin/users/{id}/access', 'users_access'); // 23 Dec 2026: customer money, staff pay, coach invoices, day-to-day only
 $router->get('/admin/import', 'import_page');
 $router->post('/admin/import', 'import_step');
 $router->get('/admin/import-csv', 'csv_import_page');
