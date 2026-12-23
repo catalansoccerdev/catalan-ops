@@ -1101,3 +1101,15 @@ button.status-save.unsaved { box-shadow: 0 0 0 3px rgba(215, 38, 46, .35); anima
 .sf-step { display: grid; grid-template-columns: 8rem 1fr 3.5rem; align-items: center; gap: .5rem; }
 .sf-bar { background: #2e6fd8; color: #fff; border-radius: 4px; padding: .15rem .45rem; font-weight: 600; font-size: .9em; min-width: 1.6rem; box-sizing: border-box; }
 .sf-pct { color: var(--muted, #667); font-size: .9em; }
+
+/* Reports → Profit and loss (23 Dec 2026) */
+.pl-table th[scope="row"], .pl-table thead th:first-child { text-align: left; white-space: nowrap; position: sticky; left: 0; background: var(--card, #fff); z-index: 1; }
+.pl-table td.num, .pl-table th.num { white-space: nowrap; }
+.pl-table .pl-head th { background: #f4f4f6; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: #555; }
+.pl-table .pl-sum th, .pl-table .pl-sum td { font-weight: 600; border-top: 1px solid #ccc; }
+.pl-table .pl-profit th, .pl-table .pl-profit td { font-weight: 700; border-top: 2px solid #222; }
+.pl-table .pl-margin th, .pl-table .pl-margin td, .pl-table .pl-note th, .pl-table .pl-note td { font-size: .85rem; color: #666; }
+.pl-table .pl-future { background: #fafaf5; color: #777; }
+.pl-table .pl-total { font-weight: 600; border-left: 1px solid #ddd; }
+.pl-form .pl-kind { border: 0; padding: 0; margin: .2rem 0; display: grid; gap: .35rem; }
+.pl-checks { background: #fff8e6; border-color: #f0d48a; color: #6b4e00; }

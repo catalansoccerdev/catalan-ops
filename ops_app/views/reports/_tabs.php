@@ -16,4 +16,5 @@
   <?php if (Auth::canSeeFinance()): ?><a href="/reports/reconcile" class="<?= $p === '/reports/reconcile' ? 'active' : '' ?>">Reconciliation</a>
   <a href="/reports/stripe" class="<?= $p === '/reports/stripe' ? 'active' : '' ?>">Stripe</a>
   <a href="/reports/forecast" class="<?= $p === '/reports/forecast' ? 'active' : '' ?>">Forecast</a><?php endif; ?>
+  <?php if (function_exists('pl_allowed') && pl_allowed()): ?><a href="/reports/pl" class="<?= $p === '/reports/pl' ? 'active' : '' ?>">Profit and loss</a><?php endif; ?>
 </nav>

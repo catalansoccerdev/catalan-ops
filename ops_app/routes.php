@@ -236,6 +236,11 @@ $router->post('/reports/stripe/sync', 'report_stripe_sync');
 $router->post('/reports/stripe/sort', 'report_stripe_sort');
 $router->post('/reports/reconcile', 'report_reconcile_save');
 $router->get('/reports/forecast', 'report_forecast');
+$router->get('/reports/pl', 'report_pl'); // profit and loss by month and area: Ben and Matt only (controllers/profitloss.php)
+$router->get('/reports/pl/csv', 'report_pl_csv');
+$router->post('/reports/pl/cost', 'report_pl_cost_add');
+$router->post('/reports/pl/cost/{id}/delete', 'report_pl_cost_delete');
+$router->post('/reports/pl/prices', 'report_pl_prices');
 $router->post('/reports/forecast', 'report_forecast_save');
 
 // Admin
