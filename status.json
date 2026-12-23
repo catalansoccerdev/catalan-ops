@@ -1,25 +1,7 @@
 {
-    "checked_at": "2026-12-23 12:49:16",
-    "result": "deployed",
+    "result": "up_to_date",
     "head": "282d879f48ff9b13cda9f63af747cda1dd832d6b",
     "origin": "282d879f48ff9b13cda9f63af747cda1dd832d6b",
-    "files": [
-        "ops_app/controllers/leavereasons.php",
-        "ops_app/cron/health.php"
-    ],
-    "pages": {
-        "ops /": "ok",
-        "ops /families": "ok",
-        "ops /families/{id}": "ok",
-        "ops /classes": "ok",
-        "ops /classes/{id}": "ok",
-        "ops /invoices": "ok",
-        "ops /camps": "ok",
-        "account /account": "ok",
-        "cards /cards": "ok",
-        "ops /reports/leavers": "ok"
-    },
-    "warnings": [],
     "last_deploy": {
         "at": "2026-12-23 12:49:16",
         "origin": "282d879f48ff9b13cda9f63af747cda1dd832d6b",
@@ -31,5 +13,5 @@
         "backup": "20261223-124906-282d879"
     },
     "last_failure": null,
-    "published_at": "2026-12-23 12:49:35"
+    "published_at": "2026-12-23 12:50:08"
 }
