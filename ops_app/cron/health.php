@@ -294,6 +294,27 @@ if (function_exists('lr_leavers') && function_exists('sf_rows')) {
     }
 }
 
+/* ---- Birthday present email (birthdaymail.php): counts only, no names ---- */
+if (function_exists('bday_cfg')) {
+    try {
+        bday_tables();
+        $cfg = bday_cfg();
+        $today = date('Y-m-d');
+        $due = bday_due($today, $cfg);
+        $week = (array) Db::one('SELECT SUM(ok = 1) ok, SUM(ok = 0) bad FROM bday_sent WHERE test = 0 AND sent_at >= NOW() - INTERVAL 7 DAY');
+        $lines = ['https://ops.catalansoccer.com/admin/birthday-email',
+            '  ' . ($cfg['on'] ? 'On' : 'Off (nothing sent)') . '. ' . ($cfg['on'] ? 'Due on the next morning run' : 'Would go today') . ': ' . array_sum(array_map('count', $due)) . ' children in ' . count($due) . ' families'
+            . '. Sent in the last 7 days: ' . (int) ($week['ok'] ?? 0) . ((int) ($week['bad'] ?? 0) ? ', ' . (int) $week['bad'] . ' didn\'t send' : '')
+            . '. Stopped: ' . (int) Db::value('SELECT COUNT(*) FROM bday_optout') . '. Children in a class with no date of birth: ' . bday_missing_dob() . '.'];
+        if ((int) ($week['bad'] ?? 0)) {
+            $problems[] = 'some birthday emails didn\'t send';
+        }
+        $sections['BIRTHDAY EMAIL'] = $lines;
+    } catch (Throwable $e) {
+        $sections['BIRTHDAY EMAIL'] = ['  Couldn\'t work this out: ' . $e->getMessage()];
+    }
+}
+
 /* ---- Stripe (controllers/stripecheck.php): check with Stripe, then what's still to sort ---- */
 if (function_exists('strc_sync') && function_exists('ops_is_test') && !ops_is_test()) {
     $lines = [];

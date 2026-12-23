@@ -650,4 +650,10 @@ $router->post('/invoices/smart-debit/line/{id}/assign', 'sd_line_assign');
 $router->post('/invoices/smart-debit/line/{id}/sorted', 'sd_line_sorted');
 $router->get('/admin/parent-account', 'admin_parent_account'); // parent account payments switch and preview (controllers/portalpay.php)
 $router->post('/admin/parent-account', 'admin_parent_account_save');
+$router->get('/admin/birthday-email', 'bday_admin'); // birthday present email: switch, wording, preview, who's next (controllers/birthdaymail.php)
+$router->post('/admin/birthday-email', 'bday_admin_save');
+$router->post('/admin/birthday-email/test', 'bday_admin_test');
+$router->post('/admin/birthday-email/stop', 'bday_admin_stop');
+$router->get('/birthday-emails/stop/{fid}', 'bday_stop_page'); // public: "Stop these emails" link in the birthday email
+$router->post('/birthday-emails/stop/{fid}', 'bday_stop_save');
 $router->post('/families/{id}/camp-ledger/{lid}/amount', 'families_camp_amount'); // correct a camp payment's amount (controllers/campmethod.php)

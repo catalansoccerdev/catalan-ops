@@ -1040,7 +1040,17 @@ function pa_page_link(string $token): void
 {
     $ok = preg_match('/^[a-f0-9]{48}$/', $token)
         && pa_one('SELECT id FROM dt_login_codes WHERE link_hash = ? AND used_at IS NULL AND expires_at > NOW()', [hash('sha256', $token)]);
-    pa_render('link', ['title' => 'Log in', 'token' => $token, 'ok' => (bool) $ok]);
+    if (!$ok && pa_family()) {
+        pa_redirect(pa_link_to()); // used already, and this phone is signed in: carry on to where the email was going
+    }
+    pa_render('link', ['title' => 'Log in', 'token' => $token, 'ok' => (bool) $ok, 'to' => pa_link_to()]);
+}
+
+/** Where an emailed link lands after signing in: ?to= one of a few tabs (birthday email → Shop), else home. */
+function pa_link_to(): string
+{
+    $to = (string) ($_POST['to'] ?? $_GET['to'] ?? '');
+    return in_array($to, ['shop', 'cards', 'camps'], true) ? '/' . $to : '/';
 }
 
 /** POST /l/{token} */
@@ -1051,12 +1061,12 @@ function pa_post_link(string $token): void
         ? pa_one('SELECT * FROM dt_login_codes WHERE link_hash = ? AND used_at IS NULL AND expires_at > NOW()', [hash('sha256', $token)])
         : null;
     if (!$row) {
-        pa_render('link', ['title' => 'Log in', 'token' => $token, 'ok' => false]);
+        pa_render('link', ['title' => 'Log in', 'token' => $token, 'ok' => false, 'to' => pa_link_to()]);
         return;
     }
     pa_q('UPDATE dt_login_codes SET used_at = NOW() WHERE id = ?', [$row['id']]);
     pa_sign_in((int) $row['family_id']);
-    pa_redirect('/');
+    pa_redirect(pa_link_to());
 }
 
 /** POST /logout: sign this phone out (here and in the cards app). */
