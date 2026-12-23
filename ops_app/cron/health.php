@@ -309,46 +309,13 @@ if (function_exists('pl_health')) {
     }
 }
 
-/* ---- One-off (23 Dec 2026): parent portal launch check. Counts and camp dates only, no names ---- */
-try {
-    $v = fn (string $sql, array $p = []) => Db::value($sql, $p);
-    $lines = ['  Switches: portal_camps=' . bk_get('portal_camps', '') . ', portal_pay=' . (bk_get('portal_pay', '') ?: '(unset = test)') . ', pay test families=' . bk_get('portal_pay_families', '')
-        . ', portal_requests_to=' . (setting('portal_requests_to', '') !== '' ? 'set' : 'unset')];
-    foreach (Db::all("SELECT c.id, c.title, c.live, MIN(w.week_start) a, MAX(w.week_start) b, COUNT(*) weeks FROM camps c JOIN camp_weeks w ON w.camp_id = c.id
-                      GROUP BY c.id, c.title, c.live HAVING b >= CURDATE() - INTERVAL 4 DAY ORDER BY a") as $c) {
-        $lines[] = '  Camp ' . (int) $c['id'] . ' "' . $c['title'] . '" live=' . (int) $c['live'] . ' weeks ' . $c['a'] . ' to ' . $c['b'] . ' (' . (int) $c['weeks'] . '), days booked ' . (int) $v('SELECT COUNT(*) FROM camp_bookings WHERE cancelled = 0 AND day BETWEEN ? AND ? + INTERVAL 4 DAY', [$c['a'], $c['b']]);
+/* ---- Parent account launch email (portallaunch.php): counts only ---- */
+if (function_exists('plaunch_health')) {
+    try {
+        $sections['PARENT ACCOUNT LAUNCH EMAIL'] = ['https://ops.catalansoccer.com/admin/parent-launch', plaunch_health()];
+    } catch (Throwable $e) {
+        $sections['PARENT ACCOUNT LAUNCH EMAIL'] = ['  Couldn\'t work this out: ' . $e->getMessage()];
     }
-    $lines[] = '  Closed camp days from today: ' . implode(', ', array_column(Db::all('SELECT day FROM camp_closed_dates WHERE day >= CURDATE() ORDER BY day LIMIT 15'), 'day'));
-    $lines[] = '  Portal camp orders: ' . implode(', ', array_map(fn ($r) => $r['status'] . ' ' . $r['n'], pl_try(fn () => Db::all('SELECT status, COUNT(*) n FROM portal_camp_orders GROUP BY status'))));
-    $jan = "SELECT DISTINCT f.id FROM families f JOIN children c ON c.family_id = f.id JOIN enrolments e ON e.child_id = c.id AND e.status = 'active' AND e.trial = 0
-            JOIN programmes p ON p.id = e.programme_id AND p.type = 'class' AND p.status IN ('live', 'pending') AND p.archived = 0 AND p.name LIKE '%Jan-Mar 2027%' AND p.name NOT LIKE 'Lapsed%' AND p.name NOT LIKE 'New Members%'";
-    $lines[] = '  Families with a Jan-Mar 2027 class place: ' . (int) $v("SELECT COUNT(*) FROM ($jan) x") . ', with an email: ' . (int) $v("SELECT COUNT(*) FROM families WHERE id IN ($jan) AND COALESCE(email, '') LIKE '%@%'")
-        . ', with a second email: ' . (int) $v("SELECT COUNT(*) FROM families WHERE id IN ($jan) AND COALESCE(email2, '') LIKE '%@%'");
-    $lines[] = '  Families with a camp day since 1 Jan 2026 and no Jan-Mar class place, with an email: ' . (int) $v("SELECT COUNT(DISTINCT b.family_id) FROM camp_bookings b JOIN families f ON f.id = b.family_id WHERE b.cancelled = 0 AND b.day >= '2026-01-01' AND b.family_id NOT IN ($jan) AND COALESCE(f.email, '') LIKE '%@%'");
-    $lines[] = '  Families signed in to the parent account or cards (code used) in the last 30 days: ' . (int) $v('SELECT COUNT(DISTINCT family_id) FROM dt_login_codes WHERE used_at >= NOW() - INTERVAL 30 DAY')
-        . ', ever: ' . (int) $v('SELECT COUNT(DISTINCT family_id) FROM dt_login_codes WHERE used_at IS NOT NULL');
-    $lines[] = '  Parent requests open: ' . (int) pl_try(fn () => $v("SELECT COUNT(*) FROM parent_requests WHERE status NOT IN ('done', 'declined', 'cancelled')"), 0) . ', all: ' . (int) pl_try(fn () => $v('SELECT COUNT(*) FROM parent_requests'), 0);
-    $sections['PORTAL LAUNCH (one-off)'] = $lines;
-} catch (Throwable $e) {
-    $sections['PORTAL LAUNCH (one-off)'] = ['  ' . $e->getMessage()];
-}
-
-/* ---- One-off (23 Dec 2026): how camps are stored in the old Camp CRM, to set up Feb and Easter 2027. No customer data ---- */
-try {
-    $cdb = camp_db();
-    $cols = $cdb->query('SHOW COLUMNS FROM camps')->fetchAll(PDO::FETCH_ASSOC);
-    $lines = ['  Camp CRM camps columns: ' . implode(', ', array_map(fn ($c) => $c['Field'] . ' ' . $c['Type'] . ($c['Default'] !== null ? '=' . $c['Default'] : ''), $cols))];
-    foreach ($cdb->query('SELECT * FROM camps ORDER BY idx DESC LIMIT 5')->fetchAll(PDO::FETCH_ASSOC) as $r) {
-        $out = [];
-        foreach ($r as $k => $val) {
-            $out[] = $k . '=' . (preg_match('/^week\d$/', $k) && (int) $val > 0 ? $val . ' (' . date('D Y-m-d H:i', (int) $val) . ')' : mb_substr((string) $val, 0, 40));
-        }
-        $lines[] = '  ' . implode(' | ', $out);
-    }
-    $lines[] = '  Ops camps: ' . implode('; ', array_map(fn ($c) => $c['id'] . ' legacy ' . $c['legacy_id'] . ' ' . $c['title'] . ' live ' . $c['live'], Db::all('SELECT id, legacy_id, title, live FROM camps ORDER BY id DESC LIMIT 4')));
-    $sections['CAMP CRM CAMPS (one-off)'] = $lines;
-} catch (Throwable $e) {
-    $sections['CAMP CRM CAMPS (one-off)'] = ['  ' . $e->getMessage()];
 }
 
 /* ---- Birthday present email (birthdaymail.php): counts only, no names ---- */

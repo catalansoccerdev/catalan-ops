@@ -17,6 +17,7 @@
   <a href="/admin/payment-dates" class="<?= $p === '/admin/payment-dates' ? 'active' : '' ?>">Payment dates</a>
   <a href="/admin/parent-account" class="<?= $p === '/admin/parent-account' ? 'active' : '' ?>">Parent account payments</a>
   <a href="/admin/birthday-email" class="<?= $p === '/admin/birthday-email' ? 'active' : '' ?>">Birthday email</a>
+  <a href="/admin/parent-launch" class="<?= $p === '/admin/parent-launch' ? 'active' : '' ?>">Parent account launch</a>
   <a href="/player-reports#ai">AI writing (player reports)</a>
   <a href="/setup">Database updates</a>
 </nav>

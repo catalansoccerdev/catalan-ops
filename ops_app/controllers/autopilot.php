@@ -638,7 +638,7 @@ function ap_cron(): array
     ap_tables();
     $out = [];
     $jobs = ['lead' => 'ap_lead_cycle', 'dd' => 'ap_dd_cycle', 'status' => 'ap_status_daily', 'weekly' => 'ap_weekly_maybe',
-        'birthday' => 'bday_cycle']; // birthday present email, once each morning from 9am when switched on (controllers/birthdaymail.php)
+        'birthday' => 'bday_cycle', 'launch' => 'plaunch_cycle']; // launch: parent account launch email (controllers/portallaunch.php); birthday present email, once each morning from 9am when switched on (controllers/birthdaymail.php)
     foreach ($jobs as $k => $fn) {
         if (!function_exists($fn)) {
             continue;
