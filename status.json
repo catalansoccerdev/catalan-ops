@@ -1,18 +1,34 @@
 {
-    "result": "up_to_date",
-    "head": "a2b801b7a39aa54bba27dad4047b1a79008fa566",
-    "origin": "a2b801b7a39aa54bba27dad4047b1a79008fa566",
+    "result": "deployed",
+    "head": "282d879f48ff9b13cda9f63af747cda1dd832d6b",
+    "origin": "282d879f48ff9b13cda9f63af747cda1dd832d6b",
+    "files": [
+        "ops_app/controllers/leavereasons.php",
+        "ops_app/cron/health.php"
+    ],
+    "pages": {
+        "ops /": "ok",
+        "ops /families": "ok",
+        "ops /families/{id}": "ok",
+        "ops /classes": "ok",
+        "ops /classes/{id}": "ok",
+        "ops /invoices": "ok",
+        "ops /camps": "ok",
+        "account /account": "ok",
+        "cards /cards": "ok",
+        "ops /reports/leavers": "ok"
+    },
+    "warnings": [],
     "last_deploy": {
-        "at": "2026-12-23 12:46:14",
-        "origin": "a2b801b7a39aa54bba27dad4047b1a79008fa566",
-        "head": "a2b801b7a39aa54bba27dad4047b1a79008fa566",
+        "at": "2026-12-23 12:49:14",
+        "origin": "282d879f48ff9b13cda9f63af747cda1dd832d6b",
+        "head": "282d879f48ff9b13cda9f63af747cda1dd832d6b",
         "files": [
-            "ops_app/controllers/salesfunnel.php",
-            "ops_app/cron/health.php",
-            "ops_app/views/reports/funnel.php"
+            "ops_app/controllers/leavereasons.php",
+            "ops_app/cron/health.php"
         ],
-        "backup": "20261223-124604-a2b801b"
+        "backup": "20261223-124904-282d879"
     },
     "last_failure": null,
-    "published_at": "2026-12-23 12:47:05"
+    "published_at": "2026-12-23 12:49:14"
 }

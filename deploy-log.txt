@@ -11,3 +11,4 @@
 2026-12-23 12:43:27 extra health check (asked for in a commit): done
 2026-12-23 12:46:14 deployed a2b801b (3 files): ops_app/controllers/salesfunnel.php, ops_app/cron/health.php, ops_app/views/reports/funnel.php; pages ok: 10/10
 2026-12-23 12:46:29 extra health check (asked for in a commit): done
+2026-12-23 12:49:14 deployed 282d879 (2 files): ops_app/controllers/leavereasons.php, ops_app/cron/health.php; pages ok: 10/10
