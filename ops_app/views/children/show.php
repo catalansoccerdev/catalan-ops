@@ -38,6 +38,9 @@
 </div>
 <?php
 $reasonSelect = function (array $reasons, string $label) {
+    if (function_exists('lr_fields')) {
+        return lr_fields($reasons, '', '', '', true, $reasons !== LEAVING_REASONS); // shared reasons + how they told us (leavereasons.php)
+    }
     $h = '<label>' . e($label) . '<select name="reason"><option value="">Choose…</option>';
     foreach ($reasons as $r) { $h .= '<option>' . e($r) . '</option>'; }
     return $h . '</select></label><label>Details (optional)<input name="reason_other" maxlength="200"></label>';

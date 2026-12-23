@@ -3,8 +3,11 @@ declare(strict_types=1);
 
 /* A child's place in a class: enrol, move to another class, remove, and "not renewing next term". */
 
-const NOT_RENEWING_REASONS = ['Moving away', 'Cost', 'Doing another activity', 'Not enjoying it', "Day or time doesn't suit", 'Other'];
-const LEAVING_REASONS = ['Moving away', 'Cost', 'Doing another activity', 'Not enjoying it', "Day or time doesn't suit", 'Joined by mistake', 'Failed trial', 'Other'];
+// The same reasons as the parent account's Leaving, plus staff-only ones (23 Dec 2026, leavereasons.php LR_REASONS)
+const NOT_RENEWING_REASONS = ['Cost', "Day or time doesn't suit", 'Needs a break', 'Not enjoying it', 'Joined a club team', 'Doing another activity',
+    'Wants more of a challenge', 'Friends have left', 'Injury or illness', 'Moving away', "Didn't say", 'Other'];
+const LEAVING_REASONS = ['Cost', "Day or time doesn't suit", 'Needs a break', 'Not enjoying it', 'Joined a club team', 'Doing another activity',
+    'Wants more of a challenge', 'Friends have left', 'Injury or illness', 'Moving away', "Didn't say", 'Joined by mistake', 'Failed trial', 'Other'];
 
 function enrolment_or_404(int $id): array
 {
@@ -183,6 +186,9 @@ function enrolments_not_renewing(int $id): void
         }
         Db::run('UPDATE enrolments SET not_renewing = 0, not_renewing_reason = NULL, not_renewing_on = NULL, not_renewing_until = NULL, not_renewing_to = NULL WHERE id = ?', [$id]);
         enrolment_note((int) $e['child_id'], 'Now renewing ' . $e['programme'] . ' after all.');
+        if (function_exists('lr_cancel')) {
+            lr_cancel("enrolment_id = ? AND source IN ('not_renewing', 'class_lapse', 'lapse')", [$id], 'Renewing after all');
+        }
         audit('renewing_again', 'enrolment', $id, ['child_id' => (int) $e['child_id']]);
         $ms = membership_sync_child((int) $e['child_id']);
         flash(child_name($e) . ' is renewing after all.' . ($ms ? ' Family status is back to ' . $ms . '.' : ''));
@@ -204,6 +210,9 @@ function enrolments_not_renewing(int $id): void
         nr_join_lapsed((int) $e['child_id'], (int) Db::value('SELECT family_id FROM children WHERE id = ?', [(int) $e['child_id']]), $to, $until);
     }
     enrolment_note((int) $e['child_id'], 'Not renewing ' . $e['programme'] . ' next term' . ($reason ? ' (' . $reason . ')' : '') . '. Stays in the class until ' . $lastTxt . '.');
+    if (function_exists('lr_after_not_renewing')) {
+        lr_after_not_renewing($e, $reason, $until);
+    }
     audit('not_renewing', 'enrolment', $id, ['child_id' => (int) $e['child_id'], 'reason' => $reason]);
     $ms = membership_sync_child((int) $e['child_id']);
     flash(child_name($e) . ' marked as not renewing. They stay in ' . $e['programme'] . ' until ' . $lastTxt . ', then comes off it' . ($to ? '. They\'re in ' . Db::value('SELECT name FROM programmes WHERE id = ?', [$to]) . ' from today' : '') . '. They won\'t be carried into next term.' . ($ms ? ' Family status changed to ' . $ms . ': it becomes Lapsed Member when their classes end.' : ''));
@@ -248,6 +257,9 @@ function enrolments_remove(int $id): void
         $pdo->rollBack();
         throw $ex;
     }
+    if (function_exists('lr_after_left_class')) {
+        lr_after_left_class($e, $reason, $date);
+    }
     audit('left_class', 'enrolment', $id, ['child_id' => (int) $e['child_id'], 'left_on' => $date, 'reason' => $reason, 'voided' => $voided]);
     $paidNote = '';
     if (input('void_invoice') === '1' && !$voided && enrolment_invoices($e)) {
@@ -264,6 +276,9 @@ function enrolments_rejoin(int $id): void
     $e = enrolment_or_404($id);
     Db::run("UPDATE enrolments SET status = 'active', left_on = NULL, left_reason = NULL, moved_to = NULL WHERE id = ?", [$id]);
     enrolment_note((int) $e['child_id'], 'Back in ' . $e['programme'] . '.');
+    if (function_exists('lr_cancel')) {
+        lr_cancel('enrolment_id = ?', [$id], 'Back in the class');
+    }
     audit('rejoined_class', 'enrolment', $id, ['child_id' => (int) $e['child_id']]);
     flash(child_name($e) . ' is back in ' . $e['programme'] . '. Check their invoice is still right.');
     back_to_child($e);

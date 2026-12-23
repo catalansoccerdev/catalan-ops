@@ -11,6 +11,8 @@
   <a href="/reports/payment-reminders" class="<?= $p === '/reports/payment-reminders' ? 'active' : '' ?>">Payment reminders</a>
   <a href="/reports/autopilot" class="<?= $p === '/reports/autopilot' ? 'active' : '' ?>">Autopilot</a>
   <a href="/reports/at-risk" class="<?= $p === '/reports/at-risk' ? 'active' : '' ?>">At risk</a>
+  <a href="/reports/leavers" class="<?= $p === '/reports/leavers' ? 'active' : '' ?>">Leavers</a>
+  <a href="/reports/funnel" class="<?= $p === '/reports/funnel' ? 'active' : '' ?>">Sales funnel</a>
   <?php if (Auth::canSeeFinance()): ?><a href="/reports/reconcile" class="<?= $p === '/reports/reconcile' ? 'active' : '' ?>">Reconciliation</a>
   <a href="/reports/stripe" class="<?= $p === '/reports/stripe' ? 'active' : '' ?>">Stripe</a>
   <a href="/reports/forecast" class="<?= $p === '/reports/forecast' ? 'active' : '' ?>">Forecast</a><?php endif; ?>

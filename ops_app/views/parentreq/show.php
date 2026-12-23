@@ -28,7 +28,8 @@ $name = trim($r['first_name'] . ' ' . $r['last_name']); ?>
     <p class="muted">No current or upcoming class.</p>
   <?php endif; ?>
   <?php if ($r['kind'] === 'leave'): ?>
-    <p class="small muted">To stop their place, use <a href="/families/<?= (int) $f['id'] ?>/lapse">Lapse</a> on the family as usual, then mark this request done.</p>
+    <p><a class="btn" href="/families/<?= (int) $f['id'] ?>/lapse?req=<?= (int) $r['id'] ?>">Lapse this account →</a>
+      <span class="small muted">Opens the lapse form with their reason filled in (told us through the parent account). Then mark this request done.</span></p>
   <?php endif; ?>
 </section>
 <?php if ($r['status'] === 'done'): ?>

@@ -57,11 +57,20 @@
 </section>
 
 <section class="card ps-step">
-  <h2><span class="ps-n">5</span> Why?</h2>
+  <h2><span class="ps-n">5</span> Why are they leaving?</h2>
+  <?php $pf = $prefill ?? []; ?>
+  <?php if (!empty($pf['from'])): ?><p class="hint"><?= e($pf['from']) ?></p><?php endif; ?>
+  <?php if (!empty($pf['req'])): ?><input type="hidden" name="req" value="<?= (int) $pf['req'] ?>"><?php endif; ?>
+  <?php if (!empty($pf['msg'])): ?><input type="hidden" name="msg" value="<?= (int) $pf['msg'] ?>"><?php endif; ?>
   <div class="row">
-    <label>Reason<select name="reason"><option value="">Choose…</option><?php foreach (NOT_RENEWING_REASONS as $r): ?><option><?= e($r) ?></option><?php endforeach; ?></select></label>
-    <label class="grow">Details (optional)<input name="reason_other" maxlength="200"></label>
+    <?php if (function_exists('lr_fields')): ?>
+      <?= lr_fields(NOT_RENEWING_REASONS, (string) ($pf['reason'] ?? ''), (string) ($pf['told'] ?? ''), (string) ($pf['detail'] ?? '')) ?>
+    <?php else: ?>
+      <label>Reason<select name="reason"><option value="">Choose…</option><?php foreach (NOT_RENEWING_REASONS as $r): ?><option><?= e($r) ?></option><?php endforeach; ?></select></label>
+      <label class="grow">Details (optional)<input name="reason_other" maxlength="200"></label>
+    <?php endif; ?>
   </div>
+  <p class="hint">Counted on Reports → Leavers. Pick "Didn't say" if they gave no reason.</p>
 </section>
 
 

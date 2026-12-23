@@ -222,6 +222,13 @@ $router->get('/reports/autopilot', 'report_autopilot');
 $router->post('/reports/autopilot', 'report_autopilot_post');
 $router->get('/reports/at-risk', 'report_at_risk');
 $router->get('/reports/reconcile', 'report_reconcile');
+// Why families leave (23 Dec 2026, controllers/leavereasons.php)
+$router->get('/reports/leavers', 'report_leavers');
+$router->get('/reports/leavers/csv', 'report_leavers_csv');
+$router->post('/reports/leavers/reason', 'report_leavers_reason');
+// Sales funnel (23 Dec 2026, controllers/salesfunnel.php)
+$router->get('/reports/funnel', 'report_funnel');
+$router->get('/reports/funnel/csv', 'report_funnel_csv');
 // Stripe reconciliation (22 Dec 2026, controllers/stripecheck.php): read only, nothing changes in Stripe
 $router->get('/reports/stripe', 'report_stripe');
 $router->get('/reports/stripe/csv', 'report_stripe_csv');

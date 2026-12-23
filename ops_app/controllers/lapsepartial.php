@@ -111,6 +111,9 @@ function lapse_partial_save(int $fid, array $family, array $places, array $chose
         $pdo->rollBack();
         throw $ex;
     }
+    if (function_exists('lr_after_partial_lapse')) {
+        lr_after_partial_lapse($fid, $chosen, $reason, $on);
+    }
     audit('family_class_lapse', 'family', $fid, ['places' => $chosenIds, 'on' => $on, 'reason' => $reason, 'lapse_to' => $lapseTo]);
     flash(implode('. ', $lines) . '. ' . implode('. ', $kept) . '. ' . $family['name'] . ' stays ' . ($family['membership_status'] ?: 'on their current status') . '.');
     redirect("/families/$fid");

@@ -249,6 +249,7 @@ function families_lapse(int $id): void
         'family' => $family, 'children' => $children, 'places' => $places, 'statuses' => $statuses,
         'defaultStatus' => lapse_default_status((string) $family['membership_status'], $statuses),
         'classes' => lapse_classes(), 'termEnd' => $termEnd, 'pending' => lapse_pending($id),
+        'prefill' => function_exists('lr_lapse_prefill') ? lr_lapse_prefill($id) : [],
         'title' => 'Lapse — ' . $family['name'],
     ]);
 }
@@ -338,6 +339,10 @@ function families_lapse_save(int $id): void
         $pdo->rollBack();
         throw $ex;
     }
+    if (function_exists('lr_after_lapse')) {
+        lr_cancel("family_id = ? AND source = 'lapse' AND source_id <> ?", [$id, (int) $lid], 'Lapse booked again');
+        lr_after_lapse($id, (int) $lid, $places, (string) $reason, $on);
+    }
     audit('family_lapse_booked', 'family', $id, ['from' => $from, 'to' => $to, 'on' => $on, 'classes' => $classes, 'reason' => $reason]);
     flash($now
         ? $family['name'] . " has lapsed: status is now $to." . ($cn ? ' ' . implode(', ', $cn) . '.' : '')
@@ -377,6 +382,9 @@ function families_not_renewing(int $id): void
     Db::insert('notes', ['related_type' => 'family', 'related_id' => $id, 'user_id' => Auth::id(),
         'body' => "Renewing after all (set by $me): " . ($l ? 'lapse booked for ' . fdate($l['effective_on']) . ' cancelled; ' : '') . "status $from → $to"
             . ($n ? "; $n class place" . ($n === 1 ? '' : 's') . ' renewing again' : '') . '.']);
+    if (function_exists('lr_cancel')) {
+        lr_cancel("family_id = ? AND source IN ('lapse', 'not_renewing', 'class_lapse') AND (effective_on IS NULL OR effective_on >= CURDATE())", [$id], 'Renewing after all');
+    }
     audit('family_renewing_again', 'family', $id, ['from' => $from, 'to' => $to, 'places' => $n]);
     flash($family['name'] . " is renewing after all. Status is back to $to." . ($l ? ' Any next-term classes they were taken out of need adding back.' : ''));
     redirect("/families/$id");

@@ -22,6 +22,9 @@ $listUrl = url('/mail', ['b' => $box['id'], 'f' => $m['folder_id']]);
 
 <div class="mx-actions">
   <a class="btn primary" href="/mail/compose?reply=<?= (int) $latest['id'] ?>">↩ Reply</a>
+  <?php if ($family && function_exists('lr_fields')): ?>
+    <a class="btn" href="/families/<?= (int) $family['id'] ?>/lapse?msg=<?= $id ?>" title="The customer is leaving: opens the lapse form for <?= e($family['name']) ?>, marked as told us by email and linked to this email">⏏ Record leaving</a>
+  <?php endif; ?>
   <?php if (function_exists('mdraft_on') && mdraft_on()): ?>
     <a class="btn mx-ai-btn" href="/mail/compose?reply=<?= (int) $latest['id'] ?>&amp;ai=1" title="Opens the reply with a suggested answer written from <?= $family ? 'the account, ' : '' ?>our terms and the emails. You check it and send it.">✨ Draft reply</a>
   <?php endif; ?>
