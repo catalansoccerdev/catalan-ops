@@ -333,6 +333,24 @@ try {
     $sections['PORTAL LAUNCH (one-off)'] = ['  ' . $e->getMessage()];
 }
 
+/* ---- One-off (23 Dec 2026): how camps are stored in the old Camp CRM, to set up Feb and Easter 2027. No customer data ---- */
+try {
+    $cdb = camp_db();
+    $cols = $cdb->query('SHOW COLUMNS FROM camps')->fetchAll(PDO::FETCH_ASSOC);
+    $lines = ['  Camp CRM camps columns: ' . implode(', ', array_map(fn ($c) => $c['Field'] . ' ' . $c['Type'] . ($c['Default'] !== null ? '=' . $c['Default'] : ''), $cols))];
+    foreach ($cdb->query('SELECT * FROM camps ORDER BY idx DESC LIMIT 5')->fetchAll(PDO::FETCH_ASSOC) as $r) {
+        $out = [];
+        foreach ($r as $k => $val) {
+            $out[] = $k . '=' . (preg_match('/^week\d$/', $k) && (int) $val > 0 ? $val . ' (' . date('D Y-m-d H:i', (int) $val) . ')' : mb_substr((string) $val, 0, 40));
+        }
+        $lines[] = '  ' . implode(' | ', $out);
+    }
+    $lines[] = '  Ops camps: ' . implode('; ', array_map(fn ($c) => $c['id'] . ' legacy ' . $c['legacy_id'] . ' ' . $c['title'] . ' live ' . $c['live'], Db::all('SELECT id, legacy_id, title, live FROM camps ORDER BY id DESC LIMIT 4')));
+    $sections['CAMP CRM CAMPS (one-off)'] = $lines;
+} catch (Throwable $e) {
+    $sections['CAMP CRM CAMPS (one-off)'] = ['  ' . $e->getMessage()];
+}
+
 /* ---- Birthday present email (birthdaymail.php): counts only, no names ---- */
 if (function_exists('bday_cfg')) {
     try {
