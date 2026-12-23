@@ -17,7 +17,7 @@ declare(strict_types=1);
  * Costs:
  *   - Coach pay: class rota (counted from the wages start, 2 Nov 2026), camp days and 1-1s (their staff extras),
  *     bonuses, admin days and other staff extras.
- *   - Kit at cost price (per item, set here) and Mega Cards at the print cost (per card, set here).
+ *   - Kit at cost (adult or junior cost from the Reebok order book, plus £2.50 per badge) and Mega Cards at the print cost.
  *   - Card fees from Stripe.
  *   - Costs Ben or Matt add: one-off on a date (a staff night out), spread over the dates it covers (six weeks of
  *     Goals pitches paid each half term) or every month (a salary, software).
@@ -69,8 +69,23 @@ function pl_tables(): void
         deleted_at DATETIME NULL,
         KEY k_dates (from_date, to_date)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
-    if (!in_array('cost_price', array_column(Db::all('SHOW COLUMNS FROM products'), 'Field'), true)) {
+    // Kit cost prices (23 Dec 2026, Matt): the Reebok order book has an adult and a junior cost per garment, plus
+    // £2.50 for each badge we put on. cost_price = adult cost, cost_youth = junior cost, badges = badges per item.
+    $cols = array_column(Db::all('SHOW COLUMNS FROM products'), 'Field');
+    if (!in_array('cost_price', $cols, true)) {
         Db::run('ALTER TABLE products ADD COLUMN cost_price DECIMAL(8,2) NULL');
+    }
+    if (!in_array('cost_youth', $cols, true)) {
+        Db::run('ALTER TABLE products ADD COLUMN cost_youth DECIMAL(8,2) NULL');
+    }
+    if (!in_array('badges', $cols, true)) {
+        Db::run('ALTER TABLE products ADD COLUMN badges TINYINT UNSIGNED NULL');
+        // Starting guess from the kit branding (club-kit notes): crest + CATALAN on the tee, ¼ zip and tracksuit;
+        // one on the hat, cap, bag and bottle; none on shorts, socks and the base layer. Matt checks them on the page.
+        foreach (['catalan-training-tee' => 2, 'catalan-quarter-zip' => 2, 'catalan-match-tracksuit' => 2, 'catalan-beanie' => 1, 'catalan-cap' => 1,
+                     'catalan-drawstring-bag' => 1, 'catalan-drinks-bottle' => 1, 'catalan-shorts' => 0, 'catalan-odd-socks' => 0, 'catalan-base-layer' => 0] as $slug => $n) {
+            Db::run('UPDATE products SET badges = ? WHERE shop_slug = ? AND badges IS NULL', [$n, $slug]);
+        }
     }
 }
 
@@ -175,6 +190,24 @@ function pl_class_weights(array $p, ?string $fallback): array
         }
     }
     return $cache[$key] = pl_by_days($from, $to);
+}
+
+/** Cost of putting one badge on (setting pl_badge_cost, £2.50 unless changed). */
+function pl_badge_cost(): float
+{
+    $v = trim((string) setting('pl_badge_cost', ''));
+    return $v === '' || !is_numeric($v) ? 2.50 : (float) $v;
+}
+
+/** What one kit item costs us: the junior cost for kids' sizes (Y…), else the adult cost, plus its badges. Null if not set. */
+function pl_kit_cost(array $p, string $size, float $badge): ?float
+{
+    $youth = strncmp($size, 'Y', 1) === 0;
+    $base = $youth && $p['cost_youth'] !== null ? $p['cost_youth'] : ($p['cost_price'] ?? ($p['cost_youth'] ?? null));
+    if ($base === null) {
+        return null;
+    }
+    return round((float) $base + (int) ($p['badges'] ?? 0) * $badge, 2);
 }
 
 /** A cost added by hand, shared across months. */
@@ -289,11 +322,16 @@ function pl_data(array $months): array
         $add('inc_kit_staff', 'Kit: ordered through the office', 'kit', 'income', $r['m'], (float) $r['t']);
     }
     $noCost = 0;
-    foreach (pl_try(fn () => Db::all("SELECT DATE_FORMAT(o.created_at, '%Y-%m') m, SUM(o.quantity * COALESCE(p.cost_price, 0)) t, SUM(CASE WHEN p.cost_price IS NULL THEN o.quantity ELSE 0 END) missing
+    $badge = pl_badge_cost();
+    foreach (pl_try(fn () => Db::all("SELECT DATE_FORMAT(o.created_at, '%Y-%m') m, o.quantity, o.size, p.cost_price, p.cost_youth, p.badges
                                       FROM kit_orders o JOIN products p ON p.id = o.product_id
-                                      WHERE o.status <> 'cancelled' AND o.created_at BETWEEN ? AND ? GROUP BY m", [$from, $to . ' 23:59:59'])) as $r) {
-        $add('cost_kit', 'Kit at cost price', 'kit', 'cost', $r['m'], (float) $r['t']);
-        $noCost += (int) $r['missing'];
+                                      WHERE o.status <> 'cancelled' AND o.created_at BETWEEN ? AND ?", [$from, $to . ' 23:59:59'])) as $r) {
+        $each = pl_kit_cost($r, (string) $r['size'], $badge);
+        if ($each === null) {
+            $noCost += (int) $r['quantity'];
+            continue;
+        }
+        $add('cost_kit', 'Kit at cost (incl. badges)', 'kit', 'cost', $r['m'], (int) $r['quantity'] * $each);
     }
     if ($noCost) {
         $checks[] = "$noCost kit item" . ($noCost === 1 ? '' : 's') . ' sold in these months ' . ($noCost === 1 ? 'has' : 'have') . ' no cost price yet, so ' . ($noCost === 1 ? 'it counts' : 'they count') . ' as free. Set cost prices below.';
@@ -392,7 +430,8 @@ function report_pl(): void
     $d = pl_data($months);
     render('reports/pl', ['title' => 'Profit and loss', 'd' => $d,
         'costList' => Db::all('SELECT c.*, u.name AS who FROM pl_costs c LEFT JOIN users u ON u.id = c.user_id WHERE c.deleted_at IS NULL ORDER BY c.from_date DESC, c.id DESC LIMIT 300'),
-        'products' => pl_try(fn () => Db::all('SELECT id, name, price, youth_price, cost_price, active, is_bundle FROM products WHERE is_bundle = 0 ORDER BY active DESC, sort_order, id')),
+        'products' => pl_try(fn () => Db::all('SELECT id, name, price, youth_price, cost_price, cost_youth, badges, active, is_bundle FROM products WHERE is_bundle = 0 ORDER BY active DESC, sort_order, id')),
+        'badgeCost' => pl_badge_cost(),
         'megaCost' => setting('pl_mega_cost', ''), 'megaPrice' => pl_try(fn () => (int) Db::value("SELECT setting_value FROM mega_card_settings WHERE setting_key = 'price_pence'") ?: 2500, 2500)]);
 }
 
@@ -484,11 +523,17 @@ function report_pl_prices(): void
     };
     $mc = $num(input('mega_cost', ''));
     bk_set('pl_mega_cost', $mc === null ? '' : (string) $mc);
+    $bc = $num(input('badge_cost', ''));
+    bk_set('pl_badge_cost', $bc === null ? '' : (string) $bc);
     $n = 0;
+    $youth = (array) ($_POST['cost_youth'] ?? []);
+    $badges = (array) ($_POST['badges'] ?? []);
     foreach ((array) ($_POST['cost'] ?? []) as $pid => $v) {
         $pid = (int) $pid;
         if ($pid > 0) {
-            Db::run('UPDATE products SET cost_price = ? WHERE id = ? AND is_bundle = 0', [$num($v), $pid]);
+            $b = trim((string) ($badges[$pid] ?? ''));
+            Db::run('UPDATE products SET cost_price = ?, cost_youth = ?, badges = ? WHERE id = ? AND is_bundle = 0',
+                [$num($v), $num($youth[$pid] ?? ''), $b === '' || !ctype_digit($b) ? null : min(9, (int) $b), $pid]);
             $n++;
         }
     }
@@ -508,6 +553,6 @@ function pl_health(): array
         $names[] = preg_match('/^(ben|matt)/i', $n) ? strtolower(strtok($n, ' ')) : 'someone else';
     }
     return ['who' => $names, 'costs' => (int) Db::value('SELECT COUNT(*) FROM pl_costs WHERE deleted_at IS NULL'),
-        'kit_no_cost' => (int) Db::value('SELECT COUNT(*) FROM products WHERE is_bundle = 0 AND active = 1 AND cost_price IS NULL'),
+        'kit_no_cost' => (int) Db::value('SELECT COUNT(*) FROM products WHERE is_bundle = 0 AND active = 1 AND cost_price IS NULL AND cost_youth IS NULL'),
         'mega_cost' => setting('pl_mega_cost', '') !== ''];
 }

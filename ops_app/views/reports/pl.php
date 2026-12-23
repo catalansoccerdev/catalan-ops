@@ -117,21 +117,30 @@ foreach (PL_AREAS as $k => $n) {
 
 <section class="card" id="prices">
   <h2>Cost prices</h2>
-  <p class="small muted">What we pay for each Mega Card and kit item, so the profit on what's sold is worked out. Leave a box empty if you don't know it yet (it then counts as free, and the page says so).</p>
+  <p class="small muted">What we pay, so the profit on what's sold is worked out. Kit: the adult and junior cost from the Reebok order book, and how many badges go on each item.
+    Kids' sizes (Y…) use the junior cost. Leave a box empty if you don't know it yet: the item then counts as free, and the page says so.</p>
   <form method="post" action="/reports/pl/prices" class="stack"><?= csrf_field() ?>
-    <label>Mega Card print cost per card (£) <input name="mega_cost" inputmode="decimal" size="8" value="<?= e((string) $megaCost) ?>"> <span class="small muted">sells for <?= money($megaPrice / 100) ?></span></label>
+    <div class="row">
+      <label>Mega Card print cost per card (£) <input name="mega_cost" inputmode="decimal" size="8" value="<?= e((string) $megaCost) ?>"> <span class="small muted">sells for <?= money($megaPrice / 100) ?></span></label>
+      <label>Cost per badge (£) <input name="badge_cost" inputmode="decimal" size="6" value="<?= e(number_format($badgeCost, 2, '.', '')) ?>"></label>
+    </div>
     <?php if ($products): ?>
     <div class="table-wrap"><table class="list">
-      <thead><tr><th>Kit item</th><th class="num">Sells for</th><th class="num">Costs us (£)</th></tr></thead>
+      <thead><tr><th>Kit item</th><th class="num">Sells for</th><th class="num">Adult cost (£)</th><th class="num">Junior cost (£)</th><th class="num">Badges</th><th class="num">Costs us each</th></tr></thead>
       <tbody>
-      <?php foreach ($products as $p): $sell = array_filter([$p['price'], $p['youth_price']], fn ($v) => $v !== null); ?>
+      <?php foreach ($products as $p): $sell = array_filter([$p['price'], $p['youth_price']], fn ($v) => $v !== null);
+        $ad = pl_kit_cost($p, 'M', $badgeCost); $jr = $p['cost_youth'] !== null ? pl_kit_cost($p, 'YM', $badgeCost) : null; ?>
         <tr<?= (int) $p['active'] ? '' : ' class="muted"' ?>><td><?= e(preg_replace('/^Catalan\s+/i', '', (string) $p['name'])) ?><?= (int) $p['active'] ? '' : ' <span class="small">(off sale)</span>' ?></td>
           <td class="num small"><?= $sell ? e(implode(' / ', array_map(fn ($v) => money((float) $v), $sell))) : '' ?></td>
-          <td class="num"><input name="cost[<?= (int) $p['id'] ?>]" inputmode="decimal" size="7" value="<?= $p['cost_price'] !== null ? e(number_format((float) $p['cost_price'], 2, '.', '')) : '' ?>"></td></tr>
+          <td class="num"><input name="cost[<?= (int) $p['id'] ?>]" inputmode="decimal" size="7" value="<?= $p['cost_price'] !== null ? e(number_format((float) $p['cost_price'], 2, '.', '')) : '' ?>"></td>
+          <td class="num"><input name="cost_youth[<?= (int) $p['id'] ?>]" inputmode="decimal" size="7" value="<?= $p['cost_youth'] !== null ? e(number_format((float) $p['cost_youth'], 2, '.', '')) : '' ?>"></td>
+          <td class="num"><input name="badges[<?= (int) $p['id'] ?>]" inputmode="numeric" size="2" value="<?= $p['badges'] !== null ? (int) $p['badges'] : '' ?>"></td>
+          <td class="num small"><?= $ad !== null ? money($ad) : '<span class="muted">not set</span>' ?><?= $jr !== null ? ' / ' . money($jr) . ' <span class="muted">kids</span>' : '' ?></td></tr>
       <?php endforeach; ?>
       </tbody>
     </table></div>
-    <p class="small muted">Bundles are costed from the items in them, since each item goes on the order.</p>
+    <p class="small muted">Badge numbers are a first guess from the kit branding (crest and CATALAN on the tee, ¼ zip and tracksuit; one on the hat, cap, bag and bottle; none on shorts, socks and the base layer). Change any that are wrong.
+      Bundles are costed from the items in them, since each item goes on the order.</p>
     <?php endif; ?>
     <button class="primary">Save cost prices</button>
   </form>
