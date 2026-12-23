@@ -8,3 +8,4 @@
 2026-12-22 15:27:17 deployed fc94742 (1 file): ops_app/views/reports/stripe.php; pages ok: 10/10
 2026-12-23 12:41:44 deployed dd139bb (14 files): ops_app/controllers/enrolments.php, ops_app/controllers/lapsepartial.php, ops_app/controllers/lapsing.php, ops_app/controllers/leavereasons.php, ops_app/controllers/salesfunnel.php, ops_app/routes.php, ops_app/views/children/show.php, ops_app/views/families/lapse.php, ops_app/views/mail/show.php, ops_app/views/parentreq/show.php, ops_app/views/reports/_tabs.php, ops_app/views/reports/funnel.php, ops_app/views/reports/leavers.php, public_html/ops/public/assets/app.css; pages ok: 25/25
 2026-12-23 12:43:13 deployed a4ec8a1 (1 file): ops_app/cron/health.php; pages ok: 9/9
+2026-12-23 12:43:27 extra health check (asked for in a commit): done
