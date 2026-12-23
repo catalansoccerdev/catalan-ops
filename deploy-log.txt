@@ -43,3 +43,4 @@
 2026-12-23 13:34:05 took in d089cef: no files to copy (GitHub and the server now have the same files)
 2026-12-23 13:34:18 extra health check (asked for in a commit): done
 2026-12-23 13:37:13 deployed c640d96 (1 file): ops_app/cron/health.php; pages ok: 9/9
+2026-12-23 13:46:14 deployed 4f36e73 (2 files): ops_app/controllers/profitloss.php, ops_app/views/reports/pl.php; pages ok: 10/10
