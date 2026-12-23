@@ -303,21 +303,6 @@ if (function_exists('pl_health')) {
         if (in_array('someone else', $h['who'], true)) {
             $problems[] = 'the profit and loss page is open to someone other than Ben and Matt';
         }
-        // One-off check of how live invoices sort into areas (23 Dec 2026): counts only
-        $since = '2026-09-01';
-        $q = fn (string $sql) => (int) Db::value($sql, [$since]);
-        $lines[] = '  Invoices since 1 Sep (not void): class ' . $q("SELECT COUNT(*) FROM invoices i JOIN programmes p ON p.id = i.programme_id WHERE i.status <> 'void' AND p.type = 'class' AND COALESCE(i.issued_on, DATE(i.created_at)) >= ?")
-            . ', other class types ' . $q("SELECT COUNT(*) FROM invoices i JOIN programmes p ON p.id = i.programme_id WHERE i.status <> 'void' AND p.type <> 'class' AND COALESCE(i.issued_on, DATE(i.created_at)) >= ?")
-            . ', no class ' . $q("SELECT COUNT(*) FROM invoices i WHERE i.status <> 'void' AND i.programme_id IS NULL AND COALESCE(i.issued_on, DATE(i.created_at)) >= ?")
-            . ' (term in text ' . $q("SELECT COUNT(*) FROM invoices i WHERE i.status <> 'void' AND i.programme_id IS NULL AND COALESCE(i.issued_on, DATE(i.created_at)) >= ? AND COALESCE(i.description, '') REGEXP '(Jan|Apr|Sep)[a-z]*[ ]*[-–][ ]*(Mar|Jul|Aug|Dec)[a-z]* 20[0-9][0-9]'")
-            . ', camp in text ' . $q("SELECT COUNT(*) FROM invoices i WHERE i.status <> 'void' AND i.programme_id IS NULL AND COALESCE(i.issued_on, DATE(i.created_at)) >= ? AND COALESCE(i.description, '') REGEXP '[[:<:]]camp[[:>:]]'")
-            . ', kit ' . $q("SELECT COUNT(*) FROM invoices i WHERE i.status <> 'void' AND i.programme_id IS NULL AND COALESCE(i.issued_on, DATE(i.created_at)) >= ? AND (i.id IN (SELECT invoice_id FROM kit_orders WHERE invoice_id IS NOT NULL) OR i.id IN (SELECT invoice_id FROM shop_orders WHERE invoice_id IS NOT NULL))")
-            . ', 1-1 ' . $q("SELECT COUNT(*) FROM invoices i WHERE i.status <> 'void' AND i.programme_id IS NULL AND COALESCE(i.issued_on, DATE(i.created_at)) >= ? AND i.id IN (SELECT invoice_id FROM one2one_sessions WHERE invoice_id IS NOT NULL)") . ').';
-        $lines[] = '  Classes since 1 Sep with invoices: ' . $q("SELECT COUNT(DISTINCT p.id) FROM programmes p JOIN invoices i ON i.programme_id = p.id WHERE p.type = 'class' AND COALESCE(p.ends_on, '2099-12-31') >= ?")
-            . ', of them missing dates ' . $q("SELECT COUNT(DISTINCT p.id) FROM programmes p JOIN invoices i ON i.programme_id = p.id WHERE p.type = 'class' AND COALESCE(p.ends_on, '2099-12-31') >= ? AND (p.starts_on IS NULL OR p.ends_on IS NULL)")
-            . ', no weekday in the name ' . $q("SELECT COUNT(DISTINCT p.id) FROM programmes p JOIN invoices i ON i.programme_id = p.id WHERE p.type = 'class' AND COALESCE(p.ends_on, '2099-12-31') >= ? AND p.name NOT REGEXP '(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)'")
-            . '. Camp booking days since 1 Sep: ' . $q("SELECT COUNT(*) FROM camp_bookings WHERE cancelled = 0 AND day >= ?") . ', with money: ' . $q("SELECT COUNT(*) FROM camp_bookings WHERE cancelled = 0 AND paid > 0 AND day >= ?")
-            . '. Programme types: ' . implode(', ', array_map(fn ($r) => $r['type'] . ' ' . $r['n'], Db::all('SELECT type, COUNT(*) n FROM programmes GROUP BY type'))) . '.';
         $sections['PROFIT AND LOSS'] = $lines;
     } catch (Throwable $e) {
         $sections['PROFIT AND LOSS'] = ['  Couldn\'t check: ' . $e->getMessage()];
