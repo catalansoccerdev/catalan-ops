@@ -38,3 +38,4 @@
 2026-12-23 12:49:35 extra health check (asked for in a commit): done
 2026-12-23 13:11:32 deployed 172d08a (9 files): ops_app/controllers/autopilot.php, ops_app/controllers/birthdaymail.php, ops_app/cron/health.php, ops_app/portal/app.php, ops_app/portal/views/link.php, ops_app/routes.php, ops_app/views/admin/_tabs.php, ops_app/views/admin/birthday.php, ops_app/views/birthday/stop.php; pages ok: 25/25
 2026-12-23 13:13:07 took in c3c62e9: no files to copy (GitHub and the server now have the same files)
+2026-12-23 13:13:27 extra health check (asked for in a commit): done
