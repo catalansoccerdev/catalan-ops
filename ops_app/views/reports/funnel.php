@@ -14,7 +14,7 @@ $group = function (string $title, array $groups, string $first) use ($pct, $hrs,
         return '';
     }
     $h = '<section class="card"><h2>' . e($title) . '</h2><table class="list small"><tr><th>' . e($first) . '</th><th class="num">Enquired</th><th class="num">Contacted</th>'
-        . '<th class="num">Trial / booked</th><th class="num">Member</th><th class="num">Lost</th><th class="num">First contact</th><th class="num">To member</th></tr>';
+        . '<th class="num">Trial / booked</th><th class="num">Member</th><th class="num">Lost</th><th class="num">First call</th><th class="num">To member</th></tr>';
     foreach ($groups as $k => $g) {
         $h .= '<tr><td>' . e((string) $k) . '</td><td class="num">' . $g['n'] . '</td>'
             . '<td class="num">' . $g['contacted'] . ' <span class="muted">' . $pct($g['contacted'], $g['n']) . '</span></td>'
@@ -34,7 +34,7 @@ $max = max(1, $all['n']);
   <a class="btn small" href="/reports/funnel/csv?from=<?= e($from) ?>&amp;to=<?= e($to) ?>">Download CSV</a>
 </form>
 <p class="muted small">New families who got in touch about classes between <?= e(fdate($from)) ?> and <?= e(fdate($to)) ?>: a website form, a Meta ad, an online booking, or a sale logged from a call, walk-in or referral. Families who already had a paid place when they got in touch, and camp enquiries, aren't counted.
-  <b>Contacted</b> = a call logged or the automatic text; <b>handled by</b> = the seller on their sale, else whoever made the first call. "First contact" and "to member" are the middle (median) times.</p>
+  <b>Contacted</b> = a call logged (the automatic text is counted separately); <b>handled by</b> = the seller on their sale, else whoever made the first call. "First contact" and "to member" are the middle (median) times.</p>
 
 <section class="card">
   <h2>From enquiry to member</h2>
@@ -43,7 +43,7 @@ $max = max(1, $all['n']);
       <div class="sf-step"><span class="sf-label"><?= e($label) ?></span><span class="sf-bar" style="width:<?= max(1, round(100 * $v / $max)) ?>%"><?= $v ?></span><span class="sf-pct"><?= $k === 'n' ? '' : $pct($v, $all['n']) ?></span></div>
     <?php endforeach; ?>
   </div>
-  <p class="small">First contact in <b><?= $hrs($all['hours']) ?></b> (median) · enquiry to member in <b><?= $days($all['days']) ?></b> (median) · <?= (int) $all['lost'] ?> marked lost or failed trial · <?= count($open) ?> still open.</p>
+  <p class="small"><?= (int) $all['texted'] ?> got the automatic text · first call in <b><?= $hrs($all['hours']) ?></b> (median) · enquiry to member in <b><?= $days($all['days']) ?></b> (median) · <?= (int) $all['lost'] ?> marked lost or failed trial · <?= count($open) ?> still open.</p>
 </section>
 
 <?= $group('Where they came from', $bySource, 'Came from') ?>
@@ -67,11 +67,11 @@ $max = max(1, $all['n']);
   <details>
     <summary><b>Still open: enquired but not a member or lost yet (<?= count($open) ?>)</b></summary>
     <table class="list small">
-      <tr><th>Got in touch</th><th>Family</th><th>Came from</th><th>Handled by</th><th>Stage</th><th>First contact</th><th class="num">Calls</th></tr>
+      <tr><th>Got in touch</th><th>Family</th><th>Came from</th><th>Handled by</th><th>Stage</th><th>First call</th><th class="num">Calls</th></tr>
       <?php foreach ($open as $r): ?>
         <tr><td><?= e(fdate($r['at'], 'D j M')) ?></td><td><a href="/families/<?= (int) $r['family_id'] ?>"><?= e((string) $r['name']) ?></a><?= $r['cs'] ? ' <span class="muted">CS' . (int) $r['cs'] . '</span>' : '' ?></td>
           <td><?= e($r['source']) ?></td><td><?= e($r['seller']) ?></td><td><?= e(SF_STAGES[$r['stage']]) ?></td>
-          <td><?= $r['hours_to_contact'] !== null ? e(fdate($r['contacted'], 'j M H:i')) . (!empty($r['texted']) ? ' <span class="muted">(text)</span>' : '') : ($r['contacted'] ? '<span class="muted">no call logged</span>' : '<span class="badge bad">not yet</span>') ?></td><td class="num"><?= (int) $r['calls'] ?></td></tr>
+          <td><?= $r['hours_to_contact'] !== null ? e(fdate($r['contacted'], 'j M H:i')) : ($r['contacted'] ? '<span class="muted">no call logged</span>' : '<span class="badge bad">not called</span>') ?><?= !empty($r['texted']) ? ' <span class="muted">· texted</span>' : '' ?></td><td class="num"><?= (int) $r['calls'] ?></td></tr>
       <?php endforeach; ?>
     </table>
   </details>

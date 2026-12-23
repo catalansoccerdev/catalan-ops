@@ -6,7 +6,7 @@ declare(strict_types=1);
  *
  * Every new family who got in touch in the period (a class enquiry: website form, Meta ad, an online booking, or a
  * sale logged from a call, walk-in, referral…) and how far they got:
- *   enquiry → contacted (a call logged, or the automatic text) → trial / booked → member,
+ *   enquiry → contacted (a call logged; the automatic text is counted separately) → trial / booked → member,
  * with how long each step took, split by where they came from and who handled them (the seller on the sale, else
  * whoever made the first call). Families who already had a paid class place when they got in touch aren't new
  * enquiries, so they're left out; camp enquiries are left out too.
@@ -130,10 +130,8 @@ function sf_rows(string $from, string $to): array
                 $r['first_caller'] = trim((string) ($c['caller_name'] ?: ($users[(int) $c['user_id']] ?? '')));
             }
         }
-        if (isset($texts[$fid]) && $texts[$fid] >= $at && ($r['contacted'] === null || $texts[$fid] < $r['contacted'])) {
-            $r['contacted'] = $texts[$fid];
-            $r['texted'] = true;
-        }
+        // The automatic text isn't a conversation: it's counted on its own, and "contacted" means a call
+        $r['texted'] = isset($texts[$fid]) && $texts[$fid] >= $at;
         foreach ($sales[$fid] ?? [] as $s) {
             if ((string) $s['sale_date'] < date('Y-m-d', strtotime($day . ' -1 day'))) {
                 continue;
@@ -218,6 +216,7 @@ function sf_sum(array $rows): array
         'trial' => count(array_filter($rows, fn ($r) => $r['trial'] !== null)),
         'member' => count(array_filter($rows, fn ($r) => $r['member'] !== null)),
         'lost' => count(array_filter($rows, fn ($r) => $r['lost'] !== null)),
+        'texted' => count(array_filter($rows, fn ($r) => !empty($r['texted']))),
         'hours' => sf_median(array_column($rows, 'hours_to_contact')),
         'days' => sf_median(array_column($rows, 'days_to_member')),
     ];
