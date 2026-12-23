@@ -1,24 +1,17 @@
 {
-    "result": "up_to_date",
-    "head": "172d08a1c5fdb93eeb691d0444aa85295b5126f7",
-    "origin": "172d08a1c5fdb93eeb691d0444aa85295b5126f7",
+    "result": "deployed",
+    "head": "c3c62e907f0ce9de4f450610873640e5a1129477",
+    "origin": "c3c62e907f0ce9de4f450610873640e5a1129477",
+    "files": [],
+    "pages": [],
+    "warnings": [],
     "last_deploy": {
-        "at": "2026-12-23 13:11:32",
-        "origin": "172d08a1c5fdb93eeb691d0444aa85295b5126f7",
-        "head": "172d08a1c5fdb93eeb691d0444aa85295b5126f7",
-        "files": [
-            "ops_app/controllers/autopilot.php",
-            "ops_app/controllers/birthdaymail.php",
-            "ops_app/cron/health.php",
-            "ops_app/portal/app.php",
-            "ops_app/portal/views/link.php",
-            "ops_app/routes.php",
-            "ops_app/views/admin/_tabs.php",
-            "ops_app/views/admin/birthday.php",
-            "ops_app/views/birthday/stop.php"
-        ],
-        "backup": "20261223-131104-172d08a"
+        "at": "2026-12-23 13:13:07",
+        "origin": "c3c62e907f0ce9de4f450610873640e5a1129477",
+        "head": "c3c62e907f0ce9de4f450610873640e5a1129477",
+        "files": [],
+        "backup": "20261223-131305-c3c62e9"
     },
     "last_failure": null,
-    "published_at": "2026-12-23 13:12:04"
+    "published_at": "2026-12-23 13:13:07"
 }
