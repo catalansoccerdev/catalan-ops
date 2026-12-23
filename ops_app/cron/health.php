@@ -309,6 +309,25 @@ if (function_exists('pl_health')) {
     }
 }
 
+/* ---- One-off (23 Dec 2026): staff logins and their access, for the roles review. Staff first names only, no customers ---- */
+try {
+    $mc = [];
+    try {
+        $mc = array_flip(array_map('intval', array_column(Db::all('SELECT user_id FROM mc_access'), 'user_id')));
+    } catch (Throwable $e) {
+    }
+    $cols = array_column(Db::all('SHOW COLUMNS FROM users'), 'Field');
+    $lines = ['  id name | role | active | finance | staff pay | paris | masterclass | last login'];
+    foreach (Db::all('SELECT * FROM users ORDER BY id') as $u) {
+        $lines[] = '  ' . (int) $u['id'] . ' ' . strtok((string) $u['name'], ' ') . ' | ' . $u['role'] . ' | ' . (int) $u['active'] . ' | ' . (int) ($u['finance_access'] ?? 0)
+            . ' | ' . (int) ($u['staff_pay_access'] ?? 0) . ' | ' . (int) ($u['paris_access'] ?? 0) . ' | ' . (isset($mc[(int) $u['id']]) ? 1 : 0) . ' | ' . substr((string) ($u['last_login_at'] ?? ''), 0, 10);
+    }
+    $lines[] = '  users columns: ' . implode(', ', array_diff($cols, ['password_hash']));
+    $sections['ROLES REVIEW (one-off)'] = $lines;
+} catch (Throwable $e) {
+    $sections['ROLES REVIEW (one-off)'] = ['  ' . $e->getMessage()];
+}
+
 /* ---- Birthday present email (birthdaymail.php): counts only, no names ---- */
 if (function_exists('bday_cfg')) {
     try {
