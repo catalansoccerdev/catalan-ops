@@ -284,20 +284,6 @@ if (function_exists('lr_leavers') && function_exists('sf_rows')) {
                 break;
             }
         }
-        if (isset($lv)) {
-            // One-off (23 Dec): the class-place texts that didn't fit a reason, to improve the matching. Short, counts only.
-            $odd = [];
-            foreach ($lv as $r) {
-                if ($r['key'] === 'other' && $r['from'] === 'class') {
-                    $k = mb_substr(trim((string) preg_replace('/\d+/', '#', $r['text'])), 0, 40);
-                    $odd[$k] = ($odd[$k] ?? 0) + 1;
-                }
-            }
-            arsort($odd);
-            foreach (array_slice($odd, 0, 15, true) as $k => $v) {
-                $lines[] = '    other: ' . $v . ' x "' . $k . '"';
-            }
-        }
         $sf = sf_sum(sf_rows(date('Y-m-d', strtotime('-30 days')), date('Y-m-d')));
         $lines[] = '  Sales funnel, last 30 days: ' . $sf['n'] . ' new enquiries, ' . $sf['texted'] . ' texted automatically, ' . $sf['contacted'] . ' called, ' . $sf['trial'] . ' trial or booked, ' . $sf['member'] . ' members'
             . ($sf['hours'] !== null ? '; first call in ' . round($sf['hours'], 1) . ' h (median)' : '') . '.';

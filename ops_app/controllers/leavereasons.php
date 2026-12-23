@@ -85,6 +85,13 @@ function lr_key(?string $text): string
         return $t; // already a key (the parent account's)
     }
     $t = trim((string) preg_replace('/^(Lapsed|Lapsing|Not renewing)\s*(—|-)?\s*/iu', '', $t));
+    if ($t === '' || strcasecmp($t, 'Other') === 0 || stripos($t, 'paid lapse') !== false) {
+        return 'unknown'; // "Other" with nothing typed, or moved into Paid Lapse, says nothing about why
+    }
+    if (preg_match('/^Other\s*—\s*(.+)$/u', $t, $m)) {
+        $k = lr_key($m[1]); // "Other — started swimming": what they typed may fit a reason
+        return $k === 'unknown' ? 'other' : $k;
+    }
     foreach (LR_REASONS as $k => $label) {
         if ($t !== '' && (strcasecmp($t, $label) === 0 || stripos($t, $label . ' —') === 0)) {
             return $k;
@@ -93,12 +100,13 @@ function lr_key(?string $text): string
     $l = mb_strtolower($t);
     $rules = [
         'mistake' => ['by mistake'], 'trial' => ['failed trial', 'trial'], '6b' => ['6b'],
-        'moving' => ['moving', 'move away', 'moved away', 'relocat'], 'cost' => ['cost', 'price', 'afford', 'expensive', 'money'],
+        'unknown' => ["didn't say", 'no reason', 'not given', 'unknown', 'no reply', 'no response', 'not answering', 'ignor', 'face of the earth', 'no contact', 'ghost'],
+        'moving' => ['moving', 'move away', 'moved away', 'relocat', 'too far', 'distance', 'travel'], 'cost' => ['cost', 'price', 'afford', 'expensive', 'money'],
         'time' => ['day or time', 'time', 'day ', 'clash', 'schedule'], 'club' => ['club'],
         'activity' => ['another activity', 'other activit', 'sport', 'swim', 'rugby', 'dance', 'gymnast', 'cricket', 'martial'],
         'enjoy' => ['enjoy', 'not interested', 'lost interest', "doesn't want", 'does not want'], 'challenge' => ['challenge', 'advanced', 'level'],
-        'friends' => ['friend'], 'injury' => ['injur', 'illness', ' ill', 'medical', 'operation'], 'break' => ['break', 'pause'],
-        'unknown' => ["didn't say", 'no reason', 'not given', 'unknown'],
+        'friends' => ['friend'], 'injury' => ['injur', 'illness', ' ill', 'medical', 'operation', 'broken', 'broke his', 'broke her', 'fracture'],
+        'break' => ['break', 'pause'],
     ];
     foreach ($rules as $k => $words) {
         foreach ($words as $w) {
