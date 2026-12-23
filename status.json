@@ -1,11 +1,7 @@
 {
-    "checked_at": "2026-12-23 17:37:06",
-    "result": "deployed",
+    "result": "up_to_date",
     "head": "d11238053b3cf3f69d40e407ac05610502dd329e",
     "origin": "d11238053b3cf3f69d40e407ac05610502dd329e",
-    "files": [],
-    "pages": [],
-    "warnings": [],
     "last_deploy": {
         "at": "2026-12-23 17:37:06",
         "origin": "d11238053b3cf3f69d40e407ac05610502dd329e",
@@ -14,5 +10,5 @@
         "backup": "20261223-173705-d112380"
     },
     "last_failure": null,
-    "published_at": "2026-12-23 17:37:18"
+    "published_at": "2026-12-23 17:38:06"
 }
