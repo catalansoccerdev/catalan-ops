@@ -1,8 +1,10 @@
 {
-    "at": "2026-12-22 15:25:17",
-    "dry": true,
-    "subject": "Ops nightly check: all clear",
-    "problems": [],
+    "at": "2026-12-23 07:00:37",
+    "dry": false,
+    "subject": "Ops nightly check: 1 to look at",
+    "problems": [
+        "camp cash-up for Tue 22 Dec not signed off (\u00a3378.00 cash, \u00a3378.00 card taken)"
+    ],
     "errors": 0,
     "serious": [],
     "error_groups": [],
@@ -82,8 +84,8 @@
         }
     },
     "deploys": {
-        "deployed": 14,
+        "deployed": 11,
         "failed": []
     },
-    "text": "Ops nightly check, Tue 22 Dec 2026 15:25\n\nTO LOOK AT\nNothing.\n\nERRORS\nNo new errors.\n\nSCHEDULED JOBS\n  Mail sync                ok, just now\n  Coach push reminders     ok, 5 min ago\n  Autopilot                ok, 5 min ago\n  DD confirmation emails   ok, 10 min ago\n  GitHub autosave          ok, just now\n  Payment reminders        ok, 20 min ago\n  Sales closedown          ok, 25 min ago\n  Dashboard history        ok, 16 hours ago\n  Deploys from GitHub      ok, just now\n\nDEPLOYS (last 24 hours)\n14 deployed, 0 refused or rolled back.\nGitHub autosave: 1 push to main failed (normal for a minute or two while a GitHub change waits to deploy).\n\nDATA CHECK\nhttps://ops.catalansoccer.com/reports/data-check\n  DD reference doesn't match the CS number             14\n  Paying by Direct Debit but not marked Live DD        5\n  Duplicate sales                                      27\n  Camp days paid more than they cost                   0\n  Camp days paid from the account but recorded as cash 5\n  Children in two classes at the same time             1\n  Invoices that don't add up                           15\n  Members with no phone or no email                    3\n\nSMART DEBIT\nhttps://ops.catalansoccer.com/invoices/smart-debit/run\n  Still owing after the 13 Nov run: 2 families, \u00a3370.00 (2 not in the Smart Debit file)\n\nSTRIPE\nhttps://ops.catalansoccer.com/reports/stripe\n  Taken through Stripe in the last day: 1 (\u00a350.00).\n  To sort: 1 (Reports > Stripe)\n    17 Nov \u00a35.00 Kit shop (CS16848): Refunded in Stripe: check Ops doesn't still count it\n\nPARENT ACCOUNT PAYMENTS\n  Switch: test. Payable now: 5 families, \u00a3545.00 (0 can see it). Paid in the last day: 0 (\u00a30.00).\n\n(Sent by ops_app/cron/health.php each morning. Errors are counted since the previous check.)\n"
+    "text": "Ops nightly check, Wed 23 Dec 2026 07:00\n\nTO LOOK AT\n- Camp cash-up for Tue 22 Dec not signed off (\u00a3378.00 cash, \u00a3378.00 card taken).\n\nERRORS\nNo new errors.\n\nSCHEDULED JOBS\n  Mail sync                ok, just now\n  Coach push reminders     ok, just now\n  Autopilot                ok, just now\n  DD confirmation emails   ok, 15 min ago\n  GitHub autosave          ok, 15 min ago\n  Payment reminders        ok, 55 min ago\n  Sales closedown          ok, just now\n  Dashboard history        ok, 7 hours ago\n  Deploys from GitHub      ok, just now\n\nDEPLOYS (last 24 hours)\n11 deployed, 0 refused or rolled back.\n\nDATA CHECK\nhttps://ops.catalansoccer.com/reports/data-check\n  DD reference doesn't match the CS number             14\n  Paying by Direct Debit but not marked Live DD        5\n  Duplicate sales                                      27\n  Camp days paid more than they cost                   0\n  Camp days paid from the account but recorded as cash 5\n  Children in two classes at the same time             1\n  Invoices that don't add up                           15\n  Members with no phone or no email                    3\n\nCAMP CASH-UP\nhttps://ops.catalansoccer.com/camps/cashup\n  Camp cash-up for Tue 22 Dec not signed off (\u00a3378.00 cash, \u00a3378.00 card taken)\n\nSMART DEBIT\nhttps://ops.catalansoccer.com/invoices/smart-debit/run\n  Still owing after the 13 Nov run: 2 families, \u00a3370.00 (2 not in the Smart Debit file)\n\nSTRIPE\nhttps://ops.catalansoccer.com/reports/stripe\n  Taken through Stripe in the last day: 2 (\u00a3100.00).\n  To sort: 1 (Reports > Stripe)\n    17 Nov \u00a35.00 Kit shop (CS16848): Refunded in Stripe: check Ops doesn't still count it\n\nPARENT ACCOUNT PAYMENTS\n  Switch: test. Payable now: 5 families, \u00a3545.00 (0 can see it). Paid in the last day: 0 (\u00a30.00).\n\n(Sent by ops_app/cron/health.php each morning. Errors are counted since the previous check.)\n"
 }
