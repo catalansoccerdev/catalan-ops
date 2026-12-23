@@ -269,6 +269,31 @@ if (function_exists('sd_to_sort_count')) {
     }
 }
 
+/* ---- Leavers and the sales funnel (leavereasons.php, salesfunnel.php): counts only, no names ---- */
+if (function_exists('lr_leavers') && function_exists('sf_rows')) {
+    try {
+        $lines = [];
+        $terms = lr_terms();
+        foreach ($terms as $t) {
+            if (lr_term_class_ids(term_range(date('Y-m-d', strtotime($t[1] . ' +1 day'))))) {
+                $lv = lr_leavers($t)['rows'];
+                $none = count(array_filter($lv, fn ($r) => $r['key'] === 'unknown' || $r['from'] === 'none'));
+                $top = lr_count(array_filter($lv, fn ($r) => $r['key'] !== 'unknown'), 'key');
+                $lines[] = '  Leaving after ' . $t[2] . ': ' . count($lv) . ' children, ' . $none . ' with no reason yet'
+                    . ($top ? '; top reasons: ' . implode(', ', array_map(fn ($k, $v) => lr_label((string) $k) . ' ' . $v, array_keys(array_slice($top, 0, 3, true)), array_slice($top, 0, 3, true))) : '') . '.';
+                break;
+            }
+        }
+        $sf = sf_sum(sf_rows(date('Y-m-d', strtotime('-30 days')), date('Y-m-d')));
+        $lines[] = '  Sales funnel, last 30 days: ' . $sf['n'] . ' new enquiries, ' . $sf['contacted'] . ' contacted, ' . $sf['trial'] . ' trial or booked, ' . $sf['member'] . ' members'
+            . ($sf['hours'] !== null ? '; first contact in ' . round($sf['hours'], 1) . ' h (median)' : '') . '.';
+        array_unshift($lines, 'https://ops.catalansoccer.com/reports/leavers and /reports/funnel');
+        $sections['LEAVERS AND SALES'] = $lines;
+    } catch (Throwable $e) {
+        $sections['LEAVERS AND SALES'] = ['  Couldn\'t work these out: ' . $e->getMessage()];
+    }
+}
+
 /* ---- Stripe (controllers/stripecheck.php): check with Stripe, then what's still to sort ---- */
 if (function_exists('strc_sync') && function_exists('ops_is_test') && !ops_is_test()) {
     $lines = [];
