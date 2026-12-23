@@ -1,23 +1,7 @@
 {
-    "checked_at": "2026-12-23 13:48:13",
-    "result": "deployed",
+    "result": "up_to_date",
     "head": "064d20330a1e1f9a97436966c1a86cd9fda890e0",
     "origin": "064d20330a1e1f9a97436966c1a86cd9fda890e0",
-    "files": [
-        "ops_app/cron/health.php"
-    ],
-    "pages": {
-        "ops /": "ok",
-        "ops /families": "ok",
-        "ops /families/{id}": "ok",
-        "ops /classes": "ok",
-        "ops /classes/{id}": "ok",
-        "ops /invoices": "ok",
-        "ops /camps": "ok",
-        "account /account": "ok",
-        "cards /cards": "ok"
-    },
-    "warnings": [],
     "last_deploy": {
         "at": "2026-12-23 13:48:13",
         "origin": "064d20330a1e1f9a97436966c1a86cd9fda890e0",
@@ -28,5 +12,5 @@
         "backup": "20261223-134804-064d203"
     },
     "last_failure": null,
-    "published_at": "2026-12-23 13:48:25"
+    "published_at": "2026-12-23 13:49:04"
 }
