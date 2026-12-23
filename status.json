@@ -1,46 +1,7 @@
 {
-    "result": "deployed",
+    "result": "up_to_date",
     "head": "172d08a1c5fdb93eeb691d0444aa85295b5126f7",
     "origin": "172d08a1c5fdb93eeb691d0444aa85295b5126f7",
-    "files": [
-        "ops_app/controllers/autopilot.php",
-        "ops_app/controllers/birthdaymail.php",
-        "ops_app/cron/health.php",
-        "ops_app/portal/app.php",
-        "ops_app/portal/views/link.php",
-        "ops_app/routes.php",
-        "ops_app/views/admin/_tabs.php",
-        "ops_app/views/admin/birthday.php",
-        "ops_app/views/birthday/stop.php"
-    ],
-    "pages": {
-        "ops /": "ok",
-        "ops /families": "ok",
-        "ops /families/{id}": "ok",
-        "ops /classes": "ok",
-        "ops /classes/{id}": "ok",
-        "ops /invoices": "ok",
-        "ops /camps": "ok",
-        "account /account": "ok",
-        "cards /cards": "ok",
-        "ops /admin/birthday-email": "ok",
-        "ops /admin/aircall": "ok",
-        "ops /admin/camp-import": "ok",
-        "ops /admin/camp-check": "ok",
-        "ops /admin/dd-emails": "ok",
-        "ops /admin/customer-emails": "ok",
-        "ops /admin/camp-audience": "ok",
-        "ops /admin/camp-emails": "ok",
-        "ops /admin/camp-spam": "ok",
-        "ops /admin/web-enquiries": "ok",
-        "ops /admin/users": "ok",
-        "ops /admin/import": "ok",
-        "ops /admin/tag-clean": "ok",
-        "ops /admin/booking": "ok",
-        "ops /admin/cs-numbers": "ok",
-        "ops /admin/meta": "ok"
-    },
-    "warnings": [],
     "last_deploy": {
         "at": "2026-12-23 13:09:38",
         "origin": "172d08a1c5fdb93eeb691d0444aa85295b5126f7",
@@ -59,5 +20,5 @@
         "backup": "20261223-130907-172d08a"
     },
     "last_failure": null,
-    "published_at": "2026-12-23 13:09:38"
+    "published_at": "2026-12-23 13:10:06"
 }
