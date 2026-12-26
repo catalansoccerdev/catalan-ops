@@ -1,5 +1,5 @@
 {
-    "at": "2026-12-23 17:34:32",
+    "at": "2026-12-26 22:22:28",
     "dry": true,
     "subject": "Ops nightly check: 1 to look at",
     "problems": [
@@ -15,7 +15,7 @@
         "campover": 0,
         "campacct": 5,
         "twoclass": 1,
-        "invoices": 15,
+        "invoices": 14,
         "contact": 3
     },
     "data_details": {
@@ -62,30 +62,30 @@
             "over": []
         },
         "invoices": {
-            "rows": 15,
+            "rows": 14,
             "amount_mismatch": 12,
-            "status_only": 3,
+            "status_only": 2,
             "zero_total": 0,
-            "no_payment_rows": 15,
+            "no_payment_rows": 14,
             "paid_more_than_payments": 11,
             "status_to_expected": {
                 "paid>part_paid": 11,
-                "paid>not_paid": 4
+                "paid>not_paid": 3
             },
             "created_month": {
-                "2026-10": 15
+                "2026-10": 14
             },
             "method": {
-                "": 13,
+                "": 12,
                 "CASH": 1,
                 "CARD": 1
             },
-            "class_invoice": 15
+            "class_invoice": 14
         }
     },
     "deploys": {
-        "deployed": 11,
+        "deployed": 1,
         "failed": []
     },
-    "text": "Ops nightly check, Wed 23 Dec 2026 17:34\n\nTO LOOK AT\n- Camp cash-up for Tue 22 Dec not signed off (\u00a3378.00 cash, \u00a3378.00 card taken).\n\nERRORS\nFirst check: the error logs are watched from now on, so tomorrow shows what's new.\n\nSCHEDULED JOBS\n  Mail sync                no report yet\n  Coach push reminders     no report yet\n  Autopilot                no report yet\n  DD confirmation emails   no report yet\n  GitHub autosave          ok, just now\n  Payment reminders        no report yet\n  Sales closedown          no report yet\n  Dashboard history        no report yet\n  Deploys from GitHub      ok, just now\n\nDEPLOYS (last 24 hours)\n11 deployed, 0 refused or rolled back.\n\nDATA CHECK\nhttps://ops.catalansoccer.com/reports/data-check\n  DD reference doesn't match the CS number             14\n  Paying by Direct Debit but not marked Live DD        5\n  Duplicate sales                                      27\n  Camp days paid more than they cost                   0\n  Camp days paid from the account but recorded as cash 5\n  Children in two classes at the same time             1\n  Invoices that don't add up                           15\n  Members with no phone or no email                    3\n\nCAMP CASH-UP\nhttps://ops.catalansoccer.com/camps/cashup\n  Camp cash-up for Tue 22 Dec not signed off (\u00a3378.00 cash, \u00a3378.00 card taken)\n\nLEAVERS AND SALES\nhttps://ops.catalansoccer.com/reports/leavers and /reports/funnel\n  Leaving after Sep\u2013Dec 2026: 231 children, 169 with no reason yet; top reasons: Moving away 20, Doing another activity 15, Day or time doesn't suit 12.\n  Sales funnel, last 30 days: 136 new enquiries, 100 texted automatically, 118 called, 34 trial or booked, 29 members; first call in 16.7 h (median).\n\nPROFIT AND LOSS\n  Seen by: ben, matt. Costs added: 0. Kit items on sale with no cost price: 10. Mega Card print cost set: no.\n\nPARENT ACCOUNT LAUNCH EMAIL\nhttps://ops.catalansoccer.com/admin/parent-launch\n  Off. Addresses: 1200 (class 765, camp 435), sent 0, still to go 1200. Families signed in since the first one went: 0.\n\nBIRTHDAY EMAIL\nhttps://ops.catalansoccer.com/admin/birthday-email\n  Off (nothing sent). Would go today: 60 children in 60 families. Sent in the last 7 days: 0. Stopped: 0. Children in a class with no date of birth: 3.\n\nPARENT ACCOUNT PAYMENTS\n  Switch: test. Payable now: 4 families, \u00a3495.00 (0 can see it). Paid in the last day: 0 (\u00a30.00).\n\n(Sent by ops_app/cron/health.php each morning. Errors are counted since the previous check.)\n"
+    "text": "Ops nightly check, Sat 26 Dec 2026 22:22\n\nTO LOOK AT\n- Camp cash-up for Tue 22 Dec not signed off (\u00a3378.00 cash, \u00a3378.00 card taken).\n\nERRORS\nFirst check: the error logs are watched from now on, so tomorrow shows what's new.\n\nSCHEDULED JOBS\n  Mail sync                no report yet\n  Coach push reminders     no report yet\n  Autopilot                no report yet\n  DD confirmation emails   no report yet\n  GitHub autosave          ok, just now\n  Payment reminders        no report yet\n  Sales closedown          no report yet\n  Dashboard history        no report yet\n  Deploys from GitHub      ok, just now\n\nDEPLOYS (last 24 hours)\n1 deployed, 0 refused or rolled back.\n\nDATA CHECK\nhttps://ops.catalansoccer.com/reports/data-check\n  DD reference doesn't match the CS number             14\n  Paying by Direct Debit but not marked Live DD        5\n  Duplicate sales                                      27\n  Camp days paid more than they cost                   0\n  Camp days paid from the account but recorded as cash 5\n  Children in two classes at the same time             1\n  Invoices that don't add up                           14\n  Members with no phone or no email                    3\n\nCAMP CASH-UP\nhttps://ops.catalansoccer.com/camps/cashup\n  Camp cash-up for Tue 22 Dec not signed off (\u00a3378.00 cash, \u00a3378.00 card taken)\n\nLEAVERS AND SALES\nhttps://ops.catalansoccer.com/reports/leavers and /reports/funnel\n  Leaving after Sep\u2013Dec 2026: 231 children, 169 with no reason yet; top reasons: Moving away 20, Doing another activity 15, Day or time doesn't suit 12.\n  Sales funnel, last 30 days: 114 new enquiries, 88 texted automatically, 96 called, 29 trial or booked, 24 members; first call in 17.8 h (median).\n\nPROFIT AND LOSS\n  Seen by: ben, matt. Costs added: 0. Kit items on sale with no cost price: 10. Mega Card print cost set: no.\n\nPARENT ACCOUNT LAUNCH EMAIL\nhttps://ops.catalansoccer.com/admin/parent-launch\n  Off. Addresses: 1200 (class 765, camp 435), sent 0, still to go 1200. Families signed in since the first one went: 0.\n\nBIRTHDAY EMAIL\nhttps://ops.catalansoccer.com/admin/birthday-email\n  Off (nothing sent). Would go today: 55 children in 55 families. Sent in the last 7 days: 0. Stopped: 0. Children in a class with no date of birth: 3.\n\nPARENT ACCOUNT PAYMENTS\n  Switch: test. Payable now: 4 families, \u00a3495.00 (0 can see it). Paid in the last day: 0 (\u00a30.00).\n\n(Sent by ops_app/cron/health.php each morning. Errors are counted since the previous check.)\n"
 }
