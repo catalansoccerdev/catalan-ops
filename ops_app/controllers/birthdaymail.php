@@ -21,7 +21,7 @@ const BDAY_SUBJECT = 'Birthday present ideas for {child}';
 const BDAY_TEXT = <<<'TXT'
 Hi {parent},
 
-{child} turns {age} on {birthday}. If you're stuck for present ideas, here are two things football-mad Catalan players love.
+We know {child}'s got a birthday coming up, so we thought we'd send you a few football-inspired present ideas. Here are two things Catalan players love.
 
 A Mega Card of a football hero
 A giant collector card of one of their football heroes, printed for them and {mega_handover}. {mega_price} each.
@@ -31,7 +31,7 @@ Catalan kit
 Real Catalan kit in their size, {kit_handover}.
 {kit}
 
-To be sure it's ready for {child}'s birthday, order by {order_by}.
+Order by {order_by} and we'll have it ready in time for the big day.
 
 {button}
 
@@ -365,15 +365,14 @@ function bday_compose(array $group, array $cfg, string $link, string $stop): arr
         '{megacards}' => $mega ? $tiles($mega['cards']) : '',
         '{kit}' => $kit ? $tiles($kit) : '',
         '{button}' => mkt_body_button('Choose a present', $link, 'The button signs you in to your Catalan account for the next 3 days.'),
-    ], ['mark' => ['order by ' . $orderBy]]);
+    ], ['mark' => ['Order by ' . $orderBy, 'order by ' . $orderBy]]);
     $html = mkt_email([
         'title' => $subject,
-        'preheader' => 'Two present ideas for ' . $child . ', ready in time if you order by ' . $orderBy . '.',
+        'preheader' => 'A few football-inspired present ideas for ' . $child . "'s birthday.",
         'kicker' => 'Birthday present ideas',
-        'headline' => $child . (count($group) > 1 ? ' turn ' : ' turns ') . $c['age'],
-        'sub' => 'on ' . $vars['{birthday}'],
+        'headline' => "It's nearly " . $child . "'s birthday!",
         'body' => $body,
-        'close' => ['headline' => 'Order by ' . $orderBy, 'text' => 'So it\'s ready in time for the big day.', 'label' => 'Choose a present', 'url' => $link],
+        'close' => ['headline' => 'Ready in time for the big day', 'text' => 'Order by ' . $orderBy . '.', 'label' => 'Choose a present', 'url' => $link],
         'footer_extra' => 'Don\'t want birthday ideas from us? <a href="' . mkt_esc($stop) . '" style="color:' . MKT_MUTED . '">Stop these emails</a>.',
     ]);
     return [$subject, $text, $html];
