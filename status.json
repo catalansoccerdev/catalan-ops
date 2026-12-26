@@ -1,26 +1,7 @@
 {
-    "result": "deployed",
+    "result": "up_to_date",
     "head": "0f7ae496779509b3d2699eb3b1048189d7187d94",
     "origin": "0f7ae496779509b3d2699eb3b1048189d7187d94",
-    "files": [
-        "ops_app/controllers/birthdaymail.php",
-        "ops_app/controllers/mktemail.php",
-        "ops_app/controllers/portallaunch.php"
-    ],
-    "pages": {
-        "ops /": "ok",
-        "ops /families": "ok",
-        "ops /families/{id}": "ok",
-        "ops /classes": "ok",
-        "ops /classes/{id}": "ok",
-        "ops /invoices": "ok",
-        "ops /camps": "ok",
-        "account /account": "ok",
-        "cards /cards": "ok",
-        "ops /admin/birthday-email": "ok",
-        "ops /admin/parent-launch": "ok"
-    },
-    "warnings": [],
     "last_deploy": {
         "at": "2026-12-26 22:25:19",
         "origin": "0f7ae496779509b3d2699eb3b1048189d7187d94",
@@ -33,5 +14,5 @@
         "backup": "20261226-222506-0f7ae49"
     },
     "last_failure": null,
-    "published_at": "2026-12-26 22:25:19"
+    "published_at": "2026-12-26 22:26:03"
 }
