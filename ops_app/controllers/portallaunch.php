@@ -199,37 +199,19 @@ function plaunch_compose(array $r, array $cfg, string $link): array
     $tpl = strtr($cfg[$aud]['text'], $vars);
     $label = $aud === 'camp' ? 'Book camp days' : 'Open my account';
     $text = trim((string) preg_replace("/\n{3,}/", "\n\n", str_replace('{button}', "$label: $link", $tpl))) . "\n";
-    $esc = fn (string $s) => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
-    $button = '<p style="text-align:center;margin:22px 0"><a href="' . $esc($link) . '" style="background:#c8102e;color:#ffffff;text-decoration:none;font-weight:bold;padding:14px 28px;border-radius:999px;display:inline-block;font-size:16px">' . $esc($label) . '</a></p>';
-    $html = '';
-    foreach (preg_split("/\n\s*\n/", trim($tpl)) as $para) {
-        $para = trim($para);
-        if ($para === '{button}') {
-            $html .= $button;
-            continue;
-        }
-        if ($para === '') {
-            continue;
-        }
-        $lines = explode("\n", $para);
-        if (count($lines) > 1 && mb_strlen($lines[0]) < 40 && !preg_match('/[.!?:,]$/', $lines[0])) {
-            $html .= '<h2 style="font-size:16px;margin:18px 0 2px;color:#111">' . $esc(array_shift($lines)) . '</h2>';
-        }
-        $body = $esc(implode("\n", $lines));
-        if (str_contains($body, '{button}')) {
-            $body = str_replace('{button}', '', $body);
-            $html .= '<p style="margin:0 0 12px;line-height:1.5">' . nl2br($body, false) . '</p>' . $button;
-            continue;
-        }
-        $html .= '<p style="margin:0 0 12px;line-height:1.5">' . nl2br($body, false) . '</p>';
-    }
-    $html = '<!doctype html><html><body style="margin:0;background:#f4f4f6;font-family:Arial,Helvetica,sans-serif;color:#222">'
-        . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:16px">'
-        . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:12px;overflow:hidden">'
-        . '<tr><td style="background:#111;color:#fff;padding:14px 20px;font-weight:bold;letter-spacing:.5px">CATALAN SOCCER <span style="color:#f7c600">·</span> <span style="font-weight:normal">Your parent account</span></td></tr>'
-        . '<tr><td style="padding:20px 22px 8px;font-size:15px">' . $html . '</td></tr>'
-        . '<tr><td style="padding:12px 22px 18px;font-size:12px;color:#888;border-top:1px solid #eee">Catalan Soccer · Redcote Lane, Kirkstall, Leeds LS4 2AW · 07378 342588 · inbox@catalansoccer.com</td></tr>'
-        . '</table></td></tr></table></body></html>';
+    // HTML in the Catalan marketing look (controllers/mktemail.php, 26 Dec 2026)
+    $body = mkt_paras($tpl, ['{button}' => mkt_body_button($label, $link)], [
+        'numbered' => $aud === 'class', 'head_max' => 40, 'mark' => ['no password needed'],
+    ]);
+    $html = mkt_email([
+        'title' => $subject,
+        'preheader' => $aud === 'camp' ? 'Pick the days, add Early Kick-Off or Extra-Time Club, and pay by card.' : 'Payments, camps, swaps, reports and cards, all in one place.',
+        'kicker' => $aud === 'camp' ? 'Catalan holiday camps' : 'Your new parent account',
+        'headline' => $aud === 'camp' ? 'Book ' . $vars["{children}'s"] . ' camp days online' : $vars["{children}'s"] . ' football, all in one place',
+        'body' => $body,
+        'close' => ['headline' => $aud === 'camp' ? 'Pick your days' : "One tap and you're in",
+            'text' => $aud === 'camp' ? 'Book online and pay by card.' : 'Payments, camps, swaps, reports and cards.', 'label' => $label, 'url' => $link],
+    ]);
     return [$subject, $text, $html];
 }
 

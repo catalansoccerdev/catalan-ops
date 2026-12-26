@@ -346,49 +346,36 @@ function bday_compose(array $group, array $cfg, string $link, string $stop): arr
     $kitText = $kit ? implode("\n", array_map(fn ($k) => '- ' . $k['name'] . ' (' . $k['price'] . ')', $kit)) : '';
     $text = strtr($tpl, ['{megacards}' => $megaText, '{kit}' => $kitText, '{button}' => "Choose a present: $link\n(The link signs you in to your Catalan account for the next 3 days. After that, log in at catalansoccer.com/account.)"]);
     $text = trim((string) preg_replace("/\n{3,}/", "\n\n", $text)) . "\n\nDon't want birthday ideas from us? Stop these emails: $stop\n";
-    // HTML: the same words, with pictures where {megacards} and {kit} are
-    $esc = fn (string $s) => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
-    $tiles = function (array $items, bool $tall) use ($esc): string {
-        $h = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:8px 0 4px"><tr>';
-        foreach ($items as $it) {
-            $h .= '<td width="33%" valign="top" style="padding:4px;text-align:center;font-size:13px;color:#333">'
-                . '<img src="' . $esc($it['img']) . '" alt="' . $esc($it['name']) . '" width="160" style="width:100%;max-width:160px;height:auto;border-radius:8px;display:block;margin:0 auto 6px">'
-                . $esc($it['name']) . (isset($it['price']) ? '<br><b>' . $esc($it['price']) . '</b>' : '') . '</td>';
+    // HTML: the same words, with pictures where {megacards} and {kit} are, in the Catalan marketing look
+    // (controllers/mktemail.php, 26 Dec 2026)
+    $tiles = function (array $items): string {
+        $h = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 10px"><tr>';
+        foreach (array_slice($items, 0, 3) as $it) {
+            $h .= '<td width="33%" valign="top" style="padding:4px">'
+                . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="' . MKT_CHALK . '" style="background:' . MKT_CHALK . ';border-radius:14px"><tr><td style="padding:10px 8px 12px;text-align:center">'
+                . '<img src="' . mkt_esc($it['img']) . '" alt="' . mkt_esc($it['name']) . '" width="150" style="width:100%;max-width:150px;height:auto;border-radius:8px;display:block;margin:0 auto 8px;border:0">'
+                . '<div style="font-family:' . MKT_BODY . ';font-size:13px;font-weight:700;line-height:17px;color:' . MKT_INK . '">' . mkt_esc($it['name']) . '</div>'
+                . (isset($it['price']) ? '<div style="font-family:' . MKT_DISPLAY . ';font-size:17px;font-weight:800;line-height:22px;color:' . MKT_RED . ';margin-top:2px">' . mkt_esc($it['price']) . '</div>' : '')
+                . '</td></tr></table></td>';
         }
         return $h . '</tr></table>';
     };
-    $button = '<p style="text-align:center;margin:22px 0"><a href="' . $esc($link) . '" style="background:#c8102e;color:#ffffff;text-decoration:none;font-weight:bold;padding:14px 26px;border-radius:999px;display:inline-block;font-size:16px">Choose a present</a></p>'
-        . '<p style="text-align:center;font-size:12px;color:#777;margin:-10px 0 18px">The button signs you in to your Catalan account for the next 3 days.</p>';
-    $html = '';
-    foreach (preg_split("/\n\s*\n/", trim($tpl)) as $para) {
-        $para = trim($para);
-        if ($para === '{megacards}' || $para === '{kit}' || $para === '{button}') {
-            $html .= $para === '{button}' ? $button : ($para === '{megacards}' ? ($mega ? $tiles($mega['cards'], true) : '') : ($kit ? $tiles($kit, false) : ''));
-            continue;
-        }
-        // A paragraph whose first line is short and has no full stop is a heading ("Catalan kit")
-        $lines = explode("\n", $para);
-        $out = '';
-        if (count($lines) > 1 && mb_strlen($lines[0]) < 60 && !preg_match('/[.!?:,]$/', $lines[0])) {
-            $out .= '<h2 style="font-size:18px;margin:20px 0 4px;color:#111">' . $esc(array_shift($lines)) . '</h2>';
-        }
-        $rest = implode("\n", $lines);
-        $rest = strtr($esc($rest), [$esc('{megacards}') => '', $esc('{kit}') => '', $esc('{button}') => '']);
-        foreach (['{megacards}' => $mega ? $tiles($mega['cards'], true) : '', '{kit}' => $kit ? $tiles($kit, false) : '', '{button}' => $button] as $ph => $rep) {
-            if (str_contains($para, $ph)) {
-                $rest .= $rep; // placeholder written on the same line as words
-            }
-        }
-        $out .= '<p style="margin:0 0 12px;line-height:1.5">' . nl2br($rest, false) . '</p>';
-        $html .= $out;
-    }
-    $html = '<!doctype html><html><body style="margin:0;background:#f4f4f6;font-family:Arial,Helvetica,sans-serif;color:#222">'
-        . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:16px">'
-        . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:12px;overflow:hidden">'
-        . '<tr><td style="background:#111;color:#fff;padding:14px 20px;font-weight:bold;letter-spacing:.5px">CATALAN SOCCER <span style="color:#f7c600">·</span> <span style="font-weight:normal">Birthday ideas</span></td></tr>'
-        . '<tr><td style="padding:20px 22px 8px;font-size:15px">' . $html . '</td></tr>'
-        . '<tr><td style="padding:12px 22px 18px;font-size:12px;color:#888;border-top:1px solid #eee">Catalan Soccer · Redcote Lane, Kirkstall, Leeds LS4 2AW · 07378 342588 · inbox@catalansoccer.com<br>'
-        . 'Don\'t want birthday ideas from us? <a href="' . $esc($stop) . '" style="color:#888">Stop these emails</a>.</td></tr></table></td></tr></table></body></html>';
+    $orderBy = $vars['{order_by}'];
+    $body = mkt_paras($tpl, [
+        '{megacards}' => $mega ? $tiles($mega['cards']) : '',
+        '{kit}' => $kit ? $tiles($kit) : '',
+        '{button}' => mkt_body_button('Choose a present', $link, 'The button signs you in to your Catalan account for the next 3 days.'),
+    ], ['mark' => ['order by ' . $orderBy]]);
+    $html = mkt_email([
+        'title' => $subject,
+        'preheader' => 'Two present ideas for ' . $child . ', ready in time if you order by ' . $orderBy . '.',
+        'kicker' => 'Birthday present ideas',
+        'headline' => $child . (count($group) > 1 ? ' turn ' : ' turns ') . $c['age'],
+        'sub' => 'on ' . $vars['{birthday}'],
+        'body' => $body,
+        'close' => ['headline' => 'Order by ' . $orderBy, 'text' => 'So it\'s ready in time for the big day.', 'label' => 'Choose a present', 'url' => $link],
+        'footer_extra' => 'Don\'t want birthday ideas from us? <a href="' . mkt_esc($stop) . '" style="color:' . MKT_MUTED . '">Stop these emails</a>.',
+    ]);
     return [$subject, $text, $html];
 }
 
