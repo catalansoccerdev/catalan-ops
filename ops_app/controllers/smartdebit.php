@@ -2,7 +2,8 @@
 declare(strict_types=1);
 
 /*
- * Smart Debit (Access PaySuite) → Ops. Upload the "List Disbursement Payments" CSV from a DD run:
+ * Smart Debit (Access PaySuite) → Ops. Upload the "List Disbursement Payments" CSV from a DD run (or the newer
+ * PaySuite export: Reports & Analytics → Disbursements → the disbursement's eye icon → Download CSV):
  * Paid lines are recorded as Direct Debit payments on the family's unpaid invoices (oldest first),
  * Unpaid lines are recorded as failed Direct Debits (chase task etc., see ddfail.php).
  * Families are matched on the 6B CS Ref inside the Direct Debit ref (CS12345, BCS12345, CCS12345 …),
@@ -35,6 +36,13 @@ function sd_read(string $file): array
     }
     $head = array_map(fn($h) => strtolower(trim(preg_replace('/^\xEF\xBB\xBF/', '', (string) $h))), $head);
     $col = array_flip($head);
+    // The newer Access PaySuite export (Reports & Analytics → Disbursements → a disbursement → Download CSV, Dec 2026)
+    // calls the columns "Bank Reference" and "Payment Type"; the old Smart Debit list called them "Direct debit ref" and "Type".
+    foreach (['bank reference' => 'direct debit ref', 'payment type' => 'type'] as $new => $old) {
+        if (isset($col[$new]) && !isset($col[$old])) {
+            $col[$old] = $col[$new];
+        }
+    }
     foreach (['direct debit ref', 'due', 'amount', 'status'] as $need) {
         if (!isset($col[$need])) {
             fclose($fh);
@@ -243,7 +251,7 @@ function sd_upload(): void
     require_finance();
     $f = $_FILES['csv'] ?? null;
     if (!$f || $f['error'] !== UPLOAD_ERR_OK || $f['size'] > 5_000_000 || !preg_match('/\.csv$/i', (string) $f['name'])) {
-        flash('Choose the "List Disbursement Payments" CSV downloaded from Smart Debit.', 'bad');
+        flash('Choose the disbursement payments CSV from Access PaySuite (Reports & Analytics → Disbursements → the run → Download CSV).', 'bad');
         redirect('/invoices/smart-debit');
     }
     $token = bin2hex(random_bytes(12));
@@ -251,7 +259,7 @@ function sd_upload(): void
     $lines = sd_read(sd_file($token));
     if (!$lines) {
         @unlink(sd_file($token));
-        flash("That doesn't look like the Smart Debit payments list (it needs Direct debit ref, Due, Amount and Status columns).", 'bad');
+        flash("That doesn't look like the Smart Debit payments list (it needs Bank Reference or Direct debit ref, Due, Amount and Status columns).", 'bad');
         redirect('/invoices/smart-debit');
     }
     render('invoices/smartdebit', ['plan' => sd_plan($lines), 'token' => $token, 'filename' => (string) $f['name'], 'recent' => [],

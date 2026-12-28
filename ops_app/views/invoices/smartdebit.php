@@ -7,7 +7,7 @@
 <form method="post" action="/invoices/smart-debit" enctype="multipart/form-data" class="card stack">
   <?= csrf_field() ?>
   <label>Smart Debit payments CSV<input type="file" name="csv" accept=".csv" required></label>
-  <p class="small muted">In Smart Debit: Transfer → Disbursement History → open the run → <b>List Disbursement Payments</b> → export CSV.</p>
+  <p class="small muted">In Access PaySuite: Reports &amp; Analytics → Disbursements → <b>View Report</b> → Search → the eye icon on the run → <b>Download CSV</b>. (The old Smart Debit "List Disbursement Payments" CSV still works.)</p>
   <div class="row actions"><button class="primary">Upload and preview</button></div>
 </form>
 <?php if ($recent): ?>
