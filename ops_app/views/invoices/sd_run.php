@@ -78,6 +78,16 @@ $name = fn ($l) => trim(($l['first_name'] ?? '') . ' ' . ($l['last_name'] ?? '')
 <section class="card" id="owing">
   <div class="card-head"><h2>Still owing after this run</h2>
     <?php if ($o['rows']): ?><a class="btn small" href="/invoices/smart-debit/run/<?= (int) $b['id'] ?>/owing.csv">Download CSV</a><?php endif; ?></div>
+  <?php $spreadDone = (string) Db::value("SELECT created_at FROM audit_log WHERE action = 'smartdebit_respread' AND entity_id = ? ORDER BY id DESC LIMIT 1", [(int) $b['id']]);
+    $multi = !$spreadDone && function_exists('sd_respread_candidates') && !$b['undone_at'] ? sd_respread_candidates((int) $b['id']) : 0;
+    if ($spreadDone): ?><p class="small muted">Spread by instalment on <?= e(fdate(substr($spreadDone, 0, 10), 'j M')) ?>: each child's invoice has the instalment due on it.</p><?php endif;
+    if ($multi): ?>
+    <form method="post" action="/invoices/smart-debit/run/<?= (int) $b['id'] ?>/respread" class="inline-form" style="margin:0 0 10px"><?= csrf_field() ?>
+      <span class="small"><?= (int) $multi ?> families had one collection put on more than one invoice.</span>
+      <button class="btn small" type="submit">Spread by instalment</button>
+      <span class="small muted">Gives each child's invoice the instalment due on it (£95 + £95, not £185 + £5). Family totals don't change; Undo still covers the run.</span>
+    </form>
+  <?php endif; ?>
   <p class="small muted">Families we expect a Direct Debit from (Live DD, or in this run's file) whose class invoices don't cover what was due by <?= e(fdate($due, 'j M')) ?>
     (Split: £95 then the rest; Pay in 3: £65 then the rest in two; Full term: all of it). Recurring card payers (<?= (int) $o['skipped']['monthly'] ?>) and cash payers (<?= (int) $o['skipped']['cash'] ?>)
     are left out, and so are invoices set to be paid by card or cash<?= $o['close'] ? ', and ' . (int) $o['close'] . ' collected within £' . number_format(SD_OWING_SHORT_MIN, 0) . ' of the plan (discounts)' : '' ?>. <?= (int) $o['checked'] ?> families checked.</p>

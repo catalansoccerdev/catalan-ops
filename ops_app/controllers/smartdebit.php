@@ -142,6 +142,74 @@ function sd_open_invoices(int $familyId): array
     );
 }
 
+/** What each of a family's invoices should have had paid by a run's date, from the payment plan pills: invoice id => amount. */
+function sd_due_by(int $familyId, string $due): array
+{
+    require_once dirname(__DIR__) . '/portal/pills.php';
+    $cutoff = date('Y-m-d', strtotime($due . ' +' . (defined('SD_OWING_GRACE_DAYS') ? SD_OWING_GRACE_DAYS : 5) . ' days'));
+    try {
+        $pf = pills_for_family(Db::pdo(), $familyId, $due);
+    } catch (Throwable $ex) {
+        error_log('sd_due_by: ' . $ex->getMessage());
+        return [];
+    }
+    $out = [];
+    foreach ($pf['terms'] ?? [] as $t) {
+        foreach ($t['rows'] ?? [] as $r) {
+            $cum = 0.0;
+            foreach ($r['pills'] ?? [] as $pill) {
+                $pd = $pill['due'] ?: ($t['start'] <= $cutoff ? $t['start'] : null);
+                if ($pd && $pd <= $cutoff) {
+                    $cum += (float) $pill['amount'];
+                }
+            }
+            $iid = (int) $r['invoice_id'];
+            $out[$iid] = round(($out[$iid] ?? 0) + $cum, 2);
+        }
+    }
+    return $out;
+}
+
+/**
+ * 28 Dec 2026 (Matt): spread one collection over a family's invoices. First each invoice gets what's due on it by the run
+ * (so £190 for two children on Split puts £95 on each, not £185 on one and £5 on the other), then anything left over goes
+ * on the oldest first, as before. $invoices: rows with id, total and paid_amount, in sd_open_invoices() order.
+ * Returns [allocations (invoice, amount) in invoice order, the invoices with paid_amount moved on, amount left over].
+ */
+function sd_spread(int $familyId, float $amount, string $due, array $invoices): array
+{
+    $left = round($amount, 2);
+    if ($left <= 0.004 || !$invoices) {
+        return [[], $invoices, max(0, $left)];
+    }
+    $dueBy = sd_due_by($familyId, $due);
+    $got = [];
+    foreach ([true, false] as $instalmentsFirst) {
+        foreach ($invoices as $i => $inv) {
+            if ($left <= 0.004) {
+                break 2;
+            }
+            $owed = round((float) $inv['total'] - (float) $inv['paid_amount'], 2);
+            $room = $instalmentsFirst ? min($owed, round(($dueBy[(int) $inv['id']] ?? 0) - (float) $inv['paid_amount'], 2)) : $owed;
+            if ($room <= 0.004) {
+                continue;
+            }
+            $amt = round(min($room, $left), 2);
+            $got[$i] = round(($got[$i] ?? 0) + $amt, 2);
+            $invoices[$i]['paid_amount'] = round((float) $inv['paid_amount'] + $amt, 2);
+            $left = round($left - $amt, 2);
+        }
+    }
+    $alloc = [];
+    ksort($got);
+    foreach ($got as $i => $amt) {
+        $inv = $invoices[$i];
+        $inv['paid_amount'] = round((float) $inv['paid_amount'] - $amt, 2); // the row as it was before this money
+        $alloc[] = ['invoice' => $inv, 'amount' => $amt];
+    }
+    return [$alloc, $invoices, max(0, $left)];
+}
+
 /** Money already recorded for a family around a DD date (6B payment lines and Ops payments). */
 function sd_already(int $familyId, string $due, array $skipRefs): float
 {
@@ -198,19 +266,8 @@ function sd_plan(array $lines, array $include = []): array
             array_map(fn($r) => 'SD:' . $r . ':' . $g['due'], $refs));
         $already = $done ? $g['paid'] : min($g['paid'], sd_already($fid, $g['due'], $refs));
         $toRecord = round($g['paid'] - $already, 2);
-        $alloc = [];
-        $left = $toRecord;
-        $invoices = sd_open_invoices($fid);
-        foreach ($invoices as $i => $inv) {
-            if ($left <= 0.004) {
-                break;
-            }
-            $owed = round((float) $inv['total'] - (float) $inv['paid_amount'], 2);
-            $amt = round(min($owed, $left), 2);
-            $alloc[] = ['invoice' => $inv, 'amount' => $amt];
-            $invoices[$i]['paid_amount'] = (float) $inv['paid_amount'] + $amt;
-            $left = round($left - $amt, 2);
-        }
+        // each invoice's instalment first, then oldest first (sd_spread, 28 Dec 2026)
+        [$alloc, $invoices, $left] = sd_spread($fid, $toRecord, (string) $g['due'], sd_open_invoices($fid));
         // Failed collections go against what's still owed after the paid money is applied.
         $fail = [];
         if ($g['unpaid'] > 0) {

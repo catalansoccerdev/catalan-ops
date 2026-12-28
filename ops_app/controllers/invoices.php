@@ -85,7 +85,7 @@ function invoice_sync_sales(array $inv, float $paidAfter): void
 function invoice_payment_note(array $inv, float $delta, float $paidAfter): void
 {
     try {
-        if (abs($delta) < 0.005 || empty($inv['family_id'])) {
+        if (abs($delta) < 0.005 || empty($inv['family_id']) || !empty($GLOBALS['invoice_note_quiet'])) { // quiet: the caller writes its own note
             return;
         }
         $what = (string) (Db::value('SELECT name FROM programmes WHERE id = ?', [(int) ($inv['programme_id'] ?? 0)]) ?: ($inv['description'] ?? '') ?: 'Invoice');

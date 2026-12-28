@@ -344,11 +344,10 @@ function sd_line_assign(int $id): void
         $ref = 'SD:' . $l['ref'] . ':' . $l['due'];
         $paidOn = min((string) $l['due'], date('Y-m-d'));
         $done = [];
-        foreach (sd_open_invoices($fid) as $inv) {
-            if ($left <= 0.004) {
-                break;
-            }
-            $amt = round(min((float) $inv['total'] - (float) $inv['paid_amount'], $left), 2);
+        [$spread, , $rest] = sd_spread($fid, $left, (string) $l['due'], sd_open_invoices($fid)); // each child's instalment first (28 Dec 2026)
+        foreach ($spread as $a) {
+            $inv = $a['invoice'];
+            $amt = round((float) $a['amount'], 2);
             if ($amt <= 0.004) {
                 continue;
             }
@@ -411,4 +410,119 @@ function sd_to_sort_count(): array
     $r = Db::one("SELECT COUNT(*) n, COALESCE(SUM(left_amount), 0) t FROM sd_lines WHERE resolved_at IS NULL AND left_amount > 0.004
         AND outcome IN ('unmatched','not_ticked','over')");
     return ['n' => (int) ($r['n'] ?? 0), 'total' => round((float) ($r['t'] ?? 0), 2)];
+}
+
+/** Families in a run whose Smart Debit money went on more than one invoice (they may need re-spreading). */
+function sd_respread_candidates(int $batchId): int
+{
+    return (int) Db::value("SELECT COUNT(*) FROM (SELECT i.family_id FROM invoice_payments ip JOIN invoices i ON i.id = ip.invoice_id
+        WHERE ip.batch_id = ? AND ip.source = 'smartdebit' GROUP BY i.family_id HAVING COUNT(DISTINCT ip.invoice_id) > 1) x", [$batchId]);
+}
+
+/**
+ * POST /invoices/smart-debit/run/{id}/respread (28 Dec 2026, Matt). For a run imported before sd_spread: where one collection
+ * went on several of a family's invoices oldest first (£185 + £5), spread it again so each invoice gets the instalment due on it
+ * by the run (£95 + £95). The family's total doesn't change; payments stay in the run's batch, so Undo still covers them.
+ */
+function sd_run_respread(int $id): void
+{
+    require_finance();
+    sd_lines_table();
+    $back = '/invoices/smart-debit/run/' . $id;
+    $batch = Db::one('SELECT * FROM payment_batches WHERE id = ?', [$id]) ?? not_found();
+    if ($batch['undone_at']) {
+        flash('That run has been undone.', 'bad');
+        redirect($back);
+    }
+    $pays = Db::all("SELECT ip.*, i.family_id FROM invoice_payments ip JOIN invoices i ON i.id = ip.invoice_id
+        WHERE ip.batch_id = ? AND ip.source = 'smartdebit' ORDER BY i.family_id, ip.id", [$id]);
+    $byFam = [];
+    foreach ($pays as $p) {
+        $byFam[(int) $p['family_id']][] = $p;
+    }
+    $changed = 0;
+    $skipped = 0;
+    $moved = 0.0;
+    $pdo = Db::pdo();
+    $pdo->beginTransaction();
+    $GLOBALS['invoice_note_quiet'] = true;
+    try {
+        foreach ($byFam as $fid => $rows) {
+            $byInv = [];
+            foreach ($rows as $p) {
+                $byInv[(int) $p['invoice_id']] = round(($byInv[(int) $p['invoice_id']] ?? 0) + (float) $p['amount'], 2);
+            }
+            if (count($byInv) < 2) {
+                continue;
+            }
+            $refs = array_values(array_unique(array_map(fn ($p) => (string) $p['ext_ref'], $rows)));
+            if (count($refs) !== 1 || !preg_match('/^SD:(.+):(\d{4}-\d{2}-\d{2})$/', $refs[0], $m)) {
+                $skipped++; // money from more than one line: leave it as it is
+                continue;
+            }
+            $due = $m[2];
+            $total = round(array_sum($byInv), 2);
+            // The family's invoices as they were before this run: open now or touched by it, with this run's money taken back off
+            $ids = implode(',', array_map('intval', array_keys($byInv)));
+            $invs = Db::all("SELECT i.id, i.total, i.paid_amount, i.status, i.method, i.issued_on, COALESCE(p.name, i.description) AS what
+                FROM invoices i LEFT JOIN programmes p ON p.id = i.programme_id
+                WHERE i.family_id = ? AND (i.id IN ($ids) OR (i.status IN ('not_paid','part_paid') AND i.total > i.paid_amount + 0.004))
+                ORDER BY (i.method = 'DIRECT_DEBIT' OR i.method IS NULL) DESC, i.issued_on, i.id", [$fid]);
+            foreach ($invs as $k => $inv) {
+                $invs[$k]['paid_amount'] = round((float) $inv['paid_amount'] - ($byInv[(int) $inv['id']] ?? 0), 2);
+            }
+            [$alloc, , $left] = sd_spread($fid, $total, $due, $invs);
+            if ($left > 0.004) {
+                $skipped++;
+                continue;
+            }
+            $target = [];
+            foreach ($alloc as $a) {
+                $target[(int) $a['invoice']['id']] = round((float) $a['amount'], 2);
+            }
+            $all = array_unique(array_merge(array_keys($target), array_keys($byInv)));
+            $diff = array_filter($all, fn ($iid) => abs(($target[$iid] ?? 0) - ($byInv[$iid] ?? 0)) > 0.004);
+            if (!$diff) {
+                continue;
+            }
+            $tpl = $rows[0];
+            Db::run('DELETE FROM invoice_payments WHERE id IN (' . implode(',', array_map(fn ($p) => (int) $p['id'], $rows)) . ')');
+            foreach ($target as $iid => $amt) {
+                Db::insert('invoice_payments', ['invoice_id' => $iid, 'amount' => $amt, 'paid_on' => $tpl['paid_on'], 'method' => $tpl['method'],
+                    'note' => $tpl['note'], 'user_id' => $tpl['user_id'], 'batch_id' => $id, 'source' => 'smartdebit', 'ext_ref' => $refs[0]]);
+            }
+            $parts = [];
+            foreach ($all as $iid) {
+                $delta = round(($target[$iid] ?? 0) - ($byInv[$iid] ?? 0), 2);
+                if (abs($delta) > 0.004) {
+                    invoice_apply_payment_change($iid, $delta);
+                    if ($delta > 0) {
+                        dd_failures_paid($iid, $delta, (string) $tpl['paid_on']);
+                        $moved += $delta;
+                    }
+                }
+                if (isset($target[$iid])) {
+                    $parts[] = money($target[$iid]) . ' on invoice #' . $iid;
+                }
+            }
+            Db::insert('notes', ['related_type' => 'family', 'related_id' => $fid, 'author_name' => Auth::user()['name'] ?? 'Ops',
+                'body' => 'Smart Debit collection of ' . fdate($due) . ' (' . money($total) . ') spread again so each invoice has its own instalment: ' . implode(', ', $parts) . '.']);
+            Db::run('UPDATE sd_lines SET invoices = ? WHERE batch_id = ? AND ref = ? AND paid = 1 AND outcome = ?',
+                [json_encode(array_map(fn ($iid) => ['id' => $iid, 'amount' => $target[$iid]], array_keys($target))), $id, $m[1], 'recorded']);
+            $changed++;
+        }
+        Db::run('UPDATE payment_batches SET invoice_count = (SELECT COUNT(*) FROM invoice_payments WHERE batch_id = ?) WHERE id = ?', [$id, $id]);
+        $pdo->commit();
+    } catch (Throwable $ex) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        throw $ex;
+    } finally {
+        unset($GLOBALS['invoice_note_quiet']);
+    }
+    audit('smartdebit_respread', 'payment_batch', $id, ['families' => $changed, 'moved' => round($moved, 2), 'skipped' => $skipped]);
+    flash($changed ? "Spread again for $changed families (" . money($moved) . ' moved between their invoices), so each child\'s invoice has its own instalment. Family totals are unchanged.'
+        : 'Nothing to change: every family\'s money is already spread by instalment.');
+    redirect($back . '#owing');
 }
