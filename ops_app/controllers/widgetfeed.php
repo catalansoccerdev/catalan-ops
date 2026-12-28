@@ -93,5 +93,37 @@ function widget_feed_data(): array
         ],
         'weeks' => $weeks,
         'camp_today' => $camp,
+        'collect' => widget_collect_term(),
     ];
+}
+
+/**
+ * The term whose class money is coming in (28 Dec 2026, Matt): this term until its weekly classes have all finished,
+ * then the next term, so a Direct Debit run for next term shows as soon as it's recorded.
+ * Money = invoices on that term's weekly classes (not Paid Lapse, New Members or other lists): raised and paid so far.
+ */
+function widget_collect_term(): array
+{
+    $today = date('Y-m-d');
+    $re = '/' . (defined('AP_REAL_CLASS') ? AP_REAL_CLASS : '^[A-Za-z]{1,3}[0-9]+[.]') . '/';
+    $classes = fn(string $from, string $to) => array_values(array_filter(
+        rollover_source_classes($from, $to), fn($p) => preg_match($re, (string) $p['name']) === 1
+    ));
+    [$from, $to, $label] = term_range($today);
+    $list = $classes($from, $to);
+    $ends = array_filter(array_map(fn($p) => (string) ($p['ends_on'] ?? ''), $list));
+    if (($ends ? max($ends) : $to) < $today) {
+        [$from, $to, $label] = term_range(date('Y-m-d', strtotime($to . ' +1 day')));
+        $list = $classes($from, $to);
+    }
+    $sum = ['n' => 0, 'raised' => 0, 'paid' => 0];
+    $ids = array_map(fn($p) => (int) $p['id'], $list);
+    if ($ids) {
+        $sum = Db::one(
+            "SELECT COUNT(*) AS n, COALESCE(SUM(total), 0) AS raised, COALESCE(SUM(paid_amount), 0) AS paid
+             FROM invoices WHERE status <> 'void' AND programme_id IN (" . implode(',', $ids) . ')'
+        ) ?: $sum;
+    }
+    return ['label' => $label, 'from' => $from, 'classes' => count($ids), 'n' => (int) $sum['n'],
+        'raised' => round((float) $sum['raised'], 2), 'paid' => round((float) $sum['paid'], 2)];
 }
