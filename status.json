@@ -1,30 +1,7 @@
 {
-    "result": "deployed",
+    "result": "up_to_date",
     "head": "4f94290e2fdbc75fa69551f72b0621e6969ea76f",
     "origin": "4f94290e2fdbc75fa69551f72b0621e6969ea76f",
-    "files": [
-        "ops_app/controllers/invoices.php",
-        "ops_app/controllers/sdrecon.php",
-        "ops_app/controllers/smartdebit.php",
-        "ops_app/routes.php",
-        "ops_app/views/invoices/sd_run.php"
-    ],
-    "pages": {
-        "ops /": "ok",
-        "ops /families": "ok",
-        "ops /families/{id}": "ok",
-        "ops /classes": "ok",
-        "ops /classes/{id}": "ok",
-        "ops /invoices": "ok",
-        "ops /camps": "ok",
-        "account /account": "ok",
-        "cards /cards": "ok",
-        "ops /invoices/new": "ok",
-        "ops /invoices/{id}": "ok",
-        "ops /invoices/smart-debit/run": "ok",
-        "ops /invoices/smart-debit": "ok"
-    },
-    "warnings": [],
     "last_deploy": {
         "at": "2026-12-28 12:15:34",
         "origin": "4f94290e2fdbc75fa69551f72b0621e6969ea76f",
@@ -39,5 +16,5 @@
         "backup": "20261228-121506-4f94290"
     },
     "last_failure": null,
-    "published_at": "2026-12-28 12:15:34"
+    "published_at": "2026-12-28 12:16:05"
 }
