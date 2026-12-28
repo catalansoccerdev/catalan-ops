@@ -28,3 +28,4 @@
 2026-12-26 22:22:22 deployed 0f7ae49 (3 files): ops_app/controllers/birthdaymail.php, ops_app/controllers/mktemail.php, ops_app/controllers/portallaunch.php; pages ok: 11/11
 2026-12-26 22:22:28 extra health check (asked for in a commit): done
 2026-12-26 23:37:17 deployed 4561f2b (1 file): ops_app/controllers/birthdaymail.php; pages ok: 10/10
+2026-12-28 11:55:21 deployed a1d9c00 (2 files): ops_app/controllers/smartdebit.php, ops_app/views/invoices/smartdebit.php; pages ok: 10/10
