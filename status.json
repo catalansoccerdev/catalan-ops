@@ -1,23 +1,7 @@
 {
-    "result": "deployed",
+    "result": "up_to_date",
     "head": "0a75b6ec70f253411adb208d02566961ff297541",
     "origin": "0a75b6ec70f253411adb208d02566961ff297541",
-    "files": [
-        "ops_app/controllers/widgetfeed.php"
-    ],
-    "pages": {
-        "ops /": "ok",
-        "ops /families": "ok",
-        "ops /families/{id}": "ok",
-        "ops /classes": "ok",
-        "ops /classes/{id}": "ok",
-        "ops /invoices": "ok",
-        "ops /camps": "ok",
-        "account /account": "ok",
-        "cards /cards": "ok",
-        "ops /widget/summary": "ok"
-    },
-    "warnings": [],
     "last_deploy": {
         "at": "2026-12-28 13:48:12",
         "origin": "0a75b6ec70f253411adb208d02566961ff297541",
@@ -28,5 +12,5 @@
         "backup": "20261228-134804-0a75b6e"
     },
     "last_failure": null,
-    "published_at": "2026-12-28 13:48:12"
+    "published_at": "2026-12-28 13:49:04"
 }
