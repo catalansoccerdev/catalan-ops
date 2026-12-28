@@ -1,17 +1,34 @@
 {
-    "checked_at": "2026-12-28 06:59:04",
-    "result": "up_to_date",
-    "head": "4561f2bad3b49328abb73c87b925d6912db91aa4",
-    "origin": "4561f2bad3b49328abb73c87b925d6912db91aa4",
+    "result": "deployed",
+    "head": "a1d9c0016dcd2d9361b66f078eced508ce685538",
+    "origin": "a1d9c0016dcd2d9361b66f078eced508ce685538",
+    "files": [
+        "ops_app/controllers/smartdebit.php",
+        "ops_app/views/invoices/smartdebit.php"
+    ],
+    "pages": {
+        "ops /": "ok",
+        "ops /families": "ok",
+        "ops /families/{id}": "ok",
+        "ops /classes": "ok",
+        "ops /classes/{id}": "ok",
+        "ops /invoices": "ok",
+        "ops /camps": "ok",
+        "account /account": "ok",
+        "cards /cards": "ok",
+        "ops /invoices/smart-debit": "ok"
+    },
+    "warnings": [],
     "last_deploy": {
-        "at": "2026-12-26 23:39:19",
-        "origin": "4561f2bad3b49328abb73c87b925d6912db91aa4",
-        "head": "4561f2bad3b49328abb73c87b925d6912db91aa4",
+        "at": "2026-12-28 11:58:13",
+        "origin": "a1d9c0016dcd2d9361b66f078eced508ce685538",
+        "head": "a1d9c0016dcd2d9361b66f078eced508ce685538",
         "files": [
-            "ops_app/controllers/birthdaymail.php"
+            "ops_app/controllers/smartdebit.php",
+            "ops_app/views/invoices/smartdebit.php"
         ],
-        "backup": "20261226-233906-4561f2b"
+        "backup": "20261228-115804-a1d9c00"
     },
     "last_failure": null,
-    "published_at": "2026-12-28 07:00:24"
+    "published_at": "2026-12-28 11:58:13"
 }
