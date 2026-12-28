@@ -63,3 +63,4 @@
 2026-12-26 23:39:19 deployed 4561f2b (1 file): ops_app/controllers/birthdaymail.php; pages ok: 10/10
 2026-12-28 11:58:13 deployed a1d9c00 (2 files): ops_app/controllers/smartdebit.php, ops_app/views/invoices/smartdebit.php; pages ok: 10/10
 2026-12-28 12:16:27 deployed 4f94290 (5 files): ops_app/controllers/invoices.php, ops_app/controllers/sdrecon.php, ops_app/controllers/smartdebit.php, ops_app/routes.php, ops_app/views/invoices/sd_run.php; pages ok: 13/13
+2026-12-28 13:48:12 deployed 0a75b6e (1 file): ops_app/controllers/widgetfeed.php; pages ok: 10/10
