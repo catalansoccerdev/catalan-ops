@@ -1,24 +1,7 @@
 {
-    "result": "deployed",
+    "result": "up_to_date",
     "head": "a1d9c0016dcd2d9361b66f078eced508ce685538",
     "origin": "a1d9c0016dcd2d9361b66f078eced508ce685538",
-    "files": [
-        "ops_app/controllers/smartdebit.php",
-        "ops_app/views/invoices/smartdebit.php"
-    ],
-    "pages": {
-        "ops /": "ok",
-        "ops /families": "ok",
-        "ops /families/{id}": "ok",
-        "ops /classes": "ok",
-        "ops /classes/{id}": "ok",
-        "ops /invoices": "ok",
-        "ops /camps": "ok",
-        "account /account": "ok",
-        "cards /cards": "ok",
-        "ops /invoices/smart-debit": "ok"
-    },
-    "warnings": [],
     "last_deploy": {
         "at": "2026-12-28 11:58:13",
         "origin": "a1d9c0016dcd2d9361b66f078eced508ce685538",
@@ -30,5 +13,5 @@
         "backup": "20261228-115804-a1d9c00"
     },
     "last_failure": null,
-    "published_at": "2026-12-28 11:58:13"
+    "published_at": "2026-12-28 11:59:04"
 }
