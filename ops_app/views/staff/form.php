@@ -31,7 +31,7 @@ $rate = fn($v) => $v === null || $v === '' ? '' : number_format((float) $v, 2, '
   <?php if (!$isNew): ?>
     <label class="narrow-field">Apply rate changes to sessions from
       <input type="date" name="rates_from" value="<?= e(input('rates_from', date('Y-m-d'))) ?>"><?= $err('rates_from') ?>
-      <span class="hint">Sessions before this date keep the pay they had. Pick the start of term to re-price the whole term.</span></label>
+      <span class="hint">Sessions before this date keep the pay they had. Pick the start of term (or month) to re-price it, even if the rates were already changed.</span></label>
   <?php endif; ?>
   <?php endif; ?>
 

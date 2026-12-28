@@ -285,7 +285,11 @@ function staff_update(int $id): void
         || $norm($s['lead_rate']) !== $norm($old['lead_rate'])
         || $norm($s['assistant_rate']) !== $norm($old['assistant_rate']);
     $updated = 0;
-    if ($ratesChanged) {
+    // 28 Dec 2026 (Matt, Calum's December invoice): picking an earlier "apply from" date re-prices those sessions at the
+    // person's current rates even when the rates themselves didn't change in this save (e.g. the new pay was saved
+    // earlier from a later date, so past sessions kept the old pay).
+    $reapply = !$ratesChanged && $from < date('Y-m-d') && Auth::canSeeStaffPay();
+    if ($ratesChanged || $reapply) {
         $lead = staff_rate($s, 'lead');
         $assist = staff_rate($s, 'assistant');
         $updated = Db::run(
@@ -303,10 +307,11 @@ function staff_update(int $id): void
     }
     audit('staff.update', 'staff', $id, array_filter([
         'pay_type' => $s['pay_type'] !== $old['pay_type'] ? [$old['pay_type'], $s['pay_type']] : null,
-        'rates' => $ratesChanged ? ['from' => $from, 'lead' => $s['lead_rate'], 'assistant' => $s['assistant_rate'], 'shifts' => $updated] : null,
+        'rates' => $ratesChanged || $reapply ? ['from' => $from, 'lead' => $s['lead_rate'], 'assistant' => $s['assistant_rate'], 'shifts' => $updated, 'reapplied' => $reapply] : null,
         'active' => (int) $old['active'] !== $s['active'] ? $s['active'] : null,
     ], fn($v) => $v !== null));
-    flash('Saved.' . ($ratesChanged ? " New pay applied to $updated rota sessions from " . fdate($from) . '.' : ''));
+    flash('Saved.' . ($ratesChanged ? " New pay applied to $updated rota sessions from " . fdate($from) . '.'
+        : ($reapply ? " Current pay re-applied to $updated rota sessions from " . fdate($from) . '.' : '')));
     redirect('/staff/' . $id);
 }
 
