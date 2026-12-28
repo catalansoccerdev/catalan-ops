@@ -62,3 +62,4 @@
 2026-12-26 22:25:19 deployed 0f7ae49 (3 files): ops_app/controllers/birthdaymail.php, ops_app/controllers/mktemail.php, ops_app/controllers/portallaunch.php; pages ok: 11/11
 2026-12-26 23:39:19 deployed 4561f2b (1 file): ops_app/controllers/birthdaymail.php; pages ok: 10/10
 2026-12-28 11:58:13 deployed a1d9c00 (2 files): ops_app/controllers/smartdebit.php, ops_app/views/invoices/smartdebit.php; pages ok: 10/10
+2026-12-28 12:16:27 deployed 4f94290 (5 files): ops_app/controllers/invoices.php, ops_app/controllers/sdrecon.php, ops_app/controllers/smartdebit.php, ops_app/routes.php, ops_app/views/invoices/sd_run.php; pages ok: 13/13
