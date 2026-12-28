@@ -29,3 +29,4 @@
 2026-12-26 22:22:28 extra health check (asked for in a commit): done
 2026-12-26 23:37:17 deployed 4561f2b (1 file): ops_app/controllers/birthdaymail.php; pages ok: 10/10
 2026-12-28 11:55:21 deployed a1d9c00 (2 files): ops_app/controllers/smartdebit.php, ops_app/views/invoices/smartdebit.php; pages ok: 10/10
+2026-12-28 12:15:34 deployed 4f94290 (5 files): ops_app/controllers/invoices.php, ops_app/controllers/sdrecon.php, ops_app/controllers/smartdebit.php, ops_app/routes.php, ops_app/views/invoices/sd_run.php; pages ok: 13/13
