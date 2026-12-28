@@ -1,31 +1,7 @@
 {
-    "result": "deployed",
+    "result": "up_to_date",
     "head": "0c1b82a4965d12a2c46dce56bf2cceeb31b64ba0",
     "origin": "0c1b82a4965d12a2c46dce56bf2cceeb31b64ba0",
-    "files": [
-        "ops_app/controllers/staff.php",
-        "ops_app/controllers/widgetfeed.php",
-        "ops_app/views/staff/form.php"
-    ],
-    "pages": {
-        "ops /": "ok",
-        "ops /families": "ok",
-        "ops /families/{id}": "ok",
-        "ops /classes": "ok",
-        "ops /classes/{id}": "ok",
-        "ops /invoices": "ok",
-        "ops /camps": "ok",
-        "account /account": "ok",
-        "cards /cards": "ok",
-        "ops /staff": "ok",
-        "ops /staff/new": "ok",
-        "ops /staff/{id}": "ok",
-        "ops /rota": "ok",
-        "ops /wages": "ok",
-        "ops /staff/import": "ok",
-        "ops /widget/summary": "ok"
-    },
-    "warnings": [],
     "last_deploy": {
         "at": "2026-12-28 19:02:19",
         "origin": "0c1b82a4965d12a2c46dce56bf2cceeb31b64ba0",
@@ -38,5 +14,5 @@
         "backup": "20261228-190204-0c1b82a"
     },
     "last_failure": null,
-    "published_at": "2026-12-28 19:02:19"
+    "published_at": "2026-12-28 19:03:04"
 }
