@@ -136,6 +136,12 @@ function proof_camp_days(int $fid, string $wk): array
         $fw = $cid ? camp_full_week($cid, $b['day']) : false;
         $cash = (float) $b['paid'] > 0 && ($b['pay_method'] ?? '') === 'cash';
         $rows[$i]['price'] = camp_booking_price($b, $member[$cid], $cash ? 'cash' : 'card', $fw);
+        if (!camp_pay_applies((string) $b['day']) && (float) $b['paid'] < $rows[$i]['price'] - 0.004) {
+            // 29 Dec 2026 (Matt): camps before December were paid in the old system, so the receipt shows them paid
+            $rows[$i]['paid'] = $rows[$i]['price'];
+            $rows[$i]['pay_method'] = 'old system';
+            $rows[$i]['paid_when'] = null;
+        }
     }
     return $rows;
 }

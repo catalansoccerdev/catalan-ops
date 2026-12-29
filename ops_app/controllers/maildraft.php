@@ -407,7 +407,8 @@ function mdraft_facts(int $fid, ?string $today = null): string
         $l = array_map(fn($b) => mdraft_d($b['day']) . ': ' . trim((string) $b['first_name'])
             . ($b['cancelled'] ? ' (cancelled)' : '')
             . ($b['addon_am'] ? ', Early KO' : '') . ($b['addon_pm'] ? ', Extra Time' : '')
-            . ($b['cancelled'] ? '' : ($b['paid'] ? ', paid' . ($b['pay_method'] ? ' by ' . mdraft_method($b['pay_method']) : '') : ', not paid yet'))
+            . ($b['cancelled'] ? '' : ($b['paid'] ? ', paid' . ($b['pay_method'] ? ' by ' . mdraft_method($b['pay_method']) : '')
+                : (function_exists('camp_pay_applies') && !camp_pay_applies((string) $b['day']) ? ', paid in the old system' : ', not paid yet')))
             . ($b['day'] < date('Y-m-d') && !$b['cancelled'] ? ($b['arrived_at'] ? ', came' : ($b['absent'] ? ', didn\'t come' : '')) : ''), $rows);
         if (function_exists('camp_rates')) {
             $r = camp_rates();

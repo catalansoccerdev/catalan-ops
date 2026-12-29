@@ -101,6 +101,9 @@ function camp_family_unpaid(int $fid): array
     $out = [];
     foreach (Db::all('SELECT b.*, c.first_name, c.camp_member FROM camp_bookings b LEFT JOIN children c ON c.id = b.child_id
         WHERE b.family_id = ? AND b.cancelled = 0 ORDER BY b.day, c.first_name', [$fid]) as $b) {
+        if (!camp_pay_applies((string) $b['day'])) {
+            continue; // 29 Dec 2026 (Matt): camps before December were paid in the old system, so never offered for payment
+        }
         $member = $b['child_id'] ? camp_is_member(['id' => $b['child_id'], 'camp_member' => $b['camp_member']]) : false;
         $fw = $b['child_id'] ? camp_full_week((int) $b['child_id'], $b['day']) : false;
         $card = camp_booking_price($b, $member, 'card', $fw);
