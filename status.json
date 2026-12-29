@@ -1,41 +1,7 @@
 {
-    "result": "deployed",
+    "result": "up_to_date",
     "head": "56947c3b0f7e948bed6529f729f22df17c44d85c",
     "origin": "56947c3b0f7e948bed6529f729f22df17c44d85c",
-    "files": [
-        "ops_app/controllers/recruitment.php",
-        "ops_app/routes.php",
-        "ops_app/views/reports/_tabs.php",
-        "ops_app/views/reports/recruitment.php"
-    ],
-    "pages": {
-        "ops /": "ok",
-        "ops /families": "ok",
-        "ops /families/{id}": "ok",
-        "ops /classes": "ok",
-        "ops /classes/{id}": "ok",
-        "ops /invoices": "ok",
-        "ops /camps": "ok",
-        "account /account": "ok",
-        "cards /cards": "ok",
-        "ops /reports/recruitment": "ok",
-        "ops /reports/unpaid": "ok",
-        "ops /reports/attendance": "ok",
-        "ops /reports/failed-dd": "ok",
-        "ops /reports/lapsed": "ok",
-        "ops /reports/lapses": "ok",
-        "ops /reports/class-check": "ok",
-        "ops /reports/data-check": "ok",
-        "ops /reports/sales-closedown": "ok",
-        "ops /reports/payment-reminders": "ok",
-        "ops /reports/autopilot": "ok",
-        "ops /reports/at-risk": "ok",
-        "ops /reports/reconcile": "ok",
-        "ops /reports/leavers": "ok",
-        "ops /reports/funnel": "ok",
-        "ops /reports/stripe": "ok"
-    },
-    "warnings": [],
     "last_deploy": {
         "at": "2026-12-29 17:59:32",
         "origin": "56947c3b0f7e948bed6529f729f22df17c44d85c",
@@ -49,5 +15,5 @@
         "backup": "20261229-175905-56947c3"
     },
     "last_failure": null,
-    "published_at": "2026-12-29 17:59:32"
+    "published_at": "2026-12-29 18:01:05"
 }
