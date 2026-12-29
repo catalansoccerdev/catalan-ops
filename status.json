@@ -1,18 +1,35 @@
 {
-    "result": "up_to_date",
-    "head": "0c1b82a4965d12a2c46dce56bf2cceeb31b64ba0",
-    "origin": "0c1b82a4965d12a2c46dce56bf2cceeb31b64ba0",
+    "result": "deployed",
+    "head": "29fb3b7a2f4e10401c95a6096f92680c17101590",
+    "origin": "29fb3b7a2f4e10401c95a6096f92680c17101590",
+    "files": [
+        "ops_app/controllers/campprice.php",
+        "ops_app/controllers/maildraft.php",
+        "ops_app/controllers/proofmail.php"
+    ],
+    "pages": {
+        "ops /": "ok",
+        "ops /families": "ok",
+        "ops /families/{id}": "ok",
+        "ops /classes": "ok",
+        "ops /classes/{id}": "ok",
+        "ops /invoices": "ok",
+        "ops /camps": "ok",
+        "account /account": "ok",
+        "cards /cards": "ok"
+    },
+    "warnings": [],
     "last_deploy": {
-        "at": "2026-12-28 19:02:19",
-        "origin": "0c1b82a4965d12a2c46dce56bf2cceeb31b64ba0",
-        "head": "0c1b82a4965d12a2c46dce56bf2cceeb31b64ba0",
+        "at": "2026-12-29 10:57:18",
+        "origin": "29fb3b7a2f4e10401c95a6096f92680c17101590",
+        "head": "29fb3b7a2f4e10401c95a6096f92680c17101590",
         "files": [
-            "ops_app/controllers/staff.php",
-            "ops_app/controllers/widgetfeed.php",
-            "ops_app/views/staff/form.php"
+            "ops_app/controllers/campprice.php",
+            "ops_app/controllers/maildraft.php",
+            "ops_app/controllers/proofmail.php"
         ],
-        "backup": "20261228-190204-0c1b82a"
+        "backup": "20261229-105704-29fb3b7"
     },
     "last_failure": null,
-    "published_at": "2026-12-28 19:03:04"
+    "published_at": "2026-12-29 10:57:18"
 }
