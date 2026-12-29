@@ -9,9 +9,10 @@ function dashboard_full(): void
 
     $stats = [
         'active_families' => (int) Db::value("SELECT COUNT(*) FROM families WHERE kind = 'parent' AND membership_status LIKE 'Active%'"),
-        'class_places' => (int) Db::value("SELECT COUNT(*) FROM enrolments e JOIN programmes p ON p.id = e.programme_id WHERE e.status = 'active' AND p.status = 'live' AND p.archived = 0 AND p.type = 'class' AND p.name NOT LIKE '%holding credit%'"),
-        'children_in_classes' => (int) Db::value("SELECT COUNT(DISTINCT e.child_id) FROM enrolments e JOIN programmes p ON p.id = e.programme_id WHERE e.status = 'active' AND p.status = 'live' AND p.archived = 0 AND p.type = 'class' AND p.name NOT LIKE '%holding credit%'"),
-        'live_classes' => (int) Db::value("SELECT COUNT(*) FROM programmes WHERE status = 'live' AND archived = 0"),
+        // 29 Dec 2026: real weekly classes only (Paid Lapse, Lapsed Members, New Members and Holding Credits lists aren't members)
+        'class_places' => (int) Db::value("SELECT COUNT(*) FROM enrolments e JOIN programmes p ON p.id = e.programme_id WHERE e.status = 'active' AND " . real_class_sql('p')),
+        'children_in_classes' => (int) Db::value("SELECT COUNT(DISTINCT e.child_id) FROM enrolments e JOIN programmes p ON p.id = e.programme_id WHERE e.status = 'active' AND " . real_class_sql('p')),
+        'live_classes' => (int) Db::value("SELECT COUNT(*) FROM programmes p WHERE " . real_class_sql('p')),
         'open_tasks' => (int) Db::value('SELECT COUNT(*) FROM tasks WHERE done_at IS NULL'),
         'unpaid' => unpaid_summary(),
         'dd_failed' => Db::one('SELECT COUNT(*) AS n, COALESCE(SUM(owed), 0) AS owed FROM dd_failures WHERE resolved_at IS NULL'),

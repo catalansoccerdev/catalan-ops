@@ -307,9 +307,9 @@ function dash_panel_today(): array
 {
     $u = dash_user();
     $day = dash_day_summary((int) ($u['id'] ?? 0), (string) ($u['name'] ?? ''), date('Y-m-d'));
-    $day['places'] = (int) Db::value(
+    $day['places'] = (int) Db::value( // 29 Dec 2026: real classes only, so the Paid Lapse list isn't counted as members
         "SELECT COUNT(*) FROM enrolments e JOIN programmes p ON p.id = e.programme_id
-         WHERE e.status = 'active' AND p.status = 'live' AND p.archived = 0 AND p.type = 'class' AND p.name NOT LIKE '%holding credit%'"
+         WHERE e.status = 'active' AND " . real_class_sql('p')
     );
     $day['feed'] = Db::all(
         "SELECT action, entity, entity_id, created_at FROM audit_log
@@ -651,8 +651,9 @@ function dash_panel_money(): array
 
 function dash_panel_members(): array
 {
-    // Lapsed Members / Paid Lapse classes are left out so a lapsing child still in their class only counts once (3 Nov 2026)
-    $live = "p.status = 'live' AND p.archived = 0 AND p.type = 'class' AND p.name NOT LIKE '%holding credit%' AND p.name NOT LIKE '%laps%'";
+    // Lapsed Members / Paid Lapse classes are left out so a lapsing child still in their class only counts once (3 Nov 2026);
+    // 29 Dec 2026: the same real-class rule as everywhere else (New Members and other lists left out too)
+    $live = real_class_sql('p');
     $classes = Db::all(
         "SELECT p.id, p.capacity, (SELECT COUNT(*) FROM enrolments e WHERE e.programme_id = p.id AND e.status = 'active') AS enrolled
          FROM programmes p WHERE $live"

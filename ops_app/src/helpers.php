@@ -291,3 +291,14 @@ function ops_mail(string $to, string $subject, string $message, array|string $he
     }
     return @mail($to, $subject, $message, $headers, $params);
 }
+
+/**
+ * SQL: a live weekly class that counts towards member numbers (29 Dec 2026, Matt). Real classes start with a code like
+ * "M1." or "SU2."; lists such as Paid Lapse, Lapsed Members, New Members and Holding Credits don't, and aren't counted.
+ * Same rule as pills_is_real_class() (portal/pills.php) and dc_real_class_sql() (datacheck.php), live classes only.
+ */
+function real_class_sql(string $p = 'p'): string
+{
+    return "$p.type = 'class' AND $p.archived = 0 AND $p.status = 'live'
+        AND $p.name REGEXP '^[[:space:]]*[A-Za-z]{1,3}[0-9]+[[:space:]]*[.]' AND $p.name NOT REGEXP 'laps|new[[:space:]]*member|holding[[:space:]]*credit'";
+}

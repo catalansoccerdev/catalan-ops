@@ -61,7 +61,7 @@ function closedown_data(string $day): array
          FROM programmes p
          JOIN (SELECT p2.id, (SELECT COUNT(*) FROM enrolments e WHERE e.programme_id = p2.id AND e.status = 'active' AND e.trial = 0) AS kids
                FROM programmes p2) x ON x.id = p.id
-         WHERE p.type = 'class' AND p.status = 'live' AND p.archived = 0"
+         WHERE " . real_class_sql('p') // 29 Dec 2026: real classes only, not the Paid Lapse or other lists
     );
     // Trialists (23 Oct 2026): trials booked on the Sales log today / this week, and trial places due in today's classes
     $trials = $trialsDue = [];
