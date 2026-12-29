@@ -31,6 +31,34 @@ function rec_term_classes(array $term): array
     return $out;
 }
 
+/** Term start (Y-m-d) a list's name points at: "Failed trial - Attended sep-dec26", "Lapsed Members - Sep-Dec (Medium LAPSE) 2026", "New Members (Sept-Dec 26)". */
+function rec_name_term(string $name): ?string
+{
+    if (!preg_match('/\b(Jan|Apr|Sep)[a-z]*\s*[-–]\s*(Mar|Jul|Dec)[a-z]*\D{0,25}?(\d{4}|\d{2})\b/iu', $name, $m)) {
+        return null;
+    }
+    $y = (int) $m[3];
+    $y += $y < 100 ? 2000 : 0;
+    return sprintf('%04d-%s-01', $y, ['jan' => '01', 'apr' => '04', 'sep' => '09'][strtolower($m[1])]);
+}
+
+/** The term's 6B lists in Ops (not real classes): new members, failed trials, lapsed members, paid lapse. [kind => [programme rows]] */
+function rec_term_lists(array $term): array
+{
+    $out = ['new' => [], 'failed_attended' => [], 'failed_noshow' => [], 'lapsed' => [], 'paid_lapse' => []];
+    foreach (Db::all("SELECT id, name FROM programmes WHERE name REGEXP 'new[[:space:]]*members|failed[[:space:]]*trial|lapsed[[:space:]]*members|paid[[:space:]]*lapse'") as $p) {
+        $n = (string) $p['name'];
+        if (rec_name_term($n) !== $term[0]) {
+            continue;
+        }
+        $kind = preg_match('/new\s*members/i', $n) ? 'new'
+            : (preg_match('/failed\s*trial/i', $n) ? (preg_match('/didn.?t\s*attend|no\s*show/i', $n) ? 'failed_noshow' : 'failed_attended')
+            : (preg_match('/paid\s*lapse/i', $n) ? 'paid_lapse' : 'lapsed'));
+        $out[$kind][] = $p;
+    }
+    return $out;
+}
+
 /** Does a 6B class list (children.legacy_classes) show a real class from before this term? */
 function rec_legacy_before(?string $list, string $termStart): bool
 {
@@ -69,6 +97,42 @@ function rec_data(array $term): array
     ) as $e) {
         $kids[(int) $e['child_id']][] = $e;
     }
+    // 6B's own lists for the term: who it counted as new, failed trials (attended or not), and lapsed
+    $lists = rec_term_lists($term);
+    $out['lists'] = [];
+    $onList = ['new' => [], 'failed_attended' => [], 'failed_noshow' => [], 'lapsed' => [], 'paid_lapse' => []];
+    $listDate = [];
+    foreach ($lists as $kind => $ps) {
+        $out['lists'][$kind] = ['names' => array_map(fn ($p) => (string) $p['name'], $ps), 'n' => 0];
+        if (!$ps) {
+            continue;
+        }
+        foreach (Db::all('SELECT child_id, joined_on, DATE(created_at) AS created_on FROM enrolments WHERE programme_id IN (' . implode(',', array_map(fn ($p) => (int) $p['id'], $ps)) . ')') as $e) {
+            $onList[$kind][(int) $e['child_id']] = true;
+            if ($kind === 'new') {
+                $listDate[(int) $e['child_id']] = (string) ($e['joined_on'] ?: $e['created_on']);
+            }
+        }
+        $out['lists'][$kind]['n'] = count($onList[$kind]);
+    }
+    // Days a lot of places were dated at once: the 6B imports, not when children joined
+    $byDay = [];
+    foreach ($kids as $places) {
+        foreach ($places as $e) {
+            $d = (string) ($e['joined_on'] ?: $e['created_on']);
+            $byDay[$d] = ($byDay[$d] ?? 0) + 1;
+        }
+    }
+    foreach ($listDate as $d) {
+        $byDay[$d] = ($byDay[$d] ?? 0) + 1;
+    }
+    $bulk = array_keys(array_filter($byDay, fn ($n) => $n >= 30));
+    sort($bulk);
+    $out['bulk_days'] = $bulk;
+    $lastDay = (string) (Db::one('SELECT MAX(ends_on) AS d FROM programmes WHERE id IN (' . $in . ')')['d'] ?? '') ?: $term[1];
+    $lastDay = min($lastDay, $term[1]);
+    $out['cutoff'] = $cutoff = date('Y-m-d', strtotime($lastDay . ' -21 days'));
+
     // Trials and member sales on the sales tracker for this term (sale dates from a month before it starts)
     $saleFrom = date('Y-m-d', strtotime($term[0] . ' -31 days'));
     $sales = Db::all(
@@ -86,15 +150,27 @@ function rec_data(array $term): array
             $saleBy[(int) $s['child_id']][] = $s;
         }
     }
-    // Children who only appear on the sales tracker as a trial (no place in the term's classes)
+    // Children who only appear on the sales tracker as a trial, or on 6B's failed trial lists (no place in the term's classes)
+    $extra = array_keys($onList['failed_attended'] + $onList['failed_noshow']);
     foreach ($saleBy as $cid => $ss) {
-        if (!isset($kids[$cid]) && array_filter($ss, fn ($s) => in_array($s['outcome'], ['trial', 'failed_trial'], true))) {
+        if (array_filter($ss, fn ($s) => in_array($s['outcome'], ['trial', 'failed_trial'], true))) {
+            $extra[] = $cid;
+        }
+    }
+    foreach (array_unique($extra) as $cid) {
+        if (!isset($kids[$cid])) {
             $c = Db::one('SELECT c.id AS child_id, c.first_name, c.last_name, c.date_of_birth, c.legacy_classes, c.family_id, f.name AS family, f.legacy_id AS cs
                           FROM children c LEFT JOIN families f ON f.id = c.family_id WHERE c.id = ?', [$cid]);
             if ($c) {
                 $kids[$cid] = [];
                 $meta[$cid] = $c;
             }
+        }
+    }
+    $out['new_list_missing'] = [];
+    foreach (array_keys($onList['new']) as $cid) {
+        if (!isset($kids[$cid])) {
+            $out['new_list_missing'][] = $cid;
         }
     }
     if (!$kids) {
@@ -133,47 +209,61 @@ function rec_data(array $term): array
         $trialSales = array_values(array_filter($ss, fn ($s) => $s['outcome'] === 'trial'));
         $failedSales = array_values(array_filter($ss, fn ($s) => $s['outcome'] === 'failed_trial'));
         $memberSales = array_values(array_filter($ss, fn ($s) => $s['outcome'] === 'converted'));
-        $trialled = $trialPlaces || $trialSales || $failedSales || $failedPlaces;
+        $failedList = isset($onList['failed_attended'][$cid]) ? 'attended' : (isset($onList['failed_noshow'][$cid]) ? 'noshow' : '');
+        $trialled = $trialPlaces || $trialSales || $failedSales || $failedPlaces || $failedList !== '';
         $legacy = rec_legacy_before($m['legacy_classes'] ?? null, $term[0]);
         if ($paid) {
             $kind = isset($inPrev[$cid]) ? 'continuing' : ((isset($before[$cid]) || $legacy) ? 'returning' : 'new');
         } else {
             $kind = 'trial_only';
         }
-        $joined = '';
+        // When they joined: the earliest real date among their class places, their 6B New Members entry and their member
+        // sale. Dates that are only a 6B import day don't count; if that's all there is, they joined before that day.
+        $dates = [];
         foreach ($paid as $e) {
-            $d = (string) ($e['joined_on'] ?: $e['created_on']);
-            if ($d !== '' && ($joined === '' || $d < $joined)) {
-                $joined = $d;
+            $dates[] = (string) ($e['joined_on'] ?: $e['created_on']);
+        }
+        if (isset($listDate[$cid])) {
+            $dates[] = $listDate[$cid];
+        }
+        foreach ($memberSales as $ms) {
+            if ($ms['sale_date'] >= $saleFrom) {
+                $dates[] = (string) $ms['sale_date'];
             }
         }
+        $dates = array_filter($dates);
+        $real = array_values(array_filter($dates, fn ($d) => !in_array($d, $bulk, true)));
+        $joined = $real ? min($real) : ($dates ? min($dates) : '');
+        $joinedBefore = !$real && $dates; // only an import day: joined on or before it
         $sale = $memberSales[0] ?? ($trialSales[0] ?? ($failedSales[0] ?? null));
         if ($memberSales && $joined !== '') { // the member sale closest to when they joined
             usort($memberSales, fn ($a, $b) => abs(strtotime($a['sale_date']) - strtotime($joined)) <=> abs(strtotime($b['sale_date']) - strtotime($joined)));
             $sale = $memberSales[0];
         }
+        // How it ended: in next term's classes; finished the term but didn't renew (still in class with no next-term
+        // place, or left in the last three weeks of term); or left during the term (left before that).
         $active = array_filter($paid, fn ($e) => $e['status'] === 'active');
+        $leftOn = '';
+        $leftWhy = '';
+        $stillIn = false;
         if (!$paid) {
             $end = '';
         } elseif (isset($back[$cid])) {
             $end = 'renewed';
         } elseif ($active) {
-            $end = 'finished_not_back';
+            $end = 'not_renewed';
+            $stillIn = true;
         } else {
-            $end = 'left_during';
-        }
-        $leftOn = '';
-        $leftWhy = '';
-        if ($end === 'left_during') {
             usort($paid, fn ($a, $b) => strcmp((string) $b['left_on'], (string) $a['left_on']));
             $leftOn = (string) $paid[0]['left_on'];
             $leftWhy = (string) $paid[0]['left_reason'];
+            $end = $leftOn !== '' && $leftOn < $cutoff ? 'left_during' : 'not_renewed';
         }
         $trialOutcome = '';
         if ($trialled) {
             if ($paid) {
                 $trialOutcome = 'joined';
-            } elseif ($failedSales || $failedPlaces || array_filter($trialPlaces, fn ($e) => $e['status'] === 'left')) {
+            } elseif ($failedList !== '' || $failedSales || $failedPlaces || array_filter($trialPlaces, fn ($e) => $e['status'] === 'left')) {
                 $trialOutcome = 'failed';
             } else {
                 $trialOutcome = 'open';
@@ -194,7 +284,10 @@ function rec_data(array $term): array
             'child_id' => $cid, 'name' => trim(($m['first_name'] ?? '') . ' ' . ($m['last_name'] ?? '')), 'family_id' => (int) ($m['family_id'] ?? 0),
             'family' => (string) ($m['family'] ?? ''), 'cs' => $m['cs'] ?? null, 'kind' => $kind, 'class' => $cls,
             'group' => $parts['group'] ?: 'Not known', 'coach' => $parts['coach'], 'day' => $parts['day'],
-            'joined' => $joined, 'month' => $joined === '' ? '' : ($joined < $term[0] ? 'Before ' . date('M', strtotime($term[0])) : date('M Y', strtotime($joined))),
+            'joined' => $joined, 'joined_before' => $joinedBefore,
+            'month' => $joined === '' ? '' : ($joinedBefore ? 'By ' . date('j M', strtotime($joined)) . ' (6B, date not kept)' : ($joined < $term[0] ? 'Before ' . date('M', strtotime($term[0])) : date('M Y', strtotime($joined)))),
+            'on_new_list' => isset($onList['new'][$cid]), 'on_lapsed_list' => isset($onList['lapsed'][$cid]) || isset($onList['paid_lapse'][$cid]),
+            'failed_list' => $failedList, 'still_in' => $stillIn,
             'source' => $sale && trim((string) $sale['source']) !== '' ? rec_source((string) $sale['source']) : 'Not recorded',
             'seller' => $sale && trim((string) $sale['seller']) !== '' ? trim((string) $sale['seller']) : 'Not recorded',
             'end' => $end, 'left_on' => $leftOn, 'left_why' => $leftWhy, 'trialled' => $trialled, 'trial_outcome' => $trialOutcome, 'trial_on' => $trialOn,
@@ -227,13 +320,13 @@ function rec_count(array $rows, string $field): array
     return $c;
 }
 
-/** [label => [joined, renewed, finished_not_back, left_during]] for the joiners, grouped by a field. */
+/** [label => [joined, renewed, not_renewed, left_during]] for the joiners, grouped by a field. */
 function rec_group(array $joiners, string $field, bool $keepOrder = false): array
 {
     $g = [];
     foreach ($joiners as $r) {
         $k = (string) $r[$field] ?: 'Not known';
-        $g[$k] ??= ['n' => 0, 'renewed' => 0, 'finished_not_back' => 0, 'left_during' => 0];
+        $g[$k] ??= ['n' => 0, 'renewed' => 0, 'not_renewed' => 0, 'left_during' => 0];
         $g[$k]['n']++;
         $g[$k][$r['end']]++;
     }
@@ -274,7 +367,8 @@ function report_recruitment(): void
     foreach ($joiners as $r) {
         $months[$r['month'] ?: 'Not known'] = true;
     }
-    uksort($months, fn ($a, $b) => (str_starts_with($a, 'Before') ? '0' : ($a === 'Not known' ? '9' : date('Ym', strtotime('1 ' . $a)))) <=> (str_starts_with($b, 'Before') ? '0' : ($b === 'Not known' ? '9' : date('Ym', strtotime('1 ' . $b)))));
+    $mkey = fn (string $m): string => str_starts_with($m, 'Before') ? '0' : ($m === 'Not known' ? '9' : (str_starts_with($m, 'By ') ? '1' . date('md', strtotime(substr($m, 3, 6) . ' ' . substr($term[0], 0, 4))) : date('Ym', strtotime('1 ' . $m))));
+    uksort($months, fn ($a, $b) => $mkey($a) <=> $mkey($b));
     $byMonth = rec_group($joiners, 'month', true);
     $byMonth = array_replace(array_intersect_key(array_fill_keys(array_keys($months), null), $byMonth), $byMonth);
     $saleCounts = ['converted' => 0, 'trial' => 0, 'failed_trial' => 0, 'lost' => 0];
@@ -298,15 +392,16 @@ function report_recruitment_csv(): void
     [, $term] = rec_pick_term();
     $d = rec_data($term);
     $kind = ['new' => 'New member', 'returning' => 'Returning member', 'continuing' => 'Continuing from last term', 'trial_only' => 'Trial only'];
-    $end = ['renewed' => 'In next term\'s classes', 'finished_not_back' => 'Finished the term, not in next term\'s classes', 'left_during' => 'Left during the term', '' => ''];
+    $end = ['renewed' => 'In next term\'s classes', 'not_renewed' => 'Finished the term, didn\'t renew', 'left_during' => 'Left during the term', '' => ''];
     $trial = ['joined' => 'Joined', 'failed' => 'Failed trial', 'open' => 'No outcome yet', '' => ''];
     header('Content-Type: text/csv; charset=utf-8');
     header('Content-Disposition: attachment; filename="recruitment-' . $term[0] . '.csv"');
     $out = fopen('php://output', 'w');
-    fputcsv($out, ['Child', 'Family', 'CS number', 'Type', 'Class', 'Age group', 'Coach', 'Joined', 'Came from', 'Sold by', 'Trial', 'Trial date', 'How it ended', 'Left on', 'Left reason']);
+    fputcsv($out, ['Child', 'Family', 'CS number', 'Type', 'On 6B New Members list', 'Class', 'Age group', 'Coach', 'Joined', 'Came from', 'Sold by', 'Trial', 'Trial date', 'How it ended', 'Left on', 'Left reason']);
     foreach ($d['rows'] as $r) {
-        fputcsv($out, [$r['name'], $r['family'], $r['cs'] ? 'CS' . (int) $r['cs'] : '', $kind[$r['kind']], $r['class'], $r['group'], $r['coach'], $r['joined'],
-            $r['source'], $r['seller'], $trial[$r['trial_outcome']], $r['trial_on'], $end[$r['end']], $r['left_on'], $r['left_why']]);
+        $failed = $r['failed_list'] === 'noshow' ? 'Failed trial (didn\'t attend)' : ($r['failed_list'] === 'attended' ? 'Failed trial (attended)' : $trial[$r['trial_outcome']]);
+        fputcsv($out, [$r['name'], $r['family'], $r['cs'] ? 'CS' . (int) $r['cs'] : '', $kind[$r['kind']], $r['on_new_list'] ? 'Yes' : '', $r['class'], $r['group'], $r['coach'],
+            ($r['joined_before'] ? 'by ' : '') . $r['joined'], $r['source'], $r['seller'], $failed, $r['trial_on'], $end[$r['end']], $r['left_on'], $r['left_why']]);
     }
     fclose($out);
     exit;
