@@ -228,6 +228,8 @@ $router->get('/reports/leavers/csv', 'report_leavers_csv');
 $router->post('/reports/leavers/reason', 'report_leavers_reason');
 // Sales funnel (23 Dec 2026, controllers/salesfunnel.php)
 $router->get('/reports/funnel', 'report_funnel');
+$router->get('/reports/recruitment', 'report_recruitment'); // 29 Dec 2026: a term's new members, trials and who stayed
+$router->get('/reports/recruitment/csv', 'report_recruitment_csv');
 $router->get('/reports/funnel/csv', 'report_funnel_csv');
 // Stripe reconciliation (22 Dec 2026, controllers/stripecheck.php): read only, nothing changes in Stripe
 $router->get('/reports/stripe', 'report_stripe');
