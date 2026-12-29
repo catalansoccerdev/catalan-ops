@@ -68,3 +68,4 @@
 2026-12-29 10:58:13 deployed 29fb3b7 (3 files): ops_app/controllers/campprice.php, ops_app/controllers/maildraft.php, ops_app/controllers/proofmail.php; pages ok: 9/9
 2026-12-29 16:49:15 deployed 155d8c1 (4 files): ops_app/controllers/closedown.php, ops_app/controllers/dashboard.php, ops_app/controllers/mydash.php, ops_app/src/helpers.php; pages ok: 12/12
 2026-12-29 17:59:32 deployed 56947c3 (4 files): ops_app/controllers/recruitment.php, ops_app/routes.php, ops_app/views/reports/_tabs.php, ops_app/views/reports/recruitment.php; pages ok: 25/25
+2026-12-29 18:05:18 deployed d83bc5d (2 files): ops_app/controllers/recruitment.php, ops_app/views/reports/recruitment.php; pages ok: 10/10
