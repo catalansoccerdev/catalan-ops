@@ -1,18 +1,40 @@
 {
-    "result": "up_to_date",
-    "head": "29fb3b7a2f4e10401c95a6096f92680c17101590",
-    "origin": "29fb3b7a2f4e10401c95a6096f92680c17101590",
+    "result": "deployed",
+    "head": "155d8c1d1a6c52335b350fac2c1a059021c6a9fb",
+    "origin": "155d8c1d1a6c52335b350fac2c1a059021c6a9fb",
+    "files": [
+        "ops_app/controllers/closedown.php",
+        "ops_app/controllers/dashboard.php",
+        "ops_app/controllers/mydash.php",
+        "ops_app/src/helpers.php"
+    ],
+    "pages": {
+        "ops /": "ok",
+        "ops /families": "ok",
+        "ops /families/{id}": "ok",
+        "ops /classes": "ok",
+        "ops /classes/{id}": "ok",
+        "ops /invoices": "ok",
+        "ops /camps": "ok",
+        "account /account": "ok",
+        "cards /cards": "ok",
+        "ops /reports/sales-closedown": "ok",
+        "ops /overview": "ok",
+        "ops /dashboard/customise": "ok"
+    },
+    "warnings": [],
     "last_deploy": {
-        "at": "2026-12-29 10:57:18",
-        "origin": "29fb3b7a2f4e10401c95a6096f92680c17101590",
-        "head": "29fb3b7a2f4e10401c95a6096f92680c17101590",
+        "at": "2026-12-29 16:48:17",
+        "origin": "155d8c1d1a6c52335b350fac2c1a059021c6a9fb",
+        "head": "155d8c1d1a6c52335b350fac2c1a059021c6a9fb",
         "files": [
-            "ops_app/controllers/campprice.php",
-            "ops_app/controllers/maildraft.php",
-            "ops_app/controllers/proofmail.php"
+            "ops_app/controllers/closedown.php",
+            "ops_app/controllers/dashboard.php",
+            "ops_app/controllers/mydash.php",
+            "ops_app/src/helpers.php"
         ],
-        "backup": "20261229-105704-29fb3b7"
+        "backup": "20261229-164804-155d8c1"
     },
     "last_failure": null,
-    "published_at": "2026-12-29 10:58:03"
+    "published_at": "2026-12-29 16:48:17"
 }
