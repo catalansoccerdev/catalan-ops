@@ -65,3 +65,4 @@
 2026-12-28 12:16:27 deployed 4f94290 (5 files): ops_app/controllers/invoices.php, ops_app/controllers/sdrecon.php, ops_app/controllers/smartdebit.php, ops_app/routes.php, ops_app/views/invoices/sd_run.php; pages ok: 13/13
 2026-12-28 13:48:12 deployed 0a75b6e (1 file): ops_app/controllers/widgetfeed.php; pages ok: 10/10
 2026-12-28 19:04:17 deployed 0c1b82a (2 files): ops_app/controllers/staff.php, ops_app/views/staff/form.php; pages ok: 15/15
+2026-12-29 10:58:13 deployed 29fb3b7 (3 files): ops_app/controllers/campprice.php, ops_app/controllers/maildraft.php, ops_app/controllers/proofmail.php; pages ok: 9/9
