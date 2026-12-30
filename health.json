@@ -1,8 +1,9 @@
 {
-    "at": "2026-12-29 07:00:27",
+    "at": "2026-12-30 07:00:30",
     "dry": false,
-    "subject": "Ops nightly check: 1 to look at, 2 new data items",
+    "subject": "Ops nightly check: 2 to look at",
     "problems": [
+        "camp cash-up for Tue 29 Dec not signed off (\u00a3352.50 cash, \u00a3315.50 card taken)",
         "11 Smart Debit collections not on an invoice yet"
     ],
     "errors": 0,
@@ -11,7 +12,7 @@
     "data": {
         "ddref": 14,
         "ddlive": 7,
-        "sales": 27,
+        "sales": 24,
         "campover": 0,
         "campacct": 5,
         "twoclass": 1,
@@ -48,14 +49,14 @@
             }
         },
         "sales": {
-            "groups": 27,
+            "groups": 24,
             "kind": {
-                "New member": 23,
+                "New member": 20,
                 "Trial": 4
             },
-            "same_seller": 26,
+            "same_seller": 23,
             "same_day": 13,
-            "with_child_picked": 24
+            "with_child_picked": 21
         },
         "campover": {
             "rows": 0,
@@ -88,5 +89,5 @@
         "deployed": 4,
         "failed": []
     },
-    "text": "Ops nightly check, Tue 29 Dec 2026 07:00\n\nTO LOOK AT\n- 11 Smart Debit collections not on an invoice yet.\n\nERRORS\nNo new errors.\n\nSCHEDULED JOBS\n  Mail sync                ok, 2 min ago\n  Coach push reminders     ok, just now\n  Autopilot                ok, just now\n  DD confirmation emails   ok, 15 min ago\n  GitHub autosave          ok, 15 min ago\n  Payment reminders        ok, 55 min ago\n  Sales closedown          ok, 60 min ago\n  Dashboard history        ok, 7 hours ago\n  Deploys from GitHub      ok, just now\n\nDEPLOYS (last 24 hours)\n4 deployed, 0 refused or rolled back.\n\nDATA CHECK\nhttps://ops.catalansoccer.com/reports/data-check\n  DD reference doesn't match the CS number             14\n  Paying by Direct Debit but not marked Live DD        7 (+2 since the last check)\n  Duplicate sales                                      27\n  Camp days paid more than they cost                   0\n  Camp days paid from the account but recorded as cash 5\n  Children in two classes at the same time             1\n  Invoices that don't add up                           14\n  Members with no phone or no email                    3\n\nSMART DEBIT\nhttps://ops.catalansoccer.com/invoices/smart-debit/run\n  11 collections (\u00a31,045.00) not on an invoice yet: Invoices > Smart Debit import > Review\n  Still owing after the 18 Dec run: 77 families, \u00a39,800.41 (49 failed in this run, 20 not in the Smart Debit file, 1 collected, but less than was due, 7 collected, but the money is waiting under To sort)\n\nLEAVERS AND SALES\nhttps://ops.catalansoccer.com/reports/leavers and /reports/funnel\n  Leaving after Sep\u2013Dec 2026: 230 children, 168 with no reason yet; top reasons: Moving away 20, Doing another activity 15, Day or time doesn't suit 12.\n  Sales funnel, last 30 days: 121 new enquiries, 95 texted automatically, 85 called, 28 trial or booked, 23 members; first call in 16.9 h (median).\n\nPROFIT AND LOSS\n  Seen by: ben, matt. Costs added: 0. Kit items on sale with no cost price: 10. Mega Card print cost set: no.\n\nPARENT ACCOUNT LAUNCH EMAIL\nhttps://ops.catalansoccer.com/admin/parent-launch\n  Off. Addresses: 1265 (class 818, camp 447), sent 0, still to go 1265. Families signed in since the first one went: 0.\n\nBIRTHDAY EMAIL\nhttps://ops.catalansoccer.com/admin/birthday-email\n  Off (nothing sent). Would go today: 54 children in 54 families. Sent in the last 7 days: 0. Stopped: 0. Children in a class with no date of birth: 3.\n\nSTRIPE\nhttps://ops.catalansoccer.com/reports/stripe\n  Taken through Stripe in the last day: 0 (\u00a30.00).\n  To sort: 1 (Reports > Stripe)\n    17 Nov \u00a35.00 Kit shop (CS16848): Refunded in Stripe: check Ops doesn't still count it\n\nPARENT ACCOUNT PAYMENTS\n  Switch: test. Payable now: 4 families, \u00a3495.00 (0 can see it). Paid in the last day: 0 (\u00a30.00).\n\n(Sent by ops_app/cron/health.php each morning. Errors are counted since the previous check.)\n"
+    "text": "Ops nightly check, Wed 30 Dec 2026 07:00\n\nTO LOOK AT\n- Camp cash-up for Tue 29 Dec not signed off (\u00a3352.50 cash, \u00a3315.50 card taken).\n- 11 Smart Debit collections not on an invoice yet.\n\nERRORS\nNo new errors.\n\nSCHEDULED JOBS\n  Mail sync                ok, just now\n  Coach push reminders     ok, just now\n  Autopilot                ok, 5 min ago\n  DD confirmation emails   ok, 15 min ago\n  GitHub autosave          ok, 15 min ago\n  Payment reminders        ok, 55 min ago\n  Sales closedown          ok, just now\n  Dashboard history        ok, 7 hours ago\n  Deploys from GitHub      ok, just now\n\nDEPLOYS (last 24 hours)\n4 deployed, 0 refused or rolled back.\n\nDATA CHECK\nhttps://ops.catalansoccer.com/reports/data-check\n  DD reference doesn't match the CS number             14\n  Paying by Direct Debit but not marked Live DD        7\n  Duplicate sales                                      24 (-3 since the last check)\n  Camp days paid more than they cost                   0\n  Camp days paid from the account but recorded as cash 5\n  Children in two classes at the same time             1\n  Invoices that don't add up                           14\n  Members with no phone or no email                    3\n\nCAMP CASH-UP\nhttps://ops.catalansoccer.com/camps/cashup\n  Camp cash-up for Tue 29 Dec not signed off (\u00a3352.50 cash, \u00a3315.50 card taken)\n\nSMART DEBIT\nhttps://ops.catalansoccer.com/invoices/smart-debit/run\n  11 collections (\u00a31,045.00) not on an invoice yet: Invoices > Smart Debit import > Review\n  Still owing after the 18 Dec run: 78 families, \u00a39,895.41 (49 failed in this run, 21 not in the Smart Debit file, 1 collected, but less than was due, 7 collected, but the money is waiting under To sort)\n\nLEAVERS AND SALES\nhttps://ops.catalansoccer.com/reports/leavers and /reports/funnel\n  Leaving after Sep\u2013Dec 2026: 230 children, 168 with no reason yet; top reasons: Moving away 20, Doing another activity 15, Day or time doesn't suit 12.\n  Sales funnel, last 30 days: 115 new enquiries, 89 texted automatically, 82 called, 29 trial or booked, 24 members; first call in 16.6 h (median).\n\nPROFIT AND LOSS\n  Seen by: ben, matt. Costs added: 0. Kit items on sale with no cost price: 10. Mega Card print cost set: no.\n\nPARENT ACCOUNT LAUNCH EMAIL\nhttps://ops.catalansoccer.com/admin/parent-launch\n  Off. Addresses: 1267 (class 819, camp 448), sent 0, still to go 1267. Families signed in since the first one went: 0.\n\nBIRTHDAY EMAIL\nhttps://ops.catalansoccer.com/admin/birthday-email\n  Off (nothing sent). Would go today: 54 children in 54 families. Sent in the last 7 days: 0. Stopped: 0. Children in a class with no date of birth: 3.\n\nSTRIPE\nhttps://ops.catalansoccer.com/reports/stripe\n  Taken through Stripe in the last day: 0 (\u00a30.00).\n  To sort: 1 (Reports > Stripe)\n    17 Nov \u00a35.00 Kit shop (CS16848): Refunded in Stripe: check Ops doesn't still count it\n\nPARENT ACCOUNT PAYMENTS\n  Switch: test. Payable now: 4 families, \u00a3495.00 (0 can see it). Paid in the last day: 0 (\u00a30.00).\n\n(Sent by ops_app/cron/health.php each morning. Errors are counted since the previous check.)\n"
 }
