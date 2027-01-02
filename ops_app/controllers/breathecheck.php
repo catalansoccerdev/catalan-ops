@@ -8,11 +8,13 @@ declare(strict_types=1);
  * against everything in Ops that can hold the money, not only invoices:
  *   1. recorded by Ops itself (invoice_payments ext_ref BP:<txref>);
  *   2. a card payment staff recorded on the family's invoices, same amount, 3 days before to 14 days after;
- *   3. a Masterclass place paid on the family (any way but Stripe), same total, 3 days before to 14 days after;
+ *   3. a Masterclass place paid on the family (any way but a real Stripe checkout), same total, 3 days before to 14 days after;
  *   4. a camp payment by card on the family's camp account, same amount, 3 days before to 7 days after;
  *   5. card payments on the family's invoices in that window that add up to it (a split payment);
  *   6. any other payment on the family's invoices of exactly that amount (e.g. recorded as cash by mistake), flagged
- *      "check the method".
+ *      "check the method";
+ *   7. several non-card payments staff recorded on one day that add up to it (one card payment for three children put on
+ *      as 3 x Direct Debit), also flagged "check the method".
  * No customer match: the same checks on the one family whose surname and payment fit, or the Masterclass entry with the
  * payer's email. Each Ops payment covers one Breathe payment only.
  *
@@ -195,6 +197,23 @@ function brc_cover(array $c, ?int $fid, array &$used): ?array
             $used['ip' . $p['id']] = true;
             $m = ['CASH' => 'cash', 'BANK_TRANSFER' => 'bank transfer', 'DIRECT_DEBIT' => 'Direct Debit', 'CHEQUE' => 'cheque'][$p['method']] ?? strtolower((string) $p['method']);
             return ['other_method', 'Recorded as ' . $m . ' on invoice #' . (int) $p['invoice_id'] . ' (' . $fmt((string) $p['paid_on']) . '): it was a card payment, so check the method', $fid, []];
+        }
+    }
+    // 7. several payments staff recorded another way on one day, adding up to it (say one card payment for three children put on as 3 × Direct Debit)
+    $byDay = [];
+    foreach ($ipRows as $p) {
+        if ($p['method'] !== 'CARD' && empty($used['ip' . $p['id']])) {
+            $byDay[substr((string) $p['paid_on'], 0, 10)][] = $p;
+        }
+    }
+    foreach ($byDay as $d => $rows) {
+        if (count($rows) > 1 && abs(array_sum(array_map(fn ($p) => (float) $p['amount'], $rows)) - $amt) < 0.005) {
+            foreach ($rows as $p) {
+                $used['ip' . $p['id']] = true;
+            }
+            $ms = array_unique(array_map(fn ($p) => ['CASH' => 'cash', 'BANK_TRANSFER' => 'bank transfer', 'DIRECT_DEBIT' => 'Direct Debit', 'CHEQUE' => 'cheque'][$p['method']] ?? strtolower((string) $p['method']), $rows));
+            return ['other_method', count($rows) . ' payments recorded as ' . implode(' and ', $ms) . ' on invoices #' . implode(', #', array_unique(array_column($rows, 'invoice_id')))
+                . ' (' . $fmt($d) . ') add up to it: it was one card payment, so check the method', $fid, []];
         }
     }
     return null;
