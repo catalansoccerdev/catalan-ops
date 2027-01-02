@@ -12,33 +12,31 @@ declare(strict_types=1);
  * Table plaunch_sent (made on first use).
  */
 
-const PLAUNCH_SUBJECT_CLASS = 'Your new Catalan parent account';
+// Happy New Year version (2 Jan 2027, Matt): "Happy New Year from Catalan… the new Catalan Dream Team… the parent portal… kids all
+// start with 2,000 coins as a welcome for renewing for the January term". Sent from Sat 2 Jan; classes restart from Mon 4 Jan.
+// The 2,000 coins are the Dream Team's starter coins (cardsapp/coins.php, setting dt_coins_starter), given to every child automatically.
+const PLAUNCH_SUBJECT_CLASS = "Happy New Year from Catalan: what's new for {children}";
 const PLAUNCH_TEXT_CLASS = <<<'TXT'
 Hi {parent},
 
-Happy New Year! We've made you your own Catalan parent account, so everything about {children}'s football is in one place.
+Happy New Year from everyone at Catalan Soccer! Classes are back from Monday 4 January, and 2027 is going to be a big year for {children}. Here's what's new:
+
+Your new parent account
+Everything about {children}'s football in one place at catalansoccer.com/account. Check payments, ask to swap a class day or time, read player reports, book holiday camps, and order kit and Mega Cards. Sign in with your email: we send you a code, no password needed. {both_parents}
+
+The Catalan Dream Team
+Our brand-new football card collection. {children} will get Dream Team cards at class, each with a code on the back. Scan it or type it in, and that player joins {children}'s online Dream Team, ready to build a starting eleven, open packs of new players and play daily challenges, on any phone, tablet or computer, any time.
+
+2,000 welcome coins
+To welcome {children} back for the January term, every child starts with 2,000 coins to spend on card packs. Coins are only ever earned, never bought, so the Dream Team never costs you a penny.
 
 {button}
 
-Payments
-A pill for each payment in your plan: green is paid, grey is still to come. You can also pay for things like 1-1s and kit by card.
-
-Holiday camps
-Book camp days for {children} and pay online. {next_camps}
-
-Swaps
-Ask to move to a different day or time, and we'll come back to you with a place.
-
-Reports
-{children}'s player report from their coach at the end of each term.
-
-Cards and Shop
-Open {children}'s Dream Team cards, and order kit and Mega Cards.
-
-The button signs you straight in for the next 7 days. After that, sign in any time at catalansoccer.com/account with your email: we email you a code, no password needed. {both_parents}
+The button signs you straight in for the next 7 days, and the Dream Team is under Cards. After that, sign in any time at catalansoccer.com/account with your email.
 
 Any questions, just reply to this email.
 
+See you on the pitch!
 The Catalan Soccer Team
 TXT;
 
@@ -201,16 +199,16 @@ function plaunch_compose(array $r, array $cfg, string $link): array
     $text = trim((string) preg_replace("/\n{3,}/", "\n\n", str_replace('{button}', "$label: $link", $tpl))) . "\n";
     // HTML in the Catalan marketing look (controllers/mktemail.php, 26 Dec 2026)
     $body = mkt_paras($tpl, ['{button}' => mkt_body_button($label, $link)], [
-        'numbered' => $aud === 'class', 'head_max' => 40, 'mark' => ['no password needed'],
+        'numbered' => $aud === 'class', 'head_max' => 40, 'mark' => ['no password needed', '2,000 coins'],
     ]);
     $html = mkt_email([
         'title' => $subject,
-        'preheader' => $aud === 'camp' ? 'Pick the days, add Early Kick-Off or Extra-Time Club, and pay by card.' : 'Payments, camps, swaps, reports and cards, all in one place.',
-        'kicker' => $aud === 'camp' ? 'Catalan holiday camps' : 'Your new parent account',
-        'headline' => $aud === 'camp' ? 'Book ' . $vars["{children}'s"] . ' camp days online' : $vars["{children}'s"] . ' football, all in one place',
+        'preheader' => $aud === 'camp' ? 'Pick the days, add Early Kick-Off or Extra-Time Club, and pay by card.' : 'Your new parent account, the Catalan Dream Team and 2,000 welcome coins.',
+        'kicker' => $aud === 'camp' ? 'Catalan holiday camps' : 'Happy New Year from Catalan',
+        'headline' => $aud === 'camp' ? 'Book ' . $vars["{children}'s"] . ' camp days online' : 'A big year ahead for ' . $children,
         'body' => $body,
-        'close' => ['headline' => $aud === 'camp' ? 'Pick your days' : "One tap and you're in",
-            'text' => $aud === 'camp' ? 'Book online and pay by card.' : 'Payments, camps, swaps, reports and cards.', 'label' => $label, 'url' => $link],
+        'close' => ['headline' => $aud === 'camp' ? 'Pick your days' : 'See you back at class',
+            'text' => $aud === 'camp' ? 'Book online and pay by card.' : 'Classes restart from Monday 4 January.', 'label' => $label, 'url' => $link],
     ]);
     return [$subject, $text, $html];
 }
