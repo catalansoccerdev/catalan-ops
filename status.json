@@ -1,16 +1,59 @@
 {
-    "result": "up_to_date",
-    "head": "5b021970ba22db08453e482328244bb01b14f8a4",
-    "origin": "5b021970ba22db08453e482328244bb01b14f8a4",
+    "result": "deployed",
+    "head": "1d9315aa04f8f6b4e8350a8adae0e5323381714c",
+    "origin": "1d9315aa04f8f6b4e8350a8adae0e5323381714c",
+    "files": [
+        "ops_app/controllers/breathecheck.php",
+        "ops_app/cron/dd_mail.php",
+        "ops_app/cron/health.php",
+        "ops_app/routes.php",
+        "ops_app/views/reports/_tabs.php",
+        "ops_app/views/reports/breathe.php",
+        "ops_app/views/reports/reconcile.php"
+    ],
+    "pages": {
+        "ops /": "ok",
+        "ops /families": "ok",
+        "ops /families/{id}": "ok",
+        "ops /classes": "ok",
+        "ops /classes/{id}": "ok",
+        "ops /invoices": "ok",
+        "ops /camps": "ok",
+        "account /account": "ok",
+        "cards /cards": "ok",
+        "ops /reports/breathe": "ok",
+        "ops /reports/unpaid": "ok",
+        "ops /reports/attendance": "ok",
+        "ops /reports/failed-dd": "ok",
+        "ops /reports/lapsed": "ok",
+        "ops /reports/lapses": "ok",
+        "ops /reports/class-check": "ok",
+        "ops /reports/data-check": "ok",
+        "ops /reports/sales-closedown": "ok",
+        "ops /reports/payment-reminders": "ok",
+        "ops /reports/autopilot": "ok",
+        "ops /reports/at-risk": "ok",
+        "ops /reports/reconcile": "ok",
+        "ops /reports/leavers": "ok",
+        "ops /reports/funnel": "ok",
+        "ops /reports/recruitment": "ok"
+    },
+    "warnings": [],
     "last_deploy": {
-        "at": "2027-01-02 11:25:15",
-        "origin": "5b021970ba22db08453e482328244bb01b14f8a4",
-        "head": "5b021970ba22db08453e482328244bb01b14f8a4",
+        "at": "2027-01-02 13:42:40",
+        "origin": "1d9315aa04f8f6b4e8350a8adae0e5323381714c",
+        "head": "1d9315aa04f8f6b4e8350a8adae0e5323381714c",
         "files": [
-            "ops_app/views/admin/camp_import.php"
+            "ops_app/controllers/breathecheck.php",
+            "ops_app/cron/dd_mail.php",
+            "ops_app/cron/health.php",
+            "ops_app/routes.php",
+            "ops_app/views/reports/_tabs.php",
+            "ops_app/views/reports/breathe.php",
+            "ops_app/views/reports/reconcile.php"
         ],
-        "backup": "20270102-112506-5b02197"
+        "backup": "20270102-134206-1d9315a"
     },
     "last_failure": null,
-    "published_at": "2027-01-02 11:26:03"
+    "published_at": "2027-01-02 13:42:40"
 }
