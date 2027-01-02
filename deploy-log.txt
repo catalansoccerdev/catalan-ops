@@ -36,3 +36,4 @@
 2026-12-29 17:58:33 deployed 56947c3 (4 files): ops_app/controllers/recruitment.php, ops_app/routes.php, ops_app/views/reports/_tabs.php, ops_app/views/reports/recruitment.php; pages ok: 25/25
 2026-12-29 18:04:14 deployed d83bc5d (2 files): ops_app/controllers/recruitment.php, ops_app/views/reports/recruitment.php; pages ok: 10/10
 2027-01-02 11:05:26 deployed 57ddd1e (1 file): ops_app/controllers/portallaunch.php; pages ok: 10/10
+2027-01-02 11:25:15 deployed 5b02197 (1 file): ops_app/views/admin/camp_import.php; pages ok: 10/10

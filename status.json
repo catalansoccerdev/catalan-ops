@@ -1,16 +1,32 @@
 {
-    "result": "up_to_date",
-    "head": "57ddd1e9f87805f9cc12f778af98d7149fe98efe",
-    "origin": "57ddd1e9f87805f9cc12f778af98d7149fe98efe",
+    "result": "deployed",
+    "head": "5b021970ba22db08453e482328244bb01b14f8a4",
+    "origin": "5b021970ba22db08453e482328244bb01b14f8a4",
+    "files": [
+        "ops_app/views/admin/camp_import.php"
+    ],
+    "pages": {
+        "ops /": "ok",
+        "ops /families": "ok",
+        "ops /families/{id}": "ok",
+        "ops /classes": "ok",
+        "ops /classes/{id}": "ok",
+        "ops /invoices": "ok",
+        "ops /camps": "ok",
+        "account /account": "ok",
+        "cards /cards": "ok",
+        "ops /admin/camp-import": "ok"
+    },
+    "warnings": [],
     "last_deploy": {
-        "at": "2027-01-02 11:05:26",
-        "origin": "57ddd1e9f87805f9cc12f778af98d7149fe98efe",
-        "head": "57ddd1e9f87805f9cc12f778af98d7149fe98efe",
+        "at": "2027-01-02 11:25:15",
+        "origin": "5b021970ba22db08453e482328244bb01b14f8a4",
+        "head": "5b021970ba22db08453e482328244bb01b14f8a4",
         "files": [
-            "ops_app/controllers/portallaunch.php"
+            "ops_app/views/admin/camp_import.php"
         ],
-        "backup": "20270102-110507-57ddd1e"
+        "backup": "20270102-112506-5b02197"
     },
     "last_failure": null,
-    "published_at": "2027-01-02 11:06:02"
+    "published_at": "2027-01-02 11:25:15"
 }
