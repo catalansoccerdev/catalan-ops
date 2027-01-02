@@ -1,22 +1,32 @@
 {
-    "result": "up_to_date",
-    "head": "1d9315aa04f8f6b4e8350a8adae0e5323381714c",
-    "origin": "1d9315aa04f8f6b4e8350a8adae0e5323381714c",
+    "result": "deployed",
+    "head": "3ebc6d65ff36bab74ba390782e9eeafb915a7d8f",
+    "origin": "3ebc6d65ff36bab74ba390782e9eeafb915a7d8f",
+    "files": [
+        "ops_app/controllers/breathecheck.php"
+    ],
+    "pages": {
+        "ops /": "ok",
+        "ops /families": "ok",
+        "ops /families/{id}": "ok",
+        "ops /classes": "ok",
+        "ops /classes/{id}": "ok",
+        "ops /invoices": "ok",
+        "ops /camps": "ok",
+        "account /account": "ok",
+        "cards /cards": "ok",
+        "ops /reports/breathe": "ok"
+    },
+    "warnings": [],
     "last_deploy": {
-        "at": "2027-01-02 13:42:40",
-        "origin": "1d9315aa04f8f6b4e8350a8adae0e5323381714c",
-        "head": "1d9315aa04f8f6b4e8350a8adae0e5323381714c",
+        "at": "2027-01-02 13:45:22",
+        "origin": "3ebc6d65ff36bab74ba390782e9eeafb915a7d8f",
+        "head": "3ebc6d65ff36bab74ba390782e9eeafb915a7d8f",
         "files": [
-            "ops_app/controllers/breathecheck.php",
-            "ops_app/cron/dd_mail.php",
-            "ops_app/cron/health.php",
-            "ops_app/routes.php",
-            "ops_app/views/reports/_tabs.php",
-            "ops_app/views/reports/breathe.php",
-            "ops_app/views/reports/reconcile.php"
+            "ops_app/controllers/breathecheck.php"
         ],
-        "backup": "20270102-134206-1d9315a"
+        "backup": "20270102-134507-3ebc6d6"
     },
     "last_failure": null,
-    "published_at": "2027-01-02 13:43:04"
+    "published_at": "2027-01-02 13:45:22"
 }
