@@ -117,12 +117,23 @@ function brc_cover(array $c, ?int $fid, array &$used): ?array
         }
     }
     try {
+        // Ticked off by hand as "Stripe" (no Stripe checkout on it) counts too: staff sometimes pick Stripe for a Breathe link payment.
         $mc = Db::all(
             "SELECT e.id, e.child_name, e.paid_amount, e.paid_at, e.pay_method FROM mc_entries e
              WHERE e.family_id = ? AND e.paid_at BETWEEN ? - INTERVAL 3 DAY AND ? + INTERVAL 15 DAY AND e.paid_amount > 0
-               AND COALESCE(e.pay_method, '') <> 'stripe' ORDER BY ABS(DATEDIFF(e.paid_at, ?)), e.id",
+               AND (COALESCE(e.pay_method, '') <> 'stripe' OR COALESCE(e.stripe_session, '') = '') ORDER BY ABS(DATEDIFF(e.paid_at, ?)), e.id",
             [$fid, $day, $day, $day]
         );
+        // ...unless Stripe really did take a Masterclass payment from this family then (checked on Reports → Stripe)
+        $realStripe = 0;
+        try {
+            $realStripe = (int) Db::value("SELECT COUNT(*) FROM stripe_txn WHERE family_id = ? AND kind = 'masterclass' AND status = 'succeeded'
+                AND created_at BETWEEN ? - INTERVAL 3 DAY AND ? + INTERVAL 15 DAY", [$fid, $day, $day]);
+        } catch (Throwable $e) {
+        }
+        if ($realStripe) {
+            $mc = array_values(array_filter($mc, fn ($e) => $e['pay_method'] !== 'stripe'));
+        }
     } catch (Throwable $e) {
         $mc = [];
     }
@@ -130,6 +141,9 @@ function brc_cover(array $c, ?int $fid, array &$used): ?array
     foreach ($mcFree as $e) {
         if (abs((float) $e['paid_amount'] - $amt) < 0.005) {
             $used['mc' . $e['id']] = true;
+            if ($e['pay_method'] === 'stripe') {
+                return ['masterclass', 'Masterclass place paid for ' . $e['child_name'] . ' (' . $fmt((string) $e['paid_at']) . '), ticked off as Stripe but the money came through Breathe: change it to Card machine', $fid, []];
+            }
             return ['masterclass', 'Masterclass place paid for ' . $e['child_name'] . ' (' . ((defined('MC_METHODS') ? (MC_METHODS[$e['pay_method'] ?? ''] ?? null) : null) ?? 'recorded') . ', ' . $fmt((string) $e['paid_at']) . ')', $fid, []];
         }
     }
