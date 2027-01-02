@@ -1,16 +1,32 @@
 {
-    "result": "up_to_date",
-    "head": "3ebc6d65ff36bab74ba390782e9eeafb915a7d8f",
-    "origin": "3ebc6d65ff36bab74ba390782e9eeafb915a7d8f",
+    "result": "deployed",
+    "head": "ace69351c709ff70dde536d894cd37ba2bcafbaf",
+    "origin": "ace69351c709ff70dde536d894cd37ba2bcafbaf",
+    "files": [
+        "ops_app/controllers/breathecheck.php"
+    ],
+    "pages": {
+        "ops /": "ok",
+        "ops /families": "ok",
+        "ops /families/{id}": "ok",
+        "ops /classes": "ok",
+        "ops /classes/{id}": "ok",
+        "ops /invoices": "ok",
+        "ops /camps": "ok",
+        "account /account": "ok",
+        "cards /cards": "ok",
+        "ops /reports/breathe": "ok"
+    },
+    "warnings": [],
     "last_deploy": {
-        "at": "2027-01-02 13:45:22",
-        "origin": "3ebc6d65ff36bab74ba390782e9eeafb915a7d8f",
-        "head": "3ebc6d65ff36bab74ba390782e9eeafb915a7d8f",
+        "at": "2027-01-02 13:48:13",
+        "origin": "ace69351c709ff70dde536d894cd37ba2bcafbaf",
+        "head": "ace69351c709ff70dde536d894cd37ba2bcafbaf",
         "files": [
             "ops_app/controllers/breathecheck.php"
         ],
-        "backup": "20270102-134507-3ebc6d6"
+        "backup": "20270102-134804-ace6935"
     },
     "last_failure": null,
-    "published_at": "2027-01-02 13:46:03"
+    "published_at": "2027-01-02 13:48:13"
 }
