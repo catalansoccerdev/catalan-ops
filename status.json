@@ -1,23 +1,7 @@
 {
-    "result": "deployed",
+    "result": "up_to_date",
     "head": "3ebc6d65ff36bab74ba390782e9eeafb915a7d8f",
     "origin": "3ebc6d65ff36bab74ba390782e9eeafb915a7d8f",
-    "files": [
-        "ops_app/controllers/breathecheck.php"
-    ],
-    "pages": {
-        "ops /": "ok",
-        "ops /families": "ok",
-        "ops /families/{id}": "ok",
-        "ops /classes": "ok",
-        "ops /classes/{id}": "ok",
-        "ops /invoices": "ok",
-        "ops /camps": "ok",
-        "account /account": "ok",
-        "cards /cards": "ok",
-        "ops /reports/breathe": "ok"
-    },
-    "warnings": [],
     "last_deploy": {
         "at": "2027-01-02 13:46:13",
         "origin": "3ebc6d65ff36bab74ba390782e9eeafb915a7d8f",
@@ -28,5 +12,5 @@
         "backup": "20270102-134604-3ebc6d6"
     },
     "last_failure": null,
-    "published_at": "2027-01-02 13:46:13"
+    "published_at": "2027-01-02 13:47:04"
 }
