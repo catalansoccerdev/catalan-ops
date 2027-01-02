@@ -13,8 +13,19 @@
 </div>
 <?php if ($last): ?><p class="small muted">Last full copy: <?= e(fdate($last['created_at'], 'j M Y H:i')) ?></p><?php endif; ?>
 
+<?php /* 2 Jan 2027: a new camp set up in the Camp CRM only needs step 1. The full copy also re-adds camp-only customers deleted in Ops (3 Nov 2026). */ ?>
 <form method="post" action="/admin/camp-import/run" class="card stack" data-camp-sync>
   <?= csrf_field() ?>
+  <h2>New camp set up in the Camp CRM?</h2>
+  <p class="small">Copy just the camps, their weeks, closed days, prices and day settings. Parents, children, bookings and payments are left alone.</p>
+  <ol class="small"><li data-step="setup"><?= e($steps['setup']) ?> <span class="muted" data-status></span></li></ol>
+  <div class="row actions"><button class="primary">Copy camps and dates only</button></div>
+</form>
+
+<form method="post" action="/admin/camp-import/run" class="card stack" data-camp-sync>
+  <?= csrf_field() ?>
+  <h2>Full copy</h2>
+  <p class="small muted">Everything, including parents and bookings. It also brings back camp-only customers that were deleted in Ops (633 on 3 Nov 2026), because the Camp CRM still has them.</p>
   <ol class="small">
     <?php foreach ($steps as $k => $label): ?><li data-step="<?= e($k) ?>"><?= e($label) ?> <span class="muted" data-status></span></li><?php endforeach; ?>
   </ol>
