@@ -1,23 +1,7 @@
 {
-    "result": "deployed",
+    "result": "up_to_date",
     "head": "57ddd1e9f87805f9cc12f778af98d7149fe98efe",
     "origin": "57ddd1e9f87805f9cc12f778af98d7149fe98efe",
-    "files": [
-        "ops_app/controllers/portallaunch.php"
-    ],
-    "pages": {
-        "ops /": "ok",
-        "ops /families": "ok",
-        "ops /families/{id}": "ok",
-        "ops /classes": "ok",
-        "ops /classes/{id}": "ok",
-        "ops /invoices": "ok",
-        "ops /camps": "ok",
-        "account /account": "ok",
-        "cards /cards": "ok",
-        "ops /admin/parent-launch": "ok"
-    },
-    "warnings": [],
     "last_deploy": {
         "at": "2027-01-02 11:06:13",
         "origin": "57ddd1e9f87805f9cc12f778af98d7149fe98efe",
@@ -28,5 +12,5 @@
         "backup": "20270102-110604-57ddd1e"
     },
     "last_failure": null,
-    "published_at": "2027-01-02 11:06:13"
+    "published_at": "2027-01-02 11:07:03"
 }
