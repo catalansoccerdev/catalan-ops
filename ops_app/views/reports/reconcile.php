@@ -28,14 +28,11 @@ $diff = function (?float $a, float $b): string {
     <tr><td><b>Statement vs Ops</b></td><td class="num"><?= $diff(isset($s['breathe']) ? (float) $s['breathe'] : null, $r['ops_card']) ?></td></tr>
   </table>
   <?php if ($r['breathe']): ?><p class="small muted">Breathe emails by what Ops did: <?php foreach ($r['breathe'] as $b) { echo e(str_replace('_', ' ', (string) $b['action'])) . ' ' . (int) $b['n'] . ' (' . money((float) $b['t']) . ') · '; } ?></p><?php else: ?><p class="small muted">Breathe emails are read from 16 Nov 2026 onwards.</p><?php endif; ?>
-  <?php $open = array_filter($r['breathe_open'], fn ($c) => !$c['now_in_ops']); ?>
-  <?php if ($open): ?>
-  <h3>Paid on Breathe, not found in Ops (<?= count($open) ?>)</h3>
-  <table class="list"><?php foreach ($open as $c): ?>
-    <tr><td><?= $c['family_id'] ? '<a href="/families/' . (int) $c['family_id'] . '">' . e($c['family']) . '</a>' : e((string) $c['name']) . ' <span class="small muted">no customer match</span>' ?></td>
-      <td class="small muted"><?= e(fdate(substr((string) $c['paid_at'], 0, 10), 'j M')) ?></td><td class="num"><?= money((float) $c['amount']) ?></td></tr>
-  <?php endforeach; ?></table>
-  <?php elseif ($r['breathe_open']): ?><p class="small good-text">Every Breathe payment that needed checking is now in Ops.</p><?php endif; ?>
+  <?php /* 2 Jan 2027: the old "not found in Ops" list (invoices only) is replaced by the Breathe check, which also looks at Masterclass and camps */ ?>
+  <?php if (function_exists('brc_to_sort')): $bts = brc_to_sort(); ?>
+    <p class="<?= $bts ? 'bad-text' : 'good-text' ?>"><b><?= count($bts) ?></b> Breathe payment<?= count($bts) === 1 ? '' : 's' ?> to sort (all months)<?= $bts ? ': ' . money(array_sum(array_map(fn ($c) => (float) $c['amount'], $bts))) : '' ?>.
+      <a href="/reports/breathe?month=<?= e($r['month']) ?>">Reports → Breathe</a> checks every Breathe payment against invoices, Masterclass places and camp payments.</p>
+  <?php endif; ?>
 </section>
 <section class="card">
   <h2>Smart Debit (Direct Debit)</h2>

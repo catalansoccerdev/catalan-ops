@@ -50,3 +50,15 @@ try {
 } catch (Throwable $ex) {
     error_log('cardmail: ' . $ex->getMessage());
 }
+
+// 2 Jan 2027: check every Breathe payment against invoices, Masterclass and camps; tick off "record it" tasks that are covered
+try {
+    if (function_exists('brc_run')) {
+        $bc = brc_run(true);
+        if (!empty($bc['closed'])) {
+            echo 'Breathe check: ' . json_encode($bc) . "\n";
+        }
+    }
+} catch (Throwable $ex) {
+    error_log('breathe check: ' . $ex->getMessage());
+}

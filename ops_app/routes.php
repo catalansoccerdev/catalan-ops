@@ -236,6 +236,10 @@ $router->get('/reports/stripe', 'report_stripe');
 $router->get('/reports/stripe/csv', 'report_stripe_csv');
 $router->post('/reports/stripe/sync', 'report_stripe_sync');
 $router->post('/reports/stripe/sort', 'report_stripe_sort');
+// Breathe check (2 Jan 2027, controllers/breathecheck.php): Breathe card payments against invoices, Masterclass and camps
+$router->get('/reports/breathe', 'report_breathe');
+$router->post('/reports/breathe/check', 'report_breathe_check');
+$router->post('/reports/breathe/sort', 'report_breathe_sort');
 $router->post('/reports/reconcile', 'report_reconcile_save');
 $router->get('/reports/forecast', 'report_forecast');
 $router->get('/reports/pl', 'report_pl'); // profit and loss by month and area: Ben and Matt only (controllers/profitloss.php)

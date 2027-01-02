@@ -374,6 +374,31 @@ if (function_exists('strc_sync') && function_exists('ops_is_test') && !ops_is_te
     }
 }
 
+/* ---- Breathe (controllers/breathecheck.php): card payments not found in Ops ---- */
+if (function_exists('brc_run')) {
+    try {
+        $bc = brc_run(true);
+        $day = (array) Db::one('SELECT COUNT(*) n, COALESCE(SUM(amount), 0) t FROM card_emails WHERE success = 1 AND amount >= 1 AND paid_at >= NOW() - INTERVAL 1 DAY');
+        $lines = ['https://ops.catalansoccer.com/reports/breathe',
+            '  Breathe card payments in the last day: ' . (int) ($day['n'] ?? 0) . ' (' . money((float) ($day['t'] ?? 0)) . '). Tasks ticked off because the payment is in Ops: ' . (int) $bc['closed'] . '.'];
+        $open = brc_to_sort();
+        if ($open) {
+            $lines[] = '  To sort: ' . count($open) . ' (Reports > Breathe)';
+            foreach (array_slice($open, 0, 8) as $c) {
+                // No names here: this report is also kept on GitHub (deploy-status, health.json)
+                $lines[] = '    ' . date('j M', strtotime((string) $c['paid_at'])) . ' ' . money((float) $c['amount']) . ($c['legacy_id'] ? ' (CS' . (int) $c['legacy_id'] . ')' : ' (no customer match)');
+            }
+            $old = array_filter($open, fn ($c) => strtotime((string) $c['paid_at']) < time() - 3 * 86400);
+            if ($old) {
+                $problems[] = count($old) . ' Breathe payment' . (count($old) === 1 ? '' : 's') . ' to sort';
+            }
+        }
+        $sections['BREATHE'] = $lines;
+    } catch (Throwable $e) {
+        $sections['BREATHE'] = ['  The Breathe check couldn\'t run: ' . $e->getMessage()];
+    }
+}
+
 /* ---- Parent account payments (controllers/portalpay.php): switch, what would show, paid in the last day ---- */
 if (function_exists('portal_pay_preview')) {
     try {
