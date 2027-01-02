@@ -1,18 +1,32 @@
 {
-    "checked_at": "2027-01-02 07:00:07",
-    "result": "up_to_date",
-    "head": "d83bc5da323668fcf6a228dfcfc31c4c993f5867",
-    "origin": "d83bc5da323668fcf6a228dfcfc31c4c993f5867",
+    "result": "deployed",
+    "head": "57ddd1e9f87805f9cc12f778af98d7149fe98efe",
+    "origin": "57ddd1e9f87805f9cc12f778af98d7149fe98efe",
+    "files": [
+        "ops_app/controllers/portallaunch.php"
+    ],
+    "pages": {
+        "ops /": "ok",
+        "ops /families": "ok",
+        "ops /families/{id}": "ok",
+        "ops /classes": "ok",
+        "ops /classes/{id}": "ok",
+        "ops /invoices": "ok",
+        "ops /camps": "ok",
+        "account /account": "ok",
+        "cards /cards": "ok",
+        "ops /admin/parent-launch": "ok"
+    },
+    "warnings": [],
     "last_deploy": {
-        "at": "2026-12-29 18:05:18",
-        "origin": "d83bc5da323668fcf6a228dfcfc31c4c993f5867",
-        "head": "d83bc5da323668fcf6a228dfcfc31c4c993f5867",
+        "at": "2027-01-02 11:06:13",
+        "origin": "57ddd1e9f87805f9cc12f778af98d7149fe98efe",
+        "head": "57ddd1e9f87805f9cc12f778af98d7149fe98efe",
         "files": [
-            "ops_app/controllers/recruitment.php",
-            "ops_app/views/reports/recruitment.php"
+            "ops_app/controllers/portallaunch.php"
         ],
-        "backup": "20261229-180507-d83bc5d"
+        "backup": "20270102-110604-57ddd1e"
     },
     "last_failure": null,
-    "published_at": "2027-01-02 07:00:31"
+    "published_at": "2027-01-02 11:06:13"
 }
